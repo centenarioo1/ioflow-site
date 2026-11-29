@@ -1,3 +1,7 @@
+// ==========================================
+// ARQUIVO FONTE ORIGINAL: app\kits-personalizados\page.tsx
+// ==========================================
+
 // app/kits-personalizados/page.tsx
 'use client';
 
@@ -32,7 +36,7 @@ const kitsPreDefinidos = [
     id: 'kit-trio-emendas',
     nome: 'Trio Emendas Orgânicas (Pack Fracionado)',
     descricao: 'Pack compacto em pouch com peso otimizado para frete econômico. Ideal para recarga e Top-Dress.',
-    itens: ['Bio-Mamona (1 kg)', 'Bio-Aves Esterco (1 kg)', 'Bio-Humus Selecionado (2 kg)'],
+    itens: ['Bio-Mamona (1 kg)', 'Bokashi Orgânico (1 kg)', 'Bio-Humus Selecionado (2 kg)'],
     precoOriginal: 64.70,
     preco: 54.90,
     destaque: false,

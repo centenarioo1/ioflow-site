@@ -216,7 +216,7 @@ export default function SiteHeader() {
                     </div>
                     <div>
                       <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>Adubos Orgânicos</div>
-                      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10.5 }}>Bio-Humus, Torta, Esterco</div>
+                      <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 10.5 }}>Bio-Humus, Torta, Bokashi</div>
                     </div>
                   </Link>
 

@@ -910,7 +910,7 @@ export default function HomePage() {
             'Bio-Turfa Sphagnum',
             'Bio-Arroz Carbon',
             'Bio-Humus Puro',
-            'Bio-Aves Esterco',
+            'Bokashi Orgânico',
             'Bio-Mamona Torta',
             'Bio-Melaço de Cana',
             'Bio-Perlita Expandida',
