@@ -6,7 +6,8 @@ import { NextResponse } from 'next/server';
 import { createAuthClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/authHelper';
-import { enviarEmailBoasVindas } from '@/lib/email';
+import { enviarEmailAtivacaoConta } from '@/lib/email';
+import crypto from 'crypto';
 
 export async function POST(req: Request) {
   try {
@@ -40,72 +41,56 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Tenta cadastrar no Supabase Auth
-    let userId: string | undefined = undefined;
-    let requiresEmailConfirmation = false;
+    // 1. Gera token seguro de ativação e hash da senha
+    const activationToken = crypto.randomBytes(32).toString('hex');
+    const passwordHash = hashPassword(password);
 
+    // 2. Tenta criar a conta no Supabase Auth
+    let userId: string | undefined = undefined;
     try {
       const supabase = createAuthClient();
       const { data: authData } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { nome },
-        },
+        options: { data: { nome } },
       });
-
-      if (authData?.user) {
-        userId = authData.user.id;
-        // Se a sessão for nula e existirem identidades, o Supabase exige confirmação de e-mail
-        if (!authData.session && authData.user.identities && authData.user.identities.length > 0) {
-          requiresEmailConfirmation = true;
-        }
-      }
+      userId = authData?.user?.id;
     } catch (sbErr) {
-      console.warn('⚠️ Aviso no Supabase Auth SignUp (prosseguindo com autenticação nativa):', sbErr);
+      console.warn('⚠️ Aviso: Supabase Auth SignUp falhou ou desabilitado, continuando com banco local:', sbErr);
     }
 
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     const role = adminEmail && email === adminEmail ? 'ADMIN' : 'USER';
 
-    // 2. Criptografa a senha para verificação local no login nativo
-    const hashedPassword = hashPassword(password);
-
-    // 3. Salva o usuário no PostgreSQL via Prisma
+    // 3. Salva no banco Prisma com isVerified: false e token de ativação
     const dbUser = await prisma.user.create({
       data: {
         ...(userId ? { id: userId } : {}),
         nome,
         email,
-        password: hashedPassword, // 🟢 Criptografia PBKDF2 real para o /api/auth/login funcionar!
+        password: passwordHash,
         role,
-      },
+        isVerified: false,
+        activationToken,
+      } as any,
     });
 
-    // 4. Envia e-mail de boas-vindas / ativador via Resend (vendas@biofloworganicos.com.br)
-    try {
-      await enviarEmailBoasVindas({
-        emailCliente: email,
-        nomeCliente: nome,
-      });
-    } catch (emailErr) {
-      console.warn('⚠️ Falha ao enviar e-mail de boas-vindas via Resend:', emailErr);
-    }
+    // 4. Envia o e-mail formal de ativação de conta via Resend
+    const host = req.headers.get('host') || 'biofloworganicos.com.br';
+    const protocol = host.includes('localhost') ? 'http' : 'https';
+    const linkAtivacao = `${protocol}://${host}/ativar-conta?token=${activationToken}&email=${encodeURIComponent(email)}`;
 
-    const mensagemSucesso = requiresEmailConfirmation
-      ? 'Conta criada! Enviamos um e-mail de confirmação para o seu endereço. Verifique sua caixa de entrada para ativar a conta.'
-      : 'Conta criada com sucesso! Enviamos um e-mail de boas-vindas com seu cupom especial.';
+    await enviarEmailAtivacaoConta({
+      emailCliente: email,
+      nomeCliente: nome,
+      linkAtivacao,
+    });
 
     return NextResponse.json({
       ok: true,
-      requiresEmailConfirmation,
-      message: mensagemSucesso,
-      user: {
-        id: dbUser.id,
-        nome: dbUser.nome,
-        email: dbUser.email,
-        role: dbUser.role,
-      },
+      requiresActivation: true,
+      message: 'Conta registrada com sucesso! Enviamos um e-mail de ativação para sua caixa de entrada.',
+      email: dbUser.email,
     });
 
   } catch (err: any) {

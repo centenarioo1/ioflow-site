@@ -1,9 +1,10 @@
+// app/login/page.tsx
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Mail, Lock, ShieldAlert, ArrowLeft } from 'lucide-react';
+import { Loader2, Mail, Lock, ShieldAlert, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 function LoginContent() {
@@ -16,6 +17,12 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [erro, setErro] = useState('');
+  
+  // Controle de Reenvio de Ativação
+  const [bloqueadoAtivacao, setBloqueadoAtivacao] = useState(false);
+  const [emailBloqueado, setEmailBloqueado] = useState('');
+  const [reenviando, setReenviando] = useState(false);
+  const [reenviadoSucesso, setReenviadoSucesso] = useState('');
 
   useEffect(() => {
     const session = localStorage.getItem('user_session');
@@ -36,6 +43,8 @@ function LoginContent() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro('');
+    setBloqueadoAtivacao(false);
+    setReenviadoSucesso('');
 
     if (!email.trim() || !senha.trim()) {
       setErro('Por favor, preencha todos os campos.');
@@ -51,7 +60,16 @@ function LoginContent() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'E-mail ou senha incorretos.');
+
+      if (!res.ok) {
+        if (res.status === 403 || data.requiresActivation) {
+          setBloqueadoAtivacao(true);
+          setEmailBloqueado(data.email || email.trim());
+          setErro(data.error || 'Sua conta ainda não foi ativada.');
+          return;
+        }
+        throw new Error(data.error || 'E-mail ou senha incorretos.');
+      }
 
       localStorage.setItem('user_session', JSON.stringify({
         id: data.user.id,
@@ -75,11 +93,34 @@ function LoginContent() {
     }
   };
 
+  const handleReenviarAtivacao = async () => {
+    if (!emailBloqueado && !email) return;
+
+    setReenviando(true);
+    setReenviadoSucesso('');
+    try {
+      const res = await fetch('/api/auth/resend-activation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailBloqueado || email }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setReenviadoSucesso(data.message || 'Novo e-mail de ativação enviado!');
+      } else {
+        setErro(data.error || 'Erro ao reenviar e-mail de ativação.');
+      }
+    } catch {
+      setErro('Erro de conexão ao reenviar e-mail.');
+    } finally {
+      setReenviando(false);
+    }
+  };
+
   const handleLoginGoogle = async () => {
     setErro('');
     setLoadingGoogle(true);
     try {
-      // 🌐 FORÇA O REDIRECIONAMENTO COM CÓDIGO (PKCE)
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -109,25 +150,28 @@ function LoginContent() {
         </div>
 
         {erro && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '12px 14px', borderRadius: 12, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-            <ShieldAlert size={16} /> {erro}
-          </div>
-        )}
-
-        {searchParams.get('erro') === 'sem-permissao' && (
-          <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', color: '#b45309', padding: '12px 14px', borderRadius: 12, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-            <ShieldAlert size={16} /> Sua conta não tem autorização para acessar o painel de admin.
-          </div>
-        )}
-
-        {searchParams.get('erro') === 'oauth-failed' && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '12px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ShieldAlert size={16} /> Falha no login social com o Google.
+          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '12px 14px', borderRadius: 12, fontSize: 13, fontWeight: 700, display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ShieldAlert size={18} /> <span>{erro}</span>
             </div>
-            {searchParams.get('reason') && (
-              <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.9 }}>Motivo: {searchParams.get('reason')}</span>
+
+            {bloqueadoAtivacao && (
+              <button
+                type="button"
+                onClick={handleReenviarAtivacao}
+                disabled={reenviando}
+                style={{ background: '#0d2410', color: 'white', border: 'none', borderRadius: 8, padding: '8px 12px', fontSize: 12, fontWeight: 800, cursor: reenviando ? 'not-allowed' : 'pointer', marginTop: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+              >
+                {reenviando ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
+                {reenviando ? 'Reenviando...' : 'Reenviar E-mail de Ativação'}
+              </button>
             )}
+          </div>
+        )}
+
+        {reenviadoSucesso && (
+          <div style={{ background: '#dcfce7', border: '1px solid #86efac', color: '#166534', padding: '12px 14px', borderRadius: 12, fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+            <CheckCircle2 size={16} /> {reenviadoSucesso}
           </div>
         )}
 
@@ -171,10 +215,9 @@ function LoginContent() {
 
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '20px 0' }}>
           <div style={{ position: 'absolute', width: '100%', height: '1px', background: '#e5e7eb' }} />
-          <span style={{ position: 'relative', background: 'white', padding: '0 10px', fontSize: 11, color: '#9ca3af', fontWeight: 700 }}>OU ENTAR COM</span>
+          <span style={{ position: 'relative', background: 'white', padding: '0 10px', fontSize: 11, color: '#9ca3af', fontWeight: 700 }}>OU ENTRAR COM</span>
         </div>
 
-        {/* BOTÃO GOOGLE OAUTH */}
         <button 
           onClick={handleLoginGoogle}
           disabled={loadingGoogle}

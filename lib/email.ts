@@ -1,3 +1,4 @@
+// lib/email.ts
 import { Resend } from 'resend';
 
 interface ItemPedido {
@@ -43,6 +44,12 @@ interface DadosEmailAdmin {
   observacoes?: string;
 }
 
+interface DadosEmailAtivacao {
+  emailCliente: string;
+  nomeCliente: string;
+  linkAtivacao: string;
+}
+
 interface DadosEmailBoasVindas {
   emailCliente: string;
   nomeCliente: string;
@@ -66,7 +73,186 @@ function getResendClient() {
 const getRemetente = () => process.env.EMAIL_REMETENTE || 'Bioflow Orgânicos <vendas@biofloworganicos.com.br>';
 
 /**
- * 🟢 E-MAIL 1: Enviado imediatamente no momento da compra (Aguardando Pagamento)
+ * 🟢 E-MAIL 1: Ativação Obrigatória de Conta (Enviado após o cadastro)
+ */
+export async function enviarEmailAtivacaoConta(dados: DadosEmailAtivacao) {
+  try {
+    const resend = getResendClient();
+    if (!resend) return { ok: false, error: 'RESEND_API_KEY ausente' };
+
+    const { emailCliente, nomeCliente, linkAtivacao } = dados;
+
+    const htmlTemplate = `
+      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f4ee; padding: 30px 10px; color: #1f2937;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e7e2d6; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+          
+          <div style="background-color: #0d2410; padding: 28px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900; letter-spacing: 1px;">
+              BIOFLOW<span style="color: #d4a843;">.</span>
+            </h1>
+            <p style="color: #4ade80; font-size: 13.5px; margin: 8px 0 0; font-weight: 700;">
+              Ativação de Conta de Cliente ✉️
+            </p>
+          </div>
+
+          <div style="padding: 32px 28px;">
+            <h2 style="color: #0d2410; font-size: 19px; margin-top: 0;">Olá, ${nomeCliente}! 🌱</h2>
+            <p style="color: #4b5563; font-size: 14.5px; line-height: 1.6;">
+              Obrigado por criar sua conta na <strong>Bioflow Produtos Orgânicos</strong>!
+            </p>
+            <p style="color: #4b5563; font-size: 14.5px; line-height: 1.6;">
+              Para garantir a segurança do seu cadastro e liberar o acesso para realizar pedidos em nossa loja, por favor clique no botão abaixo para ativar sua conta:
+            </p>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${linkAtivacao}" style="background-color: #15803d; color: #ffffff; padding: 14px 30px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);">
+                🌱 Ativar Minha Conta Agora
+              </a>
+            </div>
+
+            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; text-align: center;">
+              <p style="margin: 0; color: #166534; font-size: 13px; font-weight: 700;">
+                🎁 Após ativar, ganhe 15% OFF na sua 1ª compra com o cupom: <strong>BIOFLOW15</strong>
+              </p>
+            </div>
+
+            <p style="color: #9ca3af; font-size: 12px; margin-top: 24px; text-align: center;">
+              Se você não solicitou este cadastro, por favor desconsidere este e-mail.
+            </p>
+          </div>
+
+          <div style="background-color: #faf8f5; padding: 18px; text-align: center; border-top: 1px solid #e7e2d6; font-size: 11.5px; color: #9ca3af;">
+            <p style="margin: 0;">BIOFLOW Orgânicos — Nutrição Organomineral de Precisão</p>
+          </div>
+
+        </div>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: getRemetente(),
+      to: [emailCliente],
+      subject: `✉️ Ative sua conta na Bioflow Orgânicos, ${nomeCliente}!`,
+      html: htmlTemplate,
+    });
+
+    return { ok: true, data: response };
+  } catch (error: any) {
+    return { ok: false, error: error.message };
+  }
+}
+
+/**
+ * 🟢 E-MAIL 2: Boas-Vindas enviado quando a conta é ATIVADA com sucesso
+ */
+export async function enviarEmailBoasVindas(dados: DadosEmailBoasVindas) {
+  try {
+    const resend = getResendClient();
+    if (!resend) return { ok: false, error: 'RESEND_API_KEY ausente' };
+
+    const { emailCliente, nomeCliente } = dados;
+
+    const htmlTemplate = `
+      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f4ee; padding: 30px 10px; color: #1f2937;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e7e2d6; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+          
+          <div style="background-color: #0d2410; padding: 28px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900; letter-spacing: 1px;">
+              BIOFLOW<span style="color: #d4a843;">.</span>
+            </h1>
+            <p style="color: #4ade80; font-size: 13.5px; margin: 8px 0 0; font-weight: 700;">
+              Sua conta está oficialmente ativada! 🎉
+            </p>
+          </div>
+
+          <div style="padding: 32px 28px;">
+            <h2 style="color: #0d2410; font-size: 19px; margin-top: 0;">Parabéns, ${nomeCliente}! 🌱</h2>
+            <p style="color: #4b5563; font-size: 14.5px; line-height: 1.6;">
+              Sua conta na <strong>Bioflow Produtos Orgânicos</strong> foi ativada com sucesso. Você já pode acessar a loja e aproveitar nossos adubos, fertilizantes e substratos.
+            </p>
+
+            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px; margin: 24px 0; text-align: center;">
+              <p style="margin: 0 0 6px; color: #166534; font-weight: 800; font-size: 15px;">💚 Seu Cupom de 15% OFF de Boas-Vindas:</p>
+              <div style="display: inline-block; background-color: #ffffff; border: 2px dashed #16a34a; padding: 8px 20px; border-radius: 8px; color: #15803d; font-weight: 900; font-size: 18px; letter-spacing: 1px; margin-top: 4px;">
+                BIOFLOW15
+              </div>
+              <p style="margin: 8px 0 0; color: #15803d; font-size: 12.5px;">Alique o cupom no carrinho na sua primeira compra!</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+              <a href="https://biofloworganicos.com.br/produtos" style="background-color: #15803d; color: #ffffff; padding: 13px 28px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 14px; display: inline-block;">
+                Explorar Catálogo Bioflow
+              </a>
+            </div>
+          </div>
+
+          <div style="background-color: #faf8f5; padding: 18px; text-align: center; border-top: 1px solid #e7e2d6; font-size: 11.5px; color: #9ca3af;">
+            <p style="margin: 0;">BIOFLOW Orgânicos — Nutrição Organomineral de Precisão</p>
+          </div>
+
+        </div>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: getRemetente(),
+      to: [emailCliente],
+      subject: `🎉 Conta Ativada! Bem-vindo à Bioflow Orgânicos, ${nomeCliente}`,
+      html: htmlTemplate,
+    });
+
+    return { ok: true, data: response };
+  } catch (error: any) {
+    return { ok: false, error: error.message };
+  }
+}
+
+/**
+ * 🟢 E-MAIL 3: Redefinição de Senha
+ */
+export async function enviarEmailRedefinicaoSenha(dados: DadosEmailRedefinicao) {
+  try {
+    const resend = getResendClient();
+    if (!resend) return { ok: false, error: 'RESEND_API_KEY ausente' };
+
+    const { emailCliente, nomeCliente, resetLink } = dados;
+
+    const htmlTemplate = `
+      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f4ee; padding: 30px 10px; color: #1f2937;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e7e2d6;">
+          <div style="background-color: #0d2410; padding: 24px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 900;">BIOFLOW<span style="color: #d4a843;">.</span></h1>
+            <p style="color: #facc15; font-size: 13px; margin: 6px 0 0; font-weight: 700;">Solicitação de Redefinição de Senha 🔐</p>
+          </div>
+          <div style="padding: 30px 24px;">
+            <h2 style="color: #0d2410; font-size: 18px; margin-top: 0;">Olá, ${nomeCliente}!</h2>
+            <p style="color: #4b5563; font-size: 14px; line-height: 1.5;">Recebemos uma solicitação para redefinir a senha da sua conta na Bioflow Orgânicos.</p>
+            <div style="text-align: center; margin: 28px 0;">
+              <a href="${resetLink}" style="background-color: #15803d; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 13.5px; display: inline-block;">
+                Redefinir Minha Senha
+              </a>
+            </div>
+            <p style="color: #9ca3af; font-size: 12px;">Se você não solicitou, por favor ignore este e-mail.</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: getRemetente(),
+      to: [emailCliente],
+      subject: `🔐 Redefinição de Senha - Bioflow Orgânicos`,
+      html: htmlTemplate,
+    });
+
+    return { ok: true, data: response };
+  } catch (error: any) {
+    return { ok: false, error: error.message };
+  }
+}
+
+/**
+ * 🟢 E-MAIL 4: Pedido Criado (Aguardando Pagamento)
  */
 export async function enviarEmailPedidoCriado(dados: DadosEmailPedidoCriado) {
   try {
@@ -134,7 +320,7 @@ export async function enviarEmailPedidoCriado(dados: DadosEmailPedidoCriado) {
           <div style="padding: 30px 24px;">
             <h2 style="color: #0d2410; font-size: 18px; margin-top: 0;">Olá, ${nomeCliente}! 🌱</h2>
             <p style="color: #4b5563; font-size: 14px; line-height: 1.5;">
-              Muito obrigado por escolher a <strong>Bioflow Orgânicos</strong>! Seu pedido <strong>#${numeroPedido}</strong> foi registrado com sucesso e estamos aguardando a confirmação do pagamento para iniciar o preparo.
+              Muito obrigado por escolher a <strong>Bioflow Orgânicos</strong>! Seu pedido <strong>#${numeroPedido}</strong> foi registrado com sucesso e estamos aguardando a confirmação do pagamento.
             </p>
 
             ${pixHtml}
@@ -189,16 +375,14 @@ export async function enviarEmailPedidoCriado(dados: DadosEmailPedidoCriado) {
       html: htmlTemplate,
     });
 
-    console.log('✅ [Email Service] E-mail de pedido criado enviado:', response);
     return { ok: true, data: response };
   } catch (error: any) {
-    console.error('❌ [Email Service] Erro ao enviar e-mail de criação:', error);
     return { ok: false, error: error.message };
   }
 }
 
 /**
- * 🟢 E-MAIL 2: Enviado quando o pagamento é APROVADO
+ * 🟢 E-MAIL 5: Pagamento Aprovado
  */
 export async function enviarEmailConfirmacaoPedido(dados: DadosEmailConfirmacao) {
   try {
@@ -243,7 +427,7 @@ export async function enviarEmailConfirmacaoPedido(dados: DadosEmailConfirmacao)
           <div style="padding: 30px 24px;">
             <h2 style="color: #0d2410; font-size: 18px; margin-top: 0;">Excelente notícia, ${nomeCliente}! 🎉</h2>
             <p style="color: #4b5563; font-size: 14px; line-height: 1.5;">
-              Confirmamos o pagamento do seu pedido <strong>#${numeroPedido}</strong>! Nossa equipe já está separando os produtos com todo o carinho para envio.
+              Confirmamos o pagamento do seu pedido <strong>#${numeroPedido}</strong>! Nossa equipe já está separando os produtos para envio.
             </p>
 
             <div style="margin: 24px 0;">
@@ -296,16 +480,14 @@ export async function enviarEmailConfirmacaoPedido(dados: DadosEmailConfirmacao)
       html: htmlTemplate,
     });
 
-    console.log('✅ [Email Service] E-mail de confirmação enviado:', response);
     return { ok: true, data: response };
   } catch (error: any) {
-    console.error('❌ [Email Service] Erro ao enviar e-mail de confirmação:', error);
     return { ok: false, error: error.message };
   }
 }
 
 /**
- * 🟢 E-MAIL 3: Alerta completo enviado ao ADMIN quando um novo pedido é registrado/aprovado
+ * 🟢 E-MAIL 6: Alerta para o Admin
  */
 export async function enviarEmailAdminNovoPedido(dados: DadosEmailAdmin) {
   try {
@@ -332,39 +514,17 @@ export async function enviarEmailAdminNovoPedido(dados: DadosEmailAdmin) {
 
     const htmlTemplate = `
       <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f4f4f5; padding: 24px 10px; color: #18181b;">
-        <div style="max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: 16px; padding: 28px; border: 1px solid #e4e4e7; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
-          
+        <div style="max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: 16px; padding: 28px; border: 1px solid #e4e4e7;">
           <div style="background-color: #0d2410; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 24px;">
-            <h2 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 900; letter-spacing: 0.5px;">
-              🛒 NOVO PEDIDO RECEBIDO #${dados.numeroPedido}
-            </h2>
-            <p style="color: #4ade80; margin: 6px 0 0; font-size: 13px; font-weight: 700;">
-              Notificação de Venda - Bioflow Orgânicos
-            </p>
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px; font-weight: 900;">🛒 NOVO PEDIDO RECEBIDO #${dados.numeroPedido}</h2>
+            <p style="color: #4ade80; margin: 6px 0 0; font-size: 13px; font-weight: 700;">Notificação de Venda - Bioflow Orgânicos</p>
           </div>
-
-          <h3 style="color: #15803d; font-size: 15px; border-bottom: 2px solid #dcfce7; padding-bottom: 6px; margin-top: 0;">👤 Dados do Cliente:</h3>
-          <p style="font-size: 13.5px; line-height: 1.6; color: #3f3f46; margin-bottom: 20px;">
+          <p style="font-size: 13.5px; line-height: 1.6; color: #3f3f46;">
             <strong>Nome:</strong> ${dados.nomeCliente}<br/>
             <strong>E-mail:</strong> ${dados.emailCliente}<br/>
-            <strong>Telefone:</strong> ${dados.telefoneCliente || 'Não informado'}<br/>
-            <strong>CPF:</strong> ${dados.cpfCliente || 'Não informado'}
+            <strong>Endereço:</strong> ${dados.enderecoEntrega}
           </p>
-
-          <h3 style="color: #15803d; font-size: 15px; border-bottom: 2px solid #dcfce7; padding-bottom: 6px;">📍 Endereço de Entrega:</h3>
-          <p style="font-size: 13px; background: #fafafa; padding: 14px; border-radius: 10px; border: 1px solid #e4e4e7; color: #3f3f46; margin-bottom: 20px;">
-            ${dados.enderecoEntrega}
-          </p>
-
-          ${dados.observacoes ? `
-            <div style="background-color: #fefce8; border: 1px dashed #ca8a04; padding: 14px; border-radius: 10px; margin-bottom: 20px;">
-              <strong style="color: #854d0e; font-size: 13.5px;">📝 Observações do Cliente:</strong>
-              <p style="margin: 6px 0 0; font-size: 13px; color: #713f12; line-height: 1.4;">${dados.observacoes}</p>
-            </div>
-          ` : ''}
-
-          <h3 style="color: #15803d; font-size: 15px; border-bottom: 2px solid #dcfce7; padding-bottom: 6px;">📦 Itens do Pedido para Separação:</h3>
-          <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin: 20px 0;">
             <thead>
               <tr style="background-color: #f4f4f5; color: #27272a; text-align: left;">
                 <th style="padding: 10px;">Item</th>
@@ -376,15 +536,9 @@ export async function enviarEmailAdminNovoPedido(dados: DadosEmailAdmin) {
               ${itensHtml}
             </tbody>
           </table>
-
-          <div style="background-color: #f4f4f5; padding: 16px; border-radius: 12px; font-size: 14px; color: #27272a;">
-            <div style="margin-bottom: 6px;"><strong>Forma de Pagamento:</strong> ${dados.metodoPagamento}</div>
-            ${dados.cupomCodigo ? `<div style="margin-bottom: 6px;"><strong>Cupom Usado:</strong> <span style="color:#15803d; font-weight:700;">${dados.cupomCodigo}</span></div>` : ''}
-            <div style="font-size: 17px; font-weight: 900; color: #15803d; margin-top: 8px; border-top: 1px solid #e4e4e7; padding-top: 8px;">
-              Valor Total do Pedido: R$ ${dados.valorTotal.toFixed(2).replace('.', ',')}
-            </div>
+          <div style="font-size: 16px; font-weight: 900; color: #15803d; border-top: 1px solid #e4e4e7; padding-top: 8px;">
+            Valor Total: R$ ${dados.valorTotal.toFixed(2).replace('.', ',')}
           </div>
-
         </div>
       </div>
     `;
@@ -396,123 +550,8 @@ export async function enviarEmailAdminNovoPedido(dados: DadosEmailAdmin) {
       html: htmlTemplate,
     });
 
-    console.log('✅ [Email Service] E-mail do Admin enviado:', response);
     return { ok: true, data: response };
   } catch (err: any) {
-    console.error('❌ [Email Service] Erro ao enviar e-mail ao Admin:', err);
     return { ok: false, error: err.message };
-  }
-}
-
-/**
- * 🟢 E-MAIL 4: Enviado no cadastro do usuário (Boas-Vindas)
- */
-export async function enviarEmailBoasVindas(dados: DadosEmailBoasVindas) {
-  try {
-    const resend = getResendClient();
-    if (!resend) return { ok: false, error: 'RESEND_API_KEY ausente' };
-
-    const { emailCliente, nomeCliente } = dados;
-
-    const htmlTemplate = `
-      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f4ee; padding: 30px 10px; color: #1f2937;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e7e2d6; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
-          
-          <div style="background-color: #0d2410; padding: 28px; text-align: center;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 900; letter-spacing: 1px;">
-              BIOFLOW<span style="color: #d4a843;">.</span>
-            </h1>
-            <p style="color: #4ade80; font-size: 13.5px; margin: 8px 0 0; font-weight: 700;">
-              Seja muito bem-vindo à nossa comunidade! 🌿
-            </p>
-          </div>
-
-          <div style="padding: 32px 28px;">
-            <h2 style="color: #0d2410; font-size: 19px; margin-top: 0;">Olá, ${nomeCliente}! 🌱</h2>
-            <p style="color: #4b5563; font-size: 14.5px; line-height: 1.6;">
-              É um imenso prazer ter você conosco! Sua conta na <strong>Bioflow Produtos Orgânicos</strong> foi criada com sucesso.
-            </p>
-
-            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px; margin: 24px 0; text-align: center;">
-              <p style="margin: 0 0 6px; color: #166534; font-weight: 800; font-size: 15px;">💚 Seu Cupom Especial de Boas-Vindas:</p>
-              <div style="display: inline-block; background-color: #ffffff; border: 2px dashed #16a34a; padding: 8px 20px; border-radius: 8px; color: #15803d; font-weight: 900; font-size: 18px; letter-spacing: 1px; margin-top: 4px;">
-                BIOFLOW15
-              </div>
-              <p style="margin: 8px 0 0; color: #15803d; font-size: 12.5px;">Aproveite 15% OFF em sua primeira compra no site!</p>
-            </div>
-
-            <div style="text-align: center; margin-top: 30px;">
-              <a href="https://biofloworganicos.com.br/produtos" style="background-color: #15803d; color: #ffffff; padding: 13px 28px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 14px; display: inline-block;">
-                Explorar Catálogo de Produtos
-              </a>
-            </div>
-          </div>
-
-          <div style="background-color: #faf8f5; padding: 18px; text-align: center; border-top: 1px solid #e7e2d6; font-size: 11.5px; color: #9ca3af;">
-            <p style="margin: 0;">BIOFLOW Orgânicos — Nutrição Organomineral de Precisão</p>
-          </div>
-
-        </div>
-      </div>
-    `;
-
-    const response = await resend.emails.send({
-      from: getRemetente(),
-      to: [emailCliente],
-      subject: `🌱 Bem-vindo à Bioflow Orgânicos, ${nomeCliente}!`,
-      html: htmlTemplate,
-    });
-
-    console.log('✅ [Email Service] E-mail de boas-vindas enviado:', response);
-    return { ok: true, data: response };
-  } catch (error: any) {
-    console.error('❌ [Email Service] Erro ao enviar e-mail de boas-vindas:', error);
-    return { ok: false, error: error.message };
-  }
-}
-
-/**
- * 🟢 E-MAIL 5: Enviado para Redefinição de Senha
- */
-export async function enviarEmailRedefinicaoSenha(dados: DadosEmailRedefinicao) {
-  try {
-    const resend = getResendClient();
-    if (!resend) return { ok: false, error: 'RESEND_API_KEY ausente' };
-
-    const { emailCliente, nomeCliente, resetLink } = dados;
-
-    const htmlTemplate = `
-      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f4ee; padding: 30px 10px; color: #1f2937;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e7e2d6;">
-          <div style="background-color: #0d2410; padding: 24px; text-align: center;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 900;">BIOFLOW<span style="color: #d4a843;">.</span></h1>
-            <p style="color: #facc15; font-size: 13px; margin: 6px 0 0; font-weight: 700;">Solicitação de Redefinição de Senha 🔐</p>
-          </div>
-          <div style="padding: 30px 24px;">
-            <h2 style="color: #0d2410; font-size: 18px; margin-top: 0;">Olá, ${nomeCliente}!</h2>
-            <p style="color: #4b5563; font-size: 14px; line-height: 1.5;">Recebemos uma solicitação para redefinir a senha da sua conta na Bioflow Orgânicos.</p>
-            <div style="text-align: center; margin: 28px 0;">
-              <a href="${resetLink}" style="background-color: #15803d; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 13.5px; display: inline-block;">
-                Redefinir Minha Senha
-              </a>
-            </div>
-            <p style="color: #9ca3af; font-size: 12px;">Se você não solicitou, por favor ignore este e-mail.</p>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const response = await resend.emails.send({
-      from: getRemetente(),
-      to: [emailCliente],
-      subject: `🔐 Redefinição de Senha - Bioflow Orgânicos`,
-      html: htmlTemplate,
-    });
-
-    console.log('✅ [Email Service] E-mail de redefinição enviado:', response);
-    return { ok: true, data: response };
-  } catch (error: any) {
-    console.error('❌ [Email Service] Erro ao enviar e-mail de redefinição:', error);
-    return { ok: false, error: error.message };
   }
 }
