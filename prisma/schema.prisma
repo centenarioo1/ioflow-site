@@ -19,6 +19,10 @@ model User {
   email               String         @unique
   password            String
   role                Role           @default(USER)
+  isVerified          Boolean        @default(false)
+  activationToken     String?
+  resetToken          String?
+  resetTokenExpiry    DateTime?
   pontos              Int            @default(0)
   isAffiliate         Boolean        @default(false)
   affiliateCoupon     String?
