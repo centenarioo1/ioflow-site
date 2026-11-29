@@ -1,9 +1,10 @@
+// app/cadastro/page.tsx
 'use client';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, User, Mail, Lock, Phone, CreditCard, ShieldAlert, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Loader2, User, Mail, Lock, Phone, CreditCard, ShieldAlert, CheckCircle2, ArrowLeft, MailCheck } from 'lucide-react';
 
 export default function CadastroPage() {
   const router = useRouter();
@@ -16,14 +17,13 @@ export default function CadastroPage() {
 
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
-  const [sucesso, setSucesso] = useState(false);
+  const [sucessoMsg, setSucessoMsg] = useState('');
 
   const handleCadastro = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro('');
-    setSucesso(false);
+    setSucessoMsg('');
 
-    // Validações básicas locais
     if (!nome.trim() || !email.trim() || !senha.trim()) {
       setErro('Por favor, preencha todos os campos obrigatórios (*).');
       return;
@@ -41,13 +41,12 @@ export default function CadastroPage() {
 
     setLoading(true);
     try {
-      // 🚨 Chamada segura: envia apenas as propriedades oficiais que existem na tabela User
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          nome: nome,
-          email: email,
+          nome: nome.trim(),
+          email: email.trim().toLowerCase(),
           senha: senha
         }),
       });
@@ -58,7 +57,7 @@ export default function CadastroPage() {
         throw new Error(data.error || 'Erro ao realizar cadastro.');
       }
 
-      // Sincroniza dados complementares no localStorage para preenchimento futuro no carrinho
+      // Sincroniza dados no localStorage para o checkout
       const sessaoSugerida = {
         nome: nome.trim(),
         email: email.trim().toLowerCase(),
@@ -67,9 +66,9 @@ export default function CadastroPage() {
       };
       localStorage.setItem('cadastro_temporario', JSON.stringify(sessaoSugerida));
 
-      setSucesso(true);
-      
-      // Limpa formulário
+      setSucessoMsg(data.message || 'Conta criada com sucesso! Verifique seu e-mail.');
+
+      // Limpa os campos
       setNome('');
       setEmail('');
       setSenha('');
@@ -79,7 +78,7 @@ export default function CadastroPage() {
 
       setTimeout(() => {
         router.push('/login');
-      }, 2000);
+      }, 3500);
 
     } catch (err: any) {
       setErro(err.message || 'Erro de conexão com o servidor.');
@@ -106,10 +105,15 @@ export default function CadastroPage() {
           </div>
         )}
 
-        {sucesso && (
-          <div style={{ background: '#dcfce7', border: '1px solid #86efac', color: '#166534', padding: '12px 14px', borderRadius: 12, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-            <CheckCircle2 size={16} />
-            Conta criada com sucesso! Redirecionando para o login...
+        {sucessoMsg && (
+          <div style={{ background: '#dcfce7', border: '1px solid #86efac', color: '#166534', padding: '14px 16px', borderRadius: 12, fontSize: 13, fontWeight: 700, display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MailCheck size={18} color="#15803d" />
+              <span>{sucessoMsg}</span>
+            </div>
+            <span style={{ fontSize: 11.5, color: '#15803d', fontWeight: 500 }}>
+              Redirecionando para a tela de login em instantes...
+            </span>
           </div>
         )}
 

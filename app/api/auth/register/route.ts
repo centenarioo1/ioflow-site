@@ -1,10 +1,12 @@
-// app/api/register/route.ts
+// app/api/auth/register/route.ts
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { createAuthClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
+import { hashPassword } from '@/lib/authHelper';
+import { enviarEmailBoasVindas } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -38,42 +40,66 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabase = createAuthClient();
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { nome },
-      },
-    });
+    // 1. Tenta cadastrar no Supabase Auth
+    let userId: string | undefined = undefined;
+    let requiresEmailConfirmation = false;
 
-    if (authError) {
-      console.error('❌ Erro no Supabase Auth SignUp:', authError.message);
-      return NextResponse.json(
-        { error: authError.message || 'Erro ao criar conta no serviço de autenticação.' },
-        { status: 400 }
-      );
+    try {
+      const supabase = createAuthClient();
+      const { data: authData } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { nome },
+        },
+      });
+
+      if (authData?.user) {
+        userId = authData.user.id;
+        // Se a sessão for nula e existirem identidades, o Supabase exige confirmação de e-mail
+        if (!authData.session && authData.user.identities && authData.user.identities.length > 0) {
+          requiresEmailConfirmation = true;
+        }
+      }
+    } catch (sbErr) {
+      console.warn('⚠️ Aviso no Supabase Auth SignUp (prosseguindo com autenticação nativa):', sbErr);
     }
-
-    const sbUser = authData.user;
-    const userId = sbUser?.id;
 
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     const role = adminEmail && email === adminEmail ? 'ADMIN' : 'USER';
 
+    // 2. Criptografa a senha para verificação local no login nativo
+    const hashedPassword = hashPassword(password);
+
+    // 3. Salva o usuário no PostgreSQL via Prisma
     const dbUser = await prisma.user.create({
       data: {
         ...(userId ? { id: userId } : {}),
         nome,
         email,
-        password: 'SUPABASE_AUTH_PROVIDER',
+        password: hashedPassword, // 🟢 Criptografia PBKDF2 real para o /api/auth/login funcionar!
         role,
       },
     });
 
+    // 4. Envia e-mail de boas-vindas / ativador via Resend (vendas@biofloworganicos.com.br)
+    try {
+      await enviarEmailBoasVindas({
+        emailCliente: email,
+        nomeCliente: nome,
+      });
+    } catch (emailErr) {
+      console.warn('⚠️ Falha ao enviar e-mail de boas-vindas via Resend:', emailErr);
+    }
+
+    const mensagemSucesso = requiresEmailConfirmation
+      ? 'Conta criada! Enviamos um e-mail de confirmação para o seu endereço. Verifique sua caixa de entrada para ativar a conta.'
+      : 'Conta criada com sucesso! Enviamos um e-mail de boas-vindas com seu cupom especial.';
+
     return NextResponse.json({
       ok: true,
-      message: 'Conta criada com sucesso!',
+      requiresEmailConfirmation,
+      message: mensagemSucesso,
       user: {
         id: dbUser.id,
         nome: dbUser.nome,
