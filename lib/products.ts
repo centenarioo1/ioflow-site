@@ -1,3 +1,7 @@
+// ==========================================
+// ARQUIVO FONTE ORIGINAL: lib\products.ts
+// ==========================================
+
 // lib/products.ts
 
 // ==========================================================
@@ -243,16 +247,7 @@ const catalogoBase: ProductBase[] = [
   // ==========================================
   // 4. NUTRIENTES & BIOESTIMULANTES LÍQUIDOS (Apenas 1L)
   // ==========================================
-  {
-    id: '58256234535',
-    slug: 'bio-inoculante-compostagem-recuperador-de-solo',
-    name: 'Bio-Inoculante Compostagem Recuperador de Solo (Bio-EM1)',
-    category: 'fertilizantes',
-    description: 'Consórcio de microrganismos eficazes (EM) para aceleração de compostagem, eliminação de maus odores e regeneração de solos.',
-    features: ['Inóculo vivo de bactérias láticas e leveduras', 'Acelera a decomposição orgânica', 'Regenera o microbioma do solo'],
-    images: ['/images/products/bio-em1.jpg'],
-    variants: [
-      { id: '239439356487', size: '1L', price: 26.50, originalPrice: 31.80, stock: 50, weight: 1000, dimensions: { height: 15, width: 5, length: 8 } },
+  
     ],
   },
   {

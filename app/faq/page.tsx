@@ -1,3 +1,7 @@
+// ==========================================
+// ARQUIVO FONTE ORIGINAL: app\faq\page.tsx
+// ==========================================
+
 'use client';
 
 import React, { useState } from 'react';
@@ -23,9 +27,9 @@ const perguntas: Pergunta[] = [
   },
   {
     id: 2,
-    pergunta: 'Bio-EM1 é necessário?',
+    pergunta: 'A microbiologia nas bombonas é necessária?',
     categoria: 'produto',
-    resposta: 'Sim, a microbiologia ativa solubiliza nutrientes no solo e acelera a absorção pelas raízes.',
+    resposta: 'Sim! A microbiologia viva ativada já vem integrada e estabilizada na nossa linha de bombonas líquidas (Bio-Start, Bio-Green e Bio-Potassium), solubilizando os nutrientes no solo e acelerando a absorção polas raízes sem necessidade de inoculantes separados.',
   },
   {
     id: 3,

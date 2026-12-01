@@ -3,349 +3,318 @@
 
 import React, { useState } from 'react';
 import { 
+  Calculator, 
   Droplets, 
-  Calendar, 
   Sparkles, 
+  Sprout, 
+  Layers, 
+  Activity, 
+  CheckCircle2, 
   AlertCircle,
-  CheckCircle2,
+  Clock,
   FlaskConical,
-  Layers,
-  Cpu,
-  BookOpen,
-  ArrowRight,
-  Info
+  BookOpen
 } from 'lucide-react';
+import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
+import TrustBar from '@/components/TrustBar';
 import WhatsAppButton from '@/components/WhatsAppButton';
 
-type TipoSubstrato = 'inerte' | 'semi-inerte' | 'super-soil';
+type TipoSubstrato = 'coco-mix' | 'biomix' | 'super-solo';
 
-interface SubstratoInfo {
-  id: TipoSubstrato;
-  nome: string;
-  badge: string;
-  phVeg: string;
-  phFlora: string;
-  frequenciaRega: string;
-  multiplicadorDose: number;
-  descricaoManejo: string;
+interface TabelaSemanal {
+  semana: number;
+  fase: string;
+  faseTipo: 'mudas' | 'veg' | 'flora' | 'flush';
+  bioStartDose: number; // ml por L
+  bioGreenDose: number; // ml por L
+  bioPotassiumDose: number; // ml por L
+  condutividadeCoco: string;
+  condutividadeBioMix: string;
+  condutividadeSuperSolo: string;
+  observacao: string;
 }
 
-const substratosData: Record<TipoSubstrato, SubstratoInfo> = {
-  inerte: {
-    id: 'inerte',
-    nome: '100% Inerte (Coco Mix / Perlita)',
-    badge: 'Hidroponia Passiva',
-    phVeg: '5.8 – 6.0',
-    phFlora: '6.0 – 6.2',
-    frequenciaRega: 'Diária ou a cada 2 dias (com 10-20% de runoff)',
-    multiplicadorDose: 1.0,
-    descricaoManejo: 'Zero reservas nativas. A nutrição e o controle de pH dependem 100% da sua calda nutritiva em todas as regas.',
-  },
-  'semi-inerte': {
-    id: 'semi-inerte',
-    nome: 'Semi-Inerte (BioMix / Turfa + Perlita + Húmus)',
-    badge: 'Equilíbrio & Tolerância',
-    phVeg: '6.0 – 6.2',
-    phFlora: '6.2 – 6.4',
-    frequenciaRega: 'A cada 2 a 3 dias (regar quando o vaso estiver 50% mais leve)',
-    multiplicadorDose: 0.8,
-    descricaoManejo: 'O húmus fornece tamponamento e nutrientes iniciais. Doses equilibradas para não saturar a matéria orgânica.',
-  },
-  'super-soil': {
-    id: 'super-soil',
-    nome: 'Super Solo Vivo (Living Soil Orgânico)',
-    badge: 'Ecossistema em Vaso',
-    phVeg: '6.2 – 6.5',
-    phFlora: '6.4 – 6.8',
-    frequenciaRega: 'Regas lentas mantendo o solo levemente úmido (nunca encharcado)',
-    multiplicadorDose: 0.5,
-    descricaoManejo: 'O solo já contém Bio-Aves, Bio-Mamona e Bio-Humus. Foco em Bio-Start no início, Bio-Melaço e Bio-Potassium no pico de engorda.',
-  },
-};
-
-interface SemanaConfig {
-  id: string;
-  nome: string;
-  fase: 'Muda' | 'Vegetativo' | 'Floração' | 'Flush';
-  descricao: string;
-  dosesBasePorLitro: {
-    bioStart: number;
-    bioGreen: number;
-    bioPotassium: number;
-    bioMelaco?: number;
-  };
-  ecMS: string;
-  ecPPM: string;
-  observacao?: string;
-}
-
-const cronogramaCultivo: SemanaConfig[] = [
+const CRONOGRAMA_CULTIVO: TabelaSemanal[] = [
   {
-    id: 'sem-1',
-    nome: 'Semana 1 - Germinação & Muda',
-    fase: 'Muda',
-    descricao: 'Desenvolvimento radicular primário e aclimatação da plântula.',
-    dosesBasePorLitro: { bioStart: 2.0, bioGreen: 0.5, bioPotassium: 0, bioMelaco: 0.5 },
-    ecMS: '0.4 - 0.6',
-    ecPPM: '200 - 300',
-    observacao: 'Regas leves ao redor do caule sem encharcar o substrato.',
+    semana: 1,
+    fase: 'Germinação / Mudas / Estaca',
+    faseTipo: 'mudas',
+    bioStartDose: 20,
+    bioGreenDose: 0,
+    bioPotassiumDose: 0,
+    condutividadeCoco: '600 – 800 µS/cm',
+    condutividadeBioMix: '500 – 700 µS/cm',
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Bio-Start® para estimular calejamento e expansão de radícelas sem estresse osmótico.'
   },
   {
-    id: 'sem-2',
-    nome: 'Semana 2 - Vegetativo Inicial',
-    fase: 'Vegetativo',
-    descricao: 'Primeiro par de folhas verdadeiras e expansão da massa radicular.',
-    dosesBasePorLitro: { bioStart: 2.0, bioGreen: 1.5, bioPotassium: 0, bioMelaco: 0.5 },
-    ecMS: '0.8 - 1.0',
-    ecPPM: '400 - 500',
+    semana: 2,
+    fase: 'Enraizamento Pleno & Início Veg',
+    faseTipo: 'mudas',
+    bioStartDose: 20,
+    bioGreenDose: 10,
+    bioPotassiumDose: 0,
+    condutividadeCoco: '800 – 1000 µS/cm',
+    condutividadeBioMix: '700 – 900 µS/cm',
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Início da introdução suave do Bio-Green® (0 a 10ml no Super Solo).'
   },
   {
-    id: 'sem-3',
-    nome: 'Semana 3 - Vegetativo Pleno',
-    fase: 'Vegetativo',
-    descricao: 'Rápido ganho de nós e folhagem densa. Alta demanda por Nitrogênio biológico.',
-    dosesBasePorLitro: { bioStart: 1.0, bioGreen: 3.0, bioPotassium: 0.5, bioMelaco: 1.0 },
-    ecMS: '1.2 - 1.4',
-    ecPPM: '600 - 700',
+    semana: 3,
+    fase: 'Vegetativo Pleno (Expansão Foliar)',
+    faseTipo: 'veg',
+    bioStartDose: 0,
+    bioGreenDose: 40,
+    bioPotassiumDose: 0,
+    condutividadeCoco: '1200 – 1400 µS/cm',
+    condutividadeBioMix: '1000 – 1200 µS/cm',
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Desenvolvimento foliar intenso. No Super Solo usar apenas 0-10ml se necessário.'
   },
   {
-    id: 'sem-4',
-    nome: 'Semana 4 - Vegetativo Avançado',
-    fase: 'Vegetativo',
-    descricao: 'Preparação estrutural dos caules e ramificações laterais para suportar as flores.',
-    dosesBasePorLitro: { bioStart: 0.5, bioGreen: 3.5, bioPotassium: 1.0, bioMelaco: 1.0 },
-    ecMS: '1.4 - 1.6',
-    ecPPM: '700 - 800',
+    semana: 4,
+    fase: 'Vegetativo Final & Pré-Flora',
+    faseTipo: 'veg',
+    bioStartDose: 10,
+    bioGreenDose: 40,
+    bioPotassiumDose: 0,
+    condutividadeCoco: '1200 – 1400 µS/cm',
+    condutividadeBioMix: '1000 – 1200 µS/cm',
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Reforço de Bio-Start® de 10ml para preparar a zona radicular para o salto floral.'
   },
   {
-    id: 'sem-5',
-    nome: 'Semana 5 - Transição & Pré-Floração',
-    fase: 'Floração',
-    descricao: 'Alongamento (stretch) e aparecimento dos primeiros cálices florais.',
-    dosesBasePorLitro: { bioStart: 0, bioGreen: 2.5, bioPotassium: 2.0, bioMelaco: 1.0 },
-    ecMS: '1.5 - 1.7',
-    ecPPM: '750 - 850',
+    semana: 5,
+    fase: 'Início de Floração / Transição',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 10,
+    bioPotassiumDose: 40,
+    condutividadeCoco: '1800 µS/cm',
+    condutividadeBioMix: '1600 µS/cm',
+    condutividadeSuperSolo: '800 – 1200 µS/cm',
+    observacao: 'Virada da solução para Bio-Potassium®. Aparecimento dos primeiros pistilos.'
   },
   {
-    id: 'sem-6',
-    nome: 'Semana 6 - Floração Inicial (Botões)',
-    fase: 'Floração',
-    descricao: 'Formação consistente dos buds e redução da exigência de Nitrogênio.',
-    dosesBasePorLitro: { bioStart: 0, bioGreen: 1.5, bioPotassium: 3.0, bioMelaco: 1.0 },
-    ecMS: '1.6 - 1.8',
-    ecPPM: '800 - 900',
+    semana: 6,
+    fase: 'Floração Plena (Formação de Botões)',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 45,
+    condutividadeCoco: '1800 – 2000 µS/cm',
+    condutividadeBioMix: '1600 – 1800 µS/cm',
+    condutividadeSuperSolo: '1000 – 1400 µS/cm',
+    observacao: 'Alta demanda metabólica por Fósforo e Potássio solúveis.'
   },
   {
-    id: 'sem-7',
-    nome: 'Semana 7 - Pico Floral & Tricomas',
-    fase: 'Floração',
-    descricao: 'Máxima síntese de resina, terpenos e alta demanda por Fósforo e Potássio.',
-    dosesBasePorLitro: { bioStart: 0, bioGreen: 0.5, bioPotassium: 4.0, bioMelaco: 1.5 },
-    ecMS: '1.8 - 2.0',
-    ecPPM: '900 - 1000',
+    semana: 7,
+    fase: 'Pico de Engorda Floral & Resina',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 50,
+    condutividadeCoco: '2000 – 2200 µS/cm',
+    condutividadeBioMix: '1800 – 2000 µS/cm',
+    condutividadeSuperSolo: '1200 – 1600 µS/cm',
+    observacao: 'Dose máxima de Bio-Potassium® para densidade, terpenos e acúmulo de brix.'
   },
   {
-    id: 'sem-8',
-    nome: 'Semana 8 - Densidade & Engorda',
-    fase: 'Floração',
-    descricao: 'Endurecimento e ganho de massa seca das inflorescências.',
-    dosesBasePorLitro: { bioStart: 0, bioGreen: 0, bioPotassium: 3.5, bioMelaco: 1.0 },
-    ecMS: '1.6 - 1.8',
-    ecPPM: '800 - 900',
+    semana: 8,
+    fase: 'Manutenção de Carga Floral',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 50,
+    condutividadeCoco: '2000 – 2200 µS/cm',
+    condutividadeBioMix: '1800 – 2000 µS/cm',
+    condutividadeSuperSolo: '1200 – 1600 µS/cm',
+    observacao: 'Sustentação de engorda pesada sem salinizar a rizosfera.'
   },
   {
-    id: 'sem-9',
-    nome: 'Semana 9 - Maturação Final',
-    fase: 'Floração',
-    descricao: 'Transição dos tricomas para o ponto ideal de colheita.',
-    dosesBasePorLitro: { bioStart: 0, bioGreen: 0, bioPotassium: 1.5, bioMelaco: 0.5 },
-    ecMS: '1.0 - 1.2',
-    ecPPM: '500 - 600',
+    semana: 9,
+    fase: 'Maturação Floral & Aroma',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 40,
+    condutividadeCoco: '1800 µS/cm',
+    condutividadeBioMix: '1600 µS/cm',
+    condutividadeSuperSolo: '800 – 1200 µS/cm',
+    observacao: 'Início da desaceleração nutricional. Os botões ganham firmeza final.'
   },
   {
-    id: 'sem-10',
-    nome: 'Semana 10 - Flush / Lavagem',
-    fase: 'Flush',
-    descricao: 'Consumo de reservas internas para aromas limpos, queima perfeita e sabor refinado.',
-    dosesBasePorLitro: { bioStart: 0, bioGreen: 0, bioPotassium: 0, bioMelaco: 0 },
-    ecMS: '0.1 - 0.3',
-    ecPPM: '50 - 150',
-    observacao: 'Utilize apenas água pura desclorada para a lavagem do substrato.',
+    semana: 10,
+    fase: 'Final de Floração (Ajuste)',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 20,
+    condutividadeCoco: '1200 – 1400 µS/cm',
+    condutividadeBioMix: '1000 µS/cm',
+    condutividadeSuperSolo: '600 – 800 µS/cm',
+    observacao: 'Redução gradativa da condutividade antes da lavagem de raízes.'
   },
+  {
+    semana: 11,
+    fase: 'Flush Inicial / Lavagem de Sais',
+    faseTipo: 'flush',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 0,
+    condutividadeCoco: '< 300 µS/cm',
+    condutividadeBioMix: '< 300 µS/cm',
+    condutividadeSuperSolo: '< 300 µS/cm',
+    observacao: 'Apenas água pura desclorada para consumo dos minerais internos da folha.'
+  },
+  {
+    semana: 12,
+    fase: 'Flush Final & Colheita',
+    faseTipo: 'flush',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 0,
+    condutividadeCoco: 'Água Pura',
+    condutividadeBioMix: 'Água Pura',
+    condutividadeSuperSolo: 'Água Pura',
+    observacao: 'Água desclorada pura. Planta pronta para colheita limpa e saborosa.'
+  }
 ];
 
 export default function CalculadoraClient() {
-  const [substratoId, setSubstratoId] = useState<TipoSubstrato>('inerte');
-  const [semanaId, setSemanaId] = useState<string>('sem-3');
-  const [volumeAgua, setVolumeAgua] = useState<number>(5);
+  const [litrosAgua, setLitrosAgua] = useState<number>(5);
+  const [tipoSubstrato, setTipoSubstrato] = useState<TipoSubstrato>('coco-mix');
+  const [semanaAtiva, setSemanaAtiva] = useState<number>(3);
 
-  const substratoAtual = substratosData[substratoId];
-  const semanaAtual = cronogramaCultivo.find((s) => s.id === semanaId) || cronogramaCultivo[0];
-  const safeVolume = volumeAgua > 0 ? volumeAgua : 1;
+  const semanaInfo = CRONOGRAMA_CULTIVO.find(s => s.semana === semanaAtiva) || CRONOGRAMA_CULTIVO[2];
 
-  // Ajuste fino por tipo de substrato
-  const mult = semanaAtual.fase === 'Flush' ? 0 : substratoAtual.multiplicadorDose;
+  // Ajustes de dosagem conforme o substrato
+  let fatorVeg = 1;
+  let condutividadeAlvo = semanaInfo.condutividadeCoco;
+  let phAlvo = '5.8 – 6.0 (Veg) | 6.0 – 6.3 (Flora)';
+  let frequenciaRega = 'Diária ou a cada 2 dias (100% Fertirrigado)';
 
-  // No Super Solo, bioGreen não é necessário na maioria das fases a menos que indicado
-  const superSoilFactorGreen = substratoId === 'super-soil' ? 0.3 : 1.0;
+  if (tipoSubstrato === 'biomix') {
+    condutividadeAlvo = semanaInfo.condutividadeBioMix;
+    phAlvo = '6.0 – 6.5';
+    frequenciaRega = '1x a cada 2 regas (Intercalando com água pura)';
+    fatorVeg = 0.85; // 30-40ml vs 40ml
+  } else if (tipoSubstrato === 'super-solo') {
+    condutividadeAlvo = semanaInfo.condutividadeSuperSolo;
+    phAlvo = '6.2 – 6.8 (Água desclorada regulada)';
+    frequenciaRega: 'Regas suaves mantendo a umidade constante';
+    fatorVeg = 0.25; // 0-10ml na veg para super solo
+  }
 
-  const doseBioStartPorLitro = semanaAtual.dosesBasePorLitro.bioStart * (substratoId === 'super-soil' ? 0.5 : mult);
-  const doseBioGreenPorLitro = semanaAtual.dosesBasePorLitro.bioGreen * mult * superSoilFactorGreen;
-  const doseBioPotassiumPorLitro = semanaAtual.dosesBasePorLitro.bioPotassium * mult;
-  const doseBioMelacoPorLitro = (semanaAtual.dosesBasePorLitro.bioMelaco || 0) * (substratoId === 'super-soil' ? 1.2 : mult);
-
-  const totalBioStart = (doseBioStartPorLitro * safeVolume).toFixed(1);
-  const totalBioGreen = (doseBioGreenPorLitro * safeVolume).toFixed(1);
-  const totalBioPotassium = (doseBioPotassiumPorLitro * safeVolume).toFixed(1);
-  const totalBioMelaco = (doseBioMelacoPorLitro * safeVolume).toFixed(1);
-
-  const phRecomendado = semanaAtual.fase === 'Floração' ? substratoAtual.phFlora : substratoAtual.phVeg;
-
-  const getBadgeCor = (fase: SemanaConfig['fase']) => {
-    switch (fase) {
-      case 'Muda': return { bg: 'rgba(59, 130, 246, 0.15)', text: '#60a5fa', border: 'rgba(59, 130, 246, 0.3)' };
-      case 'Vegetativo': return { bg: 'rgba(34, 197, 94, 0.15)', text: '#4ade80', border: 'rgba(34, 197, 94, 0.3)' };
-      case 'Floração': return { bg: 'rgba(212, 168, 67, 0.15)', text: '#facc15', border: 'rgba(212, 168, 67, 0.3)' };
-      case 'Flush': return { bg: 'rgba(168, 85, 247, 0.15)', text: '#c084fc', border: 'rgba(168, 85, 247, 0.3)' };
-    }
-  };
-
-  const badgeStyle = getBadgeCor(semanaAtual.fase);
+  // Cálculos volumétricos
+  const totalBioStart = Math.round(semanaInfo.bioStartDose * litrosAgua);
+  const totalBioGreen = Math.round(semanaInfo.bioGreenDose * fatorVeg * litrosAgua);
+  const totalBioPotassium = Math.round(semanaInfo.bioPotassiumDose * litrosAgua);
 
   return (
-    <div style={{ background: '#071007', color: '#f1f5f9', minHeight: '100vh', paddingTop: 100, paddingBottom: 100 }}>
-      <div style={{ maxWidth: 1140, margin: '0 auto', padding: '0 20px' }}>
-        
-        {/* Header Oficial do Blog */}
-        <div style={{ textAlign: 'center', marginBottom: 44 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 30, background: 'rgba(212, 168, 67, 0.1)', border: '1px solid rgba(212, 168, 67, 0.3)', marginBottom: 16 }}>
-            <Cpu size={16} color="#d4a843" />
-            <span style={{ color: '#d4a843', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Calculadora Nutricional BIOFLOW
-            </span>
+    <div style={{ fontFamily: "'Inter', sans-serif", background: '#07150a', color: '#ffffff', minHeight: '100vh', paddingBottom: 80 }}>
+      <SiteHeader />
+
+      {/* HERO HERO */}
+      <div style={{ background: 'linear-gradient(180deg, #0d2410 0%, #07150a 100%)', padding: '100px 24px 40px', borderBottom: '1px solid rgba(212, 168, 67, 0.2)', textAlign: 'center', marginTop: 64 }}>
+        <div style={{ maxWidth: 850, margin: '0 auto' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(212, 168, 67, 0.15)', border: '1px solid rgba(212, 168, 67, 0.3)', padding: '6px 14px', borderRadius: 999, color: '#d4a843', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', marginBottom: 14 }}>
+            <Calculator size={14} /> CALCULADORA NUTRICIONAL BIOFLOW®
           </div>
-          <h1 style={{ fontSize: 'clamp(28px, 4.6vw, 44px)', fontWeight: 900, color: '#ffffff', lineHeight: 1.15 }}>
-            Prescrição Nutricional por Substrato & Ciclo
+          <h1 style={{ fontSize: 'clamp(26px, 4.5vw, 42px)', fontWeight: 900, color: '#ffffff', margin: '0 0 12px', letterSpacing: '-0.02em' }}>
+            Calculadora de Dosagem & <span style={{ color: '#22c55e' }}>Condutividade (µS/cm)</span>
           </h1>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 15, maxWidth: 720, margin: '14px auto 0', lineHeight: 1.6 }}>
-            Fórmulas enriquecidas com <strong>EM1 Ativado Integrado</strong> na composição líquida. Selecione seu substrato e o volume da calda para o cálculo exato.
+          <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.75)', maxWidth: 680, margin: '0 auto', lineHeight: 1.6 }}>
+            Selecione o volume do reservatório de água, o tipo de substrato e a semana do ciclo para obter as doses exatas de Bio-Start®, Bio-Green® e Bio-Potassium®.
           </p>
         </div>
+      </div>
 
-        {/* 1. SELEÇÃO DE SUBSTRATOS (Cards Rápidos) */}
-        <div style={{ marginBottom: 26 }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, color: '#d4a843', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            <Layers size={16} /> 1. Escolha o Seu Tipo de Substrato:
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
-            {(Object.keys(substratosData) as TipoSubstrato[]).map((key) => {
-              const sub = substratosData[key];
-              const isSelected = substratoId === key;
-              return (
-                <div
-                  key={key}
-                  onClick={() => setSubstratoId(key)}
-                  style={{
-                    background: isSelected ? 'rgba(212, 168, 67, 0.1)' : 'rgba(255, 255, 255, 0.02)',
-                    border: isSelected ? '2px solid #d4a843' : '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: 14,
-                    padding: '16px 18px',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 8, background: isSelected ? '#d4a843' : 'rgba(255,255,255,0.06)', color: isSelected ? '#071007' : '#fff' }}>
-                      {sub.badge}
-                    </span>
-                  </div>
-                  <h4 style={{ fontSize: 15, fontWeight: 800, color: '#fff', margin: '4px 0 6px' }}>
-                    {sub.nome}
-                  </h4>
-                  <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', margin: 0, lineHeight: 1.4 }}>
-                    {sub.descricaoManejo}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 20px' }}>
 
-        {/* 2. CARD PRINCIPAL DA CALCULADORA */}
-        <div style={{ background: 'rgba(15, 28, 15, 0.85)', border: '1px solid rgba(212, 168, 67, 0.3)', borderRadius: 16, padding: '30px 24px', marginBottom: 36, backdropFilter: 'blur(10px)' }}>
+        {/* PAINEL DE CONTROLE DE INPUTS */}
+        <div style={{ background: 'rgba(15, 28, 15, 0.85)', border: '1px solid rgba(212, 168, 67, 0.3)', borderRadius: 18, padding: 28, marginBottom: 36 }}>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, marginBottom: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24, marginBottom: 28 }}>
             
-            {/* Seletor da Semana */}
+            {/* INPUT 1: VOLUME DE ÁGUA */}
             <div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, color: '#d4a843', marginBottom: 8, textTransform: 'uppercase' }}>
-                <Calendar size={16} /> 2. Estágio Atual do Ciclo:
+              <label style={{ fontSize: 13, fontWeight: 800, color: '#d4a843', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                <Droplets size={16} /> 1. Volume de Água na Rega (Litros):
               </label>
-              <select
-                value={semanaId}
-                onChange={(e) => setSemanaId(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '12px 16px',
-                  borderRadius: 10,
-                  background: 'rgba(7, 16, 7, 0.95)',
-                  border: '1px solid rgba(212, 168, 67, 0.4)',
-                  color: '#fff',
-                  fontSize: 14,
-                  fontWeight: 700,
-                  outline: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                {cronogramaCultivo.map((s) => (
-                  <option key={s.id} value={s.id} style={{ background: '#0a170a', color: '#fff' }}>
-                    {s.nome} ({s.fase})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Volume de Água */}
-            <div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, color: '#d4a843', marginBottom: 8, textTransform: 'uppercase' }}>
-                <Droplets size={16} /> 3. Volume da Calda de Rega (Litros):
-              </label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input
-                  type="number"
-                  min="0.5"
-                  step="0.5"
-                  value={volumeAgua || ''}
-                  onChange={(e) => setVolumeAgua(e.target.value === '' ? 0 : Number(e.target.value))}
-                  style={{
-                    flex: 1,
-                    padding: '12px 16px',
-                    borderRadius: 10,
-                    background: 'rgba(0, 0, 0, 0.45)',
-                    border: '1px solid rgba(212, 168, 67, 0.3)',
-                    color: '#fff',
-                    fontSize: 16,
-                    fontWeight: 700,
-                    outline: 'none',
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <input 
+                  type=number
+                  min=1
+                  max=1000
+                  value={litrosAgua}
+                  onChange={(e) => setLitrosAgua(Math.max(1, Number(e.target.value) || 1))}
+                  style={{ 
+                    background: 'rgba(0,0,0,0.5)', 
+                    border: '1.5px solid #d4a843', 
+                    borderRadius: 12, 
+                    color: '#ffffff', 
+                    fontSize: 20, 
+                    fontWeight: 900, 
+                    padding: '12px 16px', 
+                    width: '120px', 
+                    textAlign: 'center',
+                    outline: 'none' 
                   }}
                 />
-                {[2, 5, 10, 20].map((vol) => (
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.8)' }}>Litros de Água Desclorada</span>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+                {[1, 2, 5, 10, 20, 50].map((v) => (
                   <button
-                    key={vol}
-                    type="button"
-                    onClick={() => setVolumeAgua(vol)}
+                    key={v}
+                    onClick={() => setLitrosAgua(v)}
                     style={{
-                      padding: '0 12px',
-                      background: volumeAgua === vol ? '#d4a843' : 'rgba(255,255,255,0.06)',
-                      color: volumeAgua === vol ? '#071007' : '#fff',
-                      border: volumeAgua === vol ? '1px solid #d4a843' : '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: 10,
+                      background: litrosAgua === v ? '#d4a843' : 'rgba(255,255,255,0.06)',
+                      color: litrosAgua === v ? '#07150a' : 'rgba(255,255,255,0.8)',
+                      border: 'none',
+                      borderRadius: 8,
+                      padding: '5px 12px',
                       fontSize: 12,
                       fontWeight: 800,
-                      cursor: 'pointer',
+                      cursor: 'pointer'
                     }}
                   >
-                    {vol}L
+                    {v}L
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* INPUT 2: SUBSTRATO */}
+            <div>
+              <label style={{ fontSize: 13, fontWeight: 800, color: '#d4a843', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                <Layers size={16} /> 2. Escolha o Substrato de Cultivo:
+              </label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {[
+                  { id: 'coco-mix', label: 'BIOFLOW Coco Mix (100% Inerte)' },
+                  { id: 'biomix', label: 'Substrato BioMix Rico em Húmus (Semi-Inerte)' },
+                  { id: 'super-solo', label: 'Super Solo Completo (Living Soil)' },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => setTipoSubstrato(s.id as TipoSubstrato)}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 10,
+                      textAlign: 'left',
+                      fontSize: 13,
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                      background: tipoSubstrato === s.id ? 'rgba(34, 197, 94, 0.18)' : 'rgba(255,255,255,0.03)',
+                      color: tipoSubstrato === s.id ? '#4ade80' : 'rgba(255,255,255,0.75)',
+                      border: tipoSubstrato === s.id ? '1.5px solid #22c55e' : '1px solid rgba(255,255,255,0.08)'
+                    }}
+                  >
+                    {s.label}
                   </button>
                 ))}
               </div>
@@ -353,166 +322,124 @@ export default function CalculadoraClient() {
 
           </div>
 
-          {/* Banner de Parâmetros Adaptados ao Substrato Selecionado */}
-          <div style={{ background: 'rgba(0,0,0,0.45)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 12, padding: 16, marginBottom: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-              <span style={{ fontSize: 12, fontWeight: 800, padding: '3px 12px', borderRadius: 20, background: badgeStyle.bg, color: badgeStyle.text, border: `1px solid ${badgeStyle.border}` }}>
-                {semanaAtual.fase}
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#facc15', background: 'rgba(212,168,67,0.1)', padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(212,168,67,0.25)' }}>
-                <FlaskConical size={14} />
-                <span><strong>pH Ideal ({substratoAtual.nome.split(' ')[0]}):</strong> {phRecomendado}</span>
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 10 }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)' }}>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block' }}>Eletrocondutividade Recomendada</span>
-                <strong style={{ fontSize: 13, color: '#4ade80' }}>{semanaAtual.ecMS} mS/cm</strong>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.05)' }}>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block' }}>Frequência de Rega Sugerida</span>
-                <strong style={{ fontSize: 12, color: '#60a5fa' }}>{substratoAtual.frequenciaRega}</strong>
-              </div>
-            </div>
-
-            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', margin: 0, lineHeight: 1.45 }}>
-              <strong>Objetivo da Semana:</strong> {semanaAtual.descricao}
-            </p>
-          </div>
-
-          {/* Cards de Dosagem da Tríade BIOFLOW + Melaço */}
-          <div style={{ marginBottom: 14 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800, color: '#fff', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={17} color="#d4a843" /> Dosagem Recomendada para {safeVolume} Litros de Água:
-            </h3>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-              
-              {/* Bio-Start */}
-              <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: 12, padding: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12, color: '#60a5fa', fontWeight: 800 }}>Bio-Start®</span>
-                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Enraizador</span>
-                </div>
-                <div style={{ fontSize: 26, fontWeight: 900, color: '#fff', marginTop: 4 }}>
-                  {totalBioStart} <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>ml</span>
-                </div>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block', marginTop: 2 }}>
-                  ({doseBioStartPorLitro.toFixed(1)} ml por litro)
-                </span>
-              </div>
-
-              {/* Bio-Green */}
-              <div style={{ background: 'rgba(34, 197, 94, 0.08)', border: '1px solid rgba(34, 197, 94, 0.3)', borderRadius: 12, padding: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12, color: '#4ade80', fontWeight: 800 }}>Bio-Green®</span>
-                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Crescimento</span>
-                </div>
-                <div style={{ fontSize: 26, fontWeight: 900, color: '#fff', marginTop: 4 }}>
-                  {totalBioGreen} <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>ml</span>
-                </div>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block', marginTop: 2 }}>
-                  ({doseBioGreenPorLitro.toFixed(1)} ml por litro)
-                </span>
-              </div>
-
-              {/* Bio-Potassium */}
-              <div style={{ background: 'rgba(212, 168, 67, 0.09)', border: '1px solid rgba(212, 168, 67, 0.35)', borderRadius: 12, padding: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12, color: '#facc15', fontWeight: 800 }}>Bio-Potassium®</span>
-                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Floração</span>
-                </div>
-                <div style={{ fontSize: 26, fontWeight: 900, color: '#fff', marginTop: 4 }}>
-                  {totalBioPotassium} <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>ml</span>
-                </div>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block', marginTop: 2 }}>
-                  ({doseBioPotassiumPorLitro.toFixed(1)} ml por litro)
-                </span>
-              </div>
-
-              {/* Bio-Melaço */}
-              <div style={{ background: 'rgba(251, 146, 60, 0.08)', border: '1px solid rgba(251, 146, 60, 0.3)', borderRadius: 12, padding: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12, color: '#fb923c', fontWeight: 800 }}>Bio-Melaço</span>
-                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Energia Bio</span>
-                </div>
-                <div style={{ fontSize: 26, fontWeight: 900, color: '#fff', marginTop: 4 }}>
-                  {totalBioMelaco} <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>ml</span>
-                </div>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block', marginTop: 2 }}>
-                  ({doseBioMelacoPorLitro.toFixed(1)} ml por litro)
-                </span>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Aviso sobre EM1 Integrado */}
-          <div style={{ marginTop: 18, padding: '10px 14px', background: 'rgba(168, 85, 247, 0.08)', border: '1px solid rgba(168, 85, 247, 0.25)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#d8b4fe' }}>
-            <Info size={16} style={{ flexShrink: 0 }} />
-            <span><strong>Fórmula com Biologia Ativa:</strong> Todos os fertilizantes líquidos BIOFLOW já contêm o consórcio de microrganismos <strong>EM1 ativado</strong> em sua composição. Não é necessária a adição de EM1 separado.</span>
-          </div>
-
-          {/* Observações da semana */}
-          {semanaAtual.observacao && (
-            <div style={{ marginTop: 14, padding: '10px 14px', background: 'rgba(212, 168, 67, 0.1)', borderLeft: '4px solid #d4a843', borderRadius: '0 8px 8px 0', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#fef08a' }}>
-              <AlertCircle size={16} style={{ flexShrink: 0 }} />
-              <span>{semanaAtual.observacao}</span>
-            </div>
-          )}
-
-          {/* Dicas de Manejo */}
-          <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid rgba(255,255,255,0.08)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
-              <CheckCircle2 size={15} color="#22c55e" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>Agite bem todos os frascos antes de diluir na água.</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
-              <CheckCircle2 size={15} color="#22c55e" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>Faça a aferição e ajuste do pH após a diluição de todos os produtos.</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.7)' }}>
-              <CheckCircle2 size={15} color="#22c55e" style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>Use sempre água descansada por 24h para evaporar o cloro.</span>
+          {/* INPUT 3: SELETOR DE SEMANAS (1 a 12) */}
+          <div>
+            <label style={{ fontSize: 13, fontWeight: 800, color: '#d4a843', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+              <Clock size={16} /> 3. Selecione a Semana do Ciclo (1 a 12):
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(75px, 1fr))', gap: 8 }}>
+              {CRONOGRAMA_CULTIVO.map((s) => {
+                const isSelected = s.semana === semanaAtiva;
+                const isVeg = s.faseTipo === 'mudas' || s.faseTipo === 'veg';
+                return (
+                  <button
+                    key={s.semana}
+                    onClick={() => setSemanaAtiva(s.semana)}
+                    style={{
+                      padding: '10px 6px',
+                      borderRadius: 10,
+                      border: isSelected ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.1)',
+                      background: isSelected ? 'rgba(250, 204, 21, 0.2)' : 'rgba(0,0,0,0.3)',
+                      color: isSelected ? '#facc15' : (isVeg ? '#60a5fa' : '#f87171'),
+                      cursor: 'pointer',
+                      textAlign: 'center',
+                      transition: 'all 0.15s'
+                    }}
+                  >
+                    <div style={{ fontSize: 10, textTransform: 'uppercase', opacity: 0.8 }}>Semana</div>
+                    <div style={{ fontSize: 16, fontWeight: 900 }}>{s.semana}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
         </div>
 
-        {/* Rodapé Direcionando ao Blog */}
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(212, 168, 67, 0.25)', borderRadius: 16, padding: '22px 26px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 18 }}>
-          <div>
-            <h4 style={{ fontSize: 15, fontWeight: 900, color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <BookOpen size={17} color="#d4a843" /> Quer entender a física e biologia do seu substrato?
-            </h4>
-            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', margin: '4px 0 0' }}>
-              Leia o artigo completo sobre retenção hídrica, sílica, compostagem e microbiologia do solo.
-            </p>
+        {/* RESULTADO DA DOSAGEM PARA A SEMANA */}
+        <div style={{ background: 'linear-gradient(145deg, #0d2410 0%, #153818 100%)', border: '2px solid #22c55e', borderRadius: 20, padding: 32, marginBottom: 40, boxShadow: '0 12px 30px rgba(0,0,0,0.35)' }}>
+          
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 16 }}>
+            <div>
+              <span style={{ fontSize: 11, fontWeight: 900, textTransform: 'uppercase', color: '#4ade80', letterSpacing: '0.05em' }}>
+                SEMANA {semanaInfo.semana} — {semanaInfo.fase}
+              </span>
+              <h2 style={{ fontSize: 24, fontWeight: 900, color: '#ffffff', margin: '4px 0 0' }}>
+                Dosagem Recomendada para {litrosAgua}L de Água
+              </h2>
+            </div>
+
+            <div style={{ background: 'rgba(212, 168, 67, 0.15)', border: '1px solid #d4a843', padding: '8px 16px', borderRadius: 12, color: '#facc15', fontSize: 13, fontWeight: 800 }}>
+              Condutividade Alvo: {condutividadeAlvo}
+            </div>
           </div>
-          <a
-            href="/blog"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '10px 20px',
-              borderRadius: 30,
-              background: '#d4a843',
-              color: '#071007',
-              fontSize: 13,
-              fontWeight: 800,
-              textDecoration: 'none',
-              transition: 'all 0.2s',
-            }}
-          >
-            <span>Ver Enciclopédia de Cultivo</span>
-            <ArrowRight size={15} />
-          </a>
+
+          {/* DADOS DOS TRÊS FERTILIZANTES */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 24 }}>
+            
+            {/* BIO-START */}
+            <div style={{ background: 'rgba(96, 165, 250, 0.08)', border: '1px solid rgba(96, 165, 250, 0.3)', borderRadius: 14, padding: 18 }}>
+              <span style={{ fontSize: 11, fontWeight: 800, color: '#60a5fa', textTransform: 'uppercase' }}>
+                Bio-Start® (Enraizamento)
+              </span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: '#ffffff', margin: '6px 0' }}>
+                {totalBioStart} <span style={{ fontSize: 16, color: '#93c5fd' }}>mL</span>
+              </div>
+              <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>
+                ({semanaInfo.bioStartDose} mL / Litro de água)
+              </span>
+            </div>
+
+            {/* BIO-GREEN */}
+            <div style={{ background: 'rgba(74, 222, 128, 0.08)', border: '1px solid rgba(74, 222, 128, 0.3)', borderRadius: 14, padding: 18 }}>
+              <span style={{ fontSize: 11, fontWeight: 800, color: '#4ade80', textTransform: 'uppercase' }}>
+                Bio-Green® (Vegetação)
+              </span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: '#ffffff', margin: '6px 0' }}>
+                {totalBioGreen} <span style={{ fontSize: 16, color: '#86efac' }}>mL</span>
+              </div>
+              <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>
+                ({tipoSubstrato === 'super-solo' ? '0 a 10' : (tipoSubstrato === 'biomix' ? '30 a 40' : '40')} mL / Litro)
+              </span>
+            </div>
+
+            {/* BIO-POTASSIUM */}
+            <div style={{ background: 'rgba(250, 204, 21, 0.08)', border: '1px solid rgba(250, 204, 21, 0.3)', borderRadius: 14, padding: 18 }}>
+              <span style={{ fontSize: 11, fontWeight: 800, color: '#facc15', textTransform: 'uppercase' }}>
+                Bio-Potassium® (Floração)
+              </span>
+              <div style={{ fontSize: 32, fontWeight: 900, color: '#ffffff', margin: '6px 0' }}>
+                {totalBioPotassium} <span style={{ fontSize: 16, color: '#fde047' }}>mL</span>
+              </div>
+              <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>
+                ({semanaInfo.bioPotassiumDose} mL / Litro de água)
+              </span>
+            </div>
+
+          </div>
+
+          {/* DADOS TÉCNICOS ADICIONAIS */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, background: 'rgba(0,0,0,0.3)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
+            <div>
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', display: 'block' }}>Faixa de pH Recomendado</span>
+              <strong style={{ fontSize: 14, color: '#4ade80' }}>{phAlvo}</strong>
+            </div>
+            <div>
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', display: 'block' }}>Frequência de Rega</span>
+              <strong style={{ fontSize: 13, color: '#d4a843' }}>{frequenciaRega}</strong>
+            </div>
+            <div style={{ gridColumn: 'span 2' }}>
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', display: 'block' }}>Observação do Manejo</span>
+              <span style={{ fontSize: 12.5, color: '#ffffff', fontWeight: 600 }}>{semanaInfo.observacao}</span>
+            </div>
+          </div>
+
         </div>
 
       </div>
 
+      <TrustBar />
+      <SiteFooter />
       <WhatsAppButton />
     </div>
   );
