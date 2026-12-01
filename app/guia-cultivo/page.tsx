@@ -41,7 +41,7 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
   badge: { bg: string; color: string; border: string };
   linhas: LinhaNutricao[];
 }> = {
-  'inerte': {
+  inerte: {
     nome: '1. Substrato Inerte / Hidroponia Passiva (Coco Mix 50/50)',
     subtitulo: '50% Fibra de Coco + 50% Perlita (Sem carga nutricional nativa)',
     descricaoManejo: 'Por ser 100% inerte, a planta depende integralmente da fertirrigação em todas as regas. As doses das bombonas entram em carga cheia para suprir o metabolismo acelerado.',
@@ -426,7 +426,7 @@ export default function GuiaCultivoPage() {
                     <td style={{ padding: '14px 16px', fontWeight: 700, color: '#2563eb' }}>{linha.bioGreen}</td>
                     <td style={{ padding: '14px 16px', fontWeight: 700, color: '#b45309' }}>{linha.bioBloom}</td>
                     <td style={{ padding: '14px 16px', fontWeight: 700, color: '#9333ea' }}>{linha.bioEM1}</td>
-                    <td style={{ padding: '14px 16px', fontWeight 700, color: '#ea580c' }}>{linha.bioMelaco}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#ea580c' }}>{linha.bioMelaco}</td>
                     <td style={{ padding: '14px 16px', fontWeight: 900, color: '#0284c7', background: 'rgba(2,132,199,0.05)' }}>
                       {linha.usCmAlvo}
                     </td>
