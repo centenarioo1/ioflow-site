@@ -58,12 +58,12 @@ const artigosData: ArtigoSubstrato[] = [
     categoria: 'inerte',
     categoriaLabel: '100% Inerte — BIOFLOW Coco Mix',
     badgeCor: { bg: 'rgba(59, 130, 246, 0.15)', text: '#60a5fa', border: 'rgba(59, 130, 246, 0.3)' },
-    titulo: 'BIOFLOW Coco Mix (50% Fibra de Coco + 50% Bio-Perlita): Hidroponia Passiva & Alta Velocidade',
+    titulo: 'BIOFLOW Coco Mix (50% Fibra de Coco + 40% Perlita): Hidroponia Passiva & Alta Velocidade',
     resumo: 'Substrato inerte profissional lavado e com pH estabilizado. Aeração extrema com fertirrigação regular em µS/cm.',
     tempoLeitura: '7 min de leitura',
     conteudo: {
       oQueE: 'O BIOFLOW Coco Mix é formulado com 50% de Bio-Fibra (fibra de coco granulada lavada e dessalinizada) e 50% de Bio-Perlita expandida mineral. Um meio inerte, estéril e de altíssima aeração.',
-      composicaoExata: '50% Fibra de Coco Granulada Lavada + 50% Bio-Perlita Grossa Expandida.',
+      composicaoExata: '60% Fibra de Coco Granulada Lavada + 40% Bio-Perlita Grossa Expandida.',
       mecanicaSolo: 'Não retém nutrientes nativos: a planta recebe minerais e oxigênio diretamente pela solução nutritiva em cada rega. Ideal para manejo com condutivímetro calibrado em µS/cm.',
       pontosFortes: [
         'Enraizamento e arranque vegetativo ultrarrápidos com resposta imediata.',
@@ -78,9 +78,7 @@ const artigosData: ArtigoSubstrato[] = [
       protocoloBioflow: {
         bioStart: 'Mudas e enraizamento: 20 ml / 1L (600 - 800 µS/cm). Vegetativo: 20 ml / 1L de reforço.',
         bioGreen: 'Fase vegetativa: 40 ml / 1L de água (alcançando 1200 - 1400 µS/cm).',
-        bioPotassium: 'Fase de floração: 40 a 50 ml / 1L de água (alcançando 1800 - 2200 µS/cm).',
-        bioEM1: 'Inoculação microbiológica: 10 ml / 1L de água desclorada para povoar o coco inerte com bactérias benéficas.',
-        bioMelacoOuEmendas: 'Bio-Melaço: 5 a 10 ml / 1L de água para alimentar a microbiota do Bio-EM1.'
+        bioPotassium: 'Fase de floração: 40 a 50 ml / 1L de água (alcançando 1800 - 2200 µS/cm).'
       },
       tabelaParametros: {
         phIdeal: '5.8 – 6.0 (Veg) | 6.0 – 6.3 (Flora)',
@@ -88,26 +86,24 @@ const artigosData: ArtigoSubstrato[] = [
         dosagemVeg: '40ml Bio-Green (1200-1400 µS/cm)',
         dosagemFlora: '50ml Bio-Potassium (1800-2200 µS/cm)',
         dificuldade: 'Intermediário / Avançado (Hidroponia)'
-      },
-      dicaMestre: 'Na hidroponia passiva em fibra de coco, aplique o Bio-EM1 (10ml/L) + Bio-Melaço (5ml/L) semanalmente. Os microrganismos quelam os nutrientes da água e protegem o meio contra fungos patogênicos.'
-    }
+      }
   },
   {
     id: 'biomix-semi-inerte',
     categoria: 'semi-inerte',
-    categoriaLabel: 'Substrato Técnico — BIOFLOW BioMix',
+    categoriaLabel: 'Substrato Bio-Mix Rico em Húmus',
     badgeCor: { bg: 'rgba(34, 197, 94, 0.15)', text: '#4ade80', border: 'rgba(34, 197, 94, 0.3)' },
-    titulo: 'BIOFLOW BioMix (Turfa + Perlita + Casca de Arroz) + Húmus: O Equilíbrio Perfeito',
-    resumo: '50% Turfa de Sphagnum, 40% Bio-Perlita e 10% Casca de Arroz Carbonizada. Combinado com Húmus de Minhoca para excelente retenção e aeração.',
+    titulo: 'Substrato Bio-Mix Rico em Húmus (Fibra de coco + Perlita + Casca de Arroz) + Húmus: O Equilíbrio Perfeito',
+    resumo: '50% Fibra de Coco, 30% Perlita e 10% Casca de Arroz Carbonizada. Combinado com Húmus de Minhoca para excelente retenção e aeração.',
     tempoLeitura: '8 min de leitura',
     conteudo: {
-      oQueE: 'O BioMix Bioflow cria o balanço exato entre a retenção de umidade da turfa de sphagnum, a oxigenação da perlita e o aporte de sílica e drenagem da casca de arroz carbonizada.',
-      composicaoExata: '50% Bio-Turfa + 40% Bio-Perlita Grossa + 10% Bio-Arroz Carbon (adicionar 20% a 30% de Bio-Humus no vaso).',
-      mecanicaSolo: 'A turfa e o húmus mantêm um tampão biológico estável. A casca de arroz carbonizada fornece sílica orgânica que fortalece as paredes celulares dos caules.',
+      oQueE: 'O balanço exato entre a retenção da fibra de coco, a oxigenação da perlita e o aporte de sílica e drenagem da casca de arroz carbonizada.',
+      composicaoExata: '50% Fibra de Coco, 30% Perlita e 10% Casca de Arroz Carbonizada 10% Húmus de alta qualidade',
+      mecanicaSolo: 'A fibra de coco e o húmus mantêm um tampão biológico estável. A casca de arroz carbonizada fornece sílica orgânica que fortalece as paredes celulares dos caules.',
       pontosFortes: [
         'Excelente capacidade de retenção sem risco de compactação.',
         'Presença de sílica vegetal nativa que aumenta a resistência térmica e estrutural.',
-        'Manejo equilibrado em µS/cm: 1000-1200 µS/cm na vegetação e 1600-2000 µS/cm na floração.',
+        'Manejo equilibrado em µS/cm: 800-1200 µS/cm na vegetação e 1200-1600 µS/cm na floração.',
         'Muito tolerante e fácil de conduzir para qualquer nível de cultivador.'
       ],
       pontosAtencao: [
@@ -116,37 +112,32 @@ const artigosData: ArtigoSubstrato[] = [
       protocoloBioflow: {
         bioStart: '20 ml / 1L de água na germinação/mudas (500 - 700 µS/cm).',
         bioGreen: '30 a 40 ml / 1L de água no vegetativo (1000 - 1200 µS/cm).',
-        bioPotassium: '40 a 50 ml / 1L de água nos botões florais e engorda (1600 - 2000 µS/cm).',
-        bioEM1: '10 ml / 1L de água semanalmente para acelerar a quebra da matéria orgânica.',
-        bioMelacoOuEmendas: 'Misture 20% a 30% de Bio-Humus na montagem inicial do vaso.'
+        bioPotassium: '40 a 50 ml / 1L de água nos botões florais e engorda (1600 - 2000 µS/cm).'
       },
       tabelaParametros: {
-        phIdeal: '6.0 – 6.5 (Veg & Flora)',
-        frequenciaRega: 'A cada 2 a 3 dias',
+        phIdeal: '6.0 – 6.5 (Vegetação & Flores e Frutos)',
+        frequenciaRega: '1x a cada 2 regas',
         dosagemVeg: '30-40ml Bio-Green (1000-1200 µS/cm)',
         dosagemFlora: '40-50ml Bio-Potassium (1600-2000 µS/cm)',
         dificuldade: 'Iniciante / Intermediário'
-      },
-      dicaMestre: 'A combinação de BioMix + 30% de Bio-Humus com fertirrigação periódica das bombonas proporciona plantas robustas e flores altamente resinosas com risco zero de sobrecarga mineral.'
-    }
+      }
   },
   {
     id: 'super-solo-bioflow',
     categoria: 'super-soil',
     categoriaLabel: 'Super Solo Completo — Living Soil',
     badgeCor: { bg: 'rgba(212, 168, 67, 0.15)', text: '#facc15', border: 'rgba(212, 168, 67, 0.3)' },
-    titulo: 'Super Solo Vivo BIOFLOW: Bio-Humus, Bokashi Orgânico, Bio-Mamona, Algas & Leonardita',
-    resumo: 'Solo orgânico vivo completo. NA VEGETAÇÃO exige MENOS adubação líquida (solo pré-nutrido); NA FLORAÇÃO exige a MESMA DOSE do solo rico para engorda pesada.',
+    titulo: 'Super Solo Vivo BIOFLOW: Húmus de Alta qualidade, Bokashi Orgânico, Fibra de Coco, Turfa, Casca de arroz',
+    resumo: 'Solo orgânico vivo completo. NA VEGETAÇÃO exige MENOS adubação líquida (solo pré-nutrido); NA FLORAÇÃO exige a MESMA DOSE do BioMix para engorda pesada.',
     tempoLeitura: '10 min de leitura',
     conteudo: {
-      oQueE: 'O Super Solo Vivo BIOFLOW é preparado misturando a base fofa do BioMix com emendas orgânicas maturadas de liberação lenta: Bio-Humus puro, Bokashi Orgânico (Bokashi orgânico ativado), Bio-Mamona (torta vegetal) e Leonardita + Farinha de Algas (Solo Rico).',
-      composicaoExata: 'Base: 60% BioMix + 20% Bio-Humus + 10% Bokashi Orgânico + 5% Bio-Mamona + 5% Farinha de Algas e Leonardita.',
-      mecanicaSolo: 'REGRA DE MANEJO NUTRICIONAL:\n• NA VEGETAÇÃO: Vai MENOS fertilizante líquido das bombonas (300 a 600 µS/cm), pois o solo já contém carga pesada de Nitrogênio da mamona/Bokashi. Rega-se focando no Bio-EM1 (10ml/L) + Bio-Melaço (5ml/L).\n• NA FLORAÇÃO: Vai IGUAL ao Solo Rico em Húmus (1600 a 2000 µS/cm com Bio-Potassium / Bio-Potassium), pois o consumo de Fósforo, Potássio e açúcares dispara no pico floral.',
+      oQueE: 'O Super Solo Vivo BIOFLOW é preparado misturando a base fofa do BioMix com emendas orgânicas maturadas de liberação lenta.'
+      composicaoExata: 'Base: 50% BioMix + 20% Bokash Organico + 20% Turfa + 10% Perlita.',
+      mecanicaSolo: 'REGRA DE MANEJO NUTRICIONAL:\n• NA VEGETAÇÃO: Fertilizante líquido (300 a 600 µS/cm), pois o solo já contém carga pesada de Nitrogênio da mamona/Bokashi. Rega-se focando no Bio-EM1 (10ml/L) + Bio-Melaço (5ml/L).\n• NA FLORAÇÃO: Vai IGUAL ao Solo Rico em Húmus (1600 a 2000 µS/cm com Bio-Potassium / Bio-Potassium), pois o consumo de Fósforo, Potássio e açúcares dispara no pico floral.',
       pontosFortes: [
         'Na vegetação: exige pouquíssimo fertilizante líquido, economizando insumos.',
         'Na floração: responde com peso e densidade espetaculares quando suplementado com Bio-Potassium líquido.',
-        'Sabor e aroma incomparáveis de agricultura orgânica viva.',
-        'Efeito protetor da torta de mamona e da farinha de algas contra estresse térmico e pragas.'
+        'Sabor e aroma incomparáveis de agricultura orgânica viva.'
       ],
       pontosAtencao: [
         'Usar obrigatoriamente água sem cloro para preservar os microrganismos benéficos.',
@@ -155,57 +146,16 @@ const artigosData: ArtigoSubstrato[] = [
       protocoloBioflow: {
         bioStart: '20 ml / 1L nos transplantes para ancoragem sem choque de raiz.',
         bioGreen: 'DOSAGEM REDUZIDA NA VEG: Usar apenas de 0 a 10 ml/L se a planta pedir (300 - 600 µS/cm).',
-        bioPotassium: 'DOSE CHEIA NA FLORA: 40 a 50 ml / 1L a partir da 5ª semana (1600 - 2000 µS/cm).',
-        bioEM1: '10 ml / 1L a cada 7 a 10 dias para quebrar a matéria orgânica do solo.',
-        bioMelacoOuEmendas: 'Bio-Melaço (5 a 10 ml / 1L) em todas as regas microbiológicas.'
+        bioPotassium: 'DOSE CHEIA NA FLORA: 40 a 50 ml / 1L a partir da 5ª semana (800 - 1600 µS/cm).'
       },
       tabelaParametros: {
         phIdeal: '6.2 – 6.8 (Água desclorada regulada)',
         frequenciaRega: 'Regas suaves mantendo a umidade constante',
         dosagemVeg: 'MENOS: Bio-EM1 (10ml) + Melaço (5ml) [300-600 µS/cm]',
-        dosagemFlora: 'IGUAL: Bio-Potassium (40-50ml/L) [1600-2000 µS/cm]',
+        dosagemFlora: 'IGUAL: Bio-Potassium (40-50ml/L) [800-1600 µS/cm]',
         dificuldade: 'Avançado na montagem / Muito fácil na vegetação'
       },
-      dicaMestre: 'Lembre-se do segredo do Super Solo: não force fertilizante de vegetação enquanto as folhas estiverem verde-escuras. Quando começar a floração, entre com o Bio-Potassium + Bio-Melaço no mesmo ritmo do solo rico!'
-    }
-  },
-  {
-    id: 'guia-condicionadores-individuais',
-    categoria: 'condicionadores',
-    categoriaLabel: 'Guia de Insumos & Bioestimulantes',
-    badgeCor: { bg: 'rgba(168, 85, 247, 0.15)', text: '#c084fc', border: 'rgba(168, 85, 247, 0.3)' },
-    titulo: 'Ciência das Emendas Orgânicas: Leonardita, Algas, EM-1 & Melaço',
-    resumo: 'Entenda como os ácidos húmicos, fúlvicos, extrato de algas e microrganismos eficazes multiplicam a assimilação de nutrientes.',
-    tempoLeitura: '6 min de leitura',
-    conteudo: {
-      oQueE: 'Para cultivadores que buscam alta performance, a BIOFLOW integra os insumos mais nobres da biotecnologia agrícola em suas bombonas e preparos de solo.',
-      composicaoExata: 'Leonardita Australiana (17,6% Ácidos Húmicos / 1,2% Fúlvicos), Farinha de Algas Marinhas (Ascophyllum nodosum), Inoculante EM-1 e Melaço de Cana-de-Açúcar.',
-      mecanicaSolo: 'A Leonardita e as Algas elevam a Capacidade de Troca Catiônica (CTC) do solo, desbloqueando Fósforo, Cálcio e Magnésio preso. O EM-1 fermenta esses insumos baixando o pH para 3,5-4,0 e quelando os minerais.',
-      pontosFortes: [
-        'Leonardita + Algas (Solo Rico): Estimula raízes profundas e retenção de água.',
-        'EM-1 Ativado: Elimina patógenos causadores de dumping-off e acelera a compostagem.',
-        'Bio-Melaço: Fonte pura de carbono, potássio e energia para a colônia de bactérias láticas.',
-        'Casca de Arroz Carbonizada: Fornece sílica vegetal para caules grossos e resistência ao calor.'
-      ],
-      pontosAtencao: [
-        'Mantenha as bombonas de biofertilizantes protegidas do sol direto e com o Air Lock instalado.'
-      ],
-      protocoloBioflow: {
-        bioStart: 'Base de Leonardita, Algas e Fósforo (Super Simples quelado) [600-800 µS/cm].',
-        bioGreen: 'Base de Húmus, Mamona, Bokashi Orgânico e Sal de Epsom [1000-1400 µS/cm].',
-        bioPotassium: 'Base de Potássio Biológico, MKP, Cinza de Madeira e Babosa [1600-2200 µS/cm].',
-        bioEM1: 'Ativador microbiológico concentrado [10ml/L].',
-        bioMelacoOuEmendas: 'Alimento energético e carbono solúvel [5 a 10ml/L].'
-      },
-      tabelaParametros: {
-        phIdeal: '5.8 a 6.8',
-        frequenciaRega: 'Conforme retenção do meio',
-        dosagemVeg: 'Ativação microbiológica contínua',
-        dosagemFlora: 'Ativação e engorda floral',
-        dificuldade: 'Mestre do Cultivo Organomineral'
-      },
-      dicaMestre: 'Sempre que utilizar fertilizantes minerais ou sais nas bombonas, a presença do EM-1 + Melaço converte os sais em formas organominerais queladas, impedindo a salinização do solo e garantindo absorção limpa.'
-    }
+      dicaMestre: 'Lembre-se do segredo do Super Solo: não force fertilizante de vegetação enquanto as folhas estiverem verde-escuras. Quando começar a floração, entre com o Bio-Potassium!'
   }
 ];
 
