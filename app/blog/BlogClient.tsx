@@ -1,4 +1,4 @@
-// app/blog/BlogClient.tsx
+// app/blog/BlogClientView.tsx
 'use client';
 
 import React, { useState } from 'react';
@@ -22,7 +22,7 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 
 interface ArtigoSubstrato {
   id: string;
-  categoria: 'inerte' | 'semi-inerte' | 'super-soil' | 'condicionadores';
+  categoria: 'inerte' | 'semi-inerte' | 'super-soil';
   categoriaLabel: string;
   badgeCor: { bg: string; text: string; border: string };
   titulo: string;
@@ -38,8 +38,6 @@ interface ArtigoSubstrato {
       bioStart: string;
       bioGreen: string;
       bioPotassium: string;
-      bioEM1: string;
-      bioMelacoOuEmendas?: string;
     };
     tabelaParametros: {
       phIdeal: string;
@@ -54,162 +52,119 @@ interface ArtigoSubstrato {
 
 const artigosData: ArtigoSubstrato[] = [
   {
-    id: 'coco-mix-inerte',
+    id: 'fibra-coco-perlita-inerte',
     categoria: 'inerte',
-    categoriaLabel: '100% Inerte — BIOFLOW Coco Mix',
+    categoriaLabel: '100% Inerte — Fibra de Coco & Perlita',
     badgeCor: { bg: 'rgba(59, 130, 246, 0.15)', text: '#60a5fa', border: 'rgba(59, 130, 246, 0.3)' },
-    titulo: 'BIOFLOW Coco Mix (50% Fibra de Coco + 50% Bio-Perlita): Hidroponia Passiva & Alta Velocidade',
-    resumo: 'Substrato inerte profissional lavado e com pH estabilizado. Aeração extrema com fertirrigação regular em µS/cm.',
+    titulo: 'Fibra de Coco e Perlita (50/50): Hidroponia Passiva & Alta Velocidade',
+    resumo: 'Substrato inerte profissional lavado e com pH estabilizado (5.8 – 6.2). Aeração extrema com controle nutricional total via fertirrigação em µS/cm.',
     tempoLeitura: '7 min de leitura',
     conteudo: {
-      oQueE: 'O BIOFLOW Coco Mix é formulado com 50% de Bio-Fibra (fibra de coco granulada lavada e dessalinizada) e 50% de Bio-Perlita expandida mineral. Um meio inerte, estéril e de altíssima aeração.',
-      composicaoExata: '50% Fibra de Coco Granulada Lavada + 50% Bio-Perlita Grossa Expandida.',
-      mecanicaSolo: 'Não retém nutrientes nativos: a planta recebe minerais e oxigênio diretamente pela solução nutritiva em cada rega. Ideal para manejo com condutivímetro calibrado em µS/cm.',
+      oQueE: 'Formulado com 50% de Fibra de Coco Granulada Lavada e Dessalinizada e 50% de Bio-Perlita Expandida Mineral. Um meio inerte, estéril e livre de patógenos com aeração radicular superior.',
+      composicaoExata: '50% Fibra de Coco Granulada Lavada + 50% Bio-Perlita Expandida Grossa.',
+      mecanicaSolo: 'Não retém nutrientes nativos: a planta recebe minerais e oxigênio diretamente pela solução nutritiva organomineral em todas as regas. Permite rápida resposta celular e controle total do runoff.',
       pontosFortes: [
-        'Enraizamento e arranque vegetativo ultrarrápidos com resposta imediata.',
-        'Desenvolvimento contínuo: 1200 a 1400 µS/cm na vegetação e 1800 a 2200 µS/cm na floração.',
+        'Enraizamento e arranque vegetativo ultrarrápidos com resposta biológica imediata.',
+        'Manejo preciso em µS/cm: 1000 a 1400 µS/cm no vegetativo e 1800 a 2200 µS/cm na floração.',
         'Fibra dessalinizada com pH estabilizado (5.8 a 6.2).',
-        'Facilidade total para lavagem de raízes (flush) e controle do runoff.'
+        'Facilidade para lavagem de raízes (flush) e correção imediata da condutividade elétrica.'
       ],
       pontosAtencao: [
         'Zero reserva mineral nativa: exige fertirrigação constante em todas as regas.',
-        'Requer regas frequentes (diárias ou a cada 2 dias) mantendo o vaso levemente úmido.'
+        'Requer regas frequentes (diária ou a cada 2 dias) mantendo o vaso levemente úmido.'
       ],
       protocoloBioflow: {
-        bioStart: 'Mudas e enraizamento: 20 ml / 1L (600 - 800 µS/cm). Vegetativo: 20 ml / 1L de reforço.',
-        bioGreen: 'Fase vegetativa: 40 ml / 1L de água (alcançando 1200 - 1400 µS/cm).',
-        bioPotassium: 'Fase de floração: 40 a 50 ml / 1L de água (alcançando 1800 - 2200 µS/cm).',
-        bioEM1: 'Inoculação microbiológica: 10 ml / 1L de água desclorada para povoar o coco inerte com bactérias benéficas.',
-        bioMelacoOuEmendas: 'Bio-Melaço: 5 a 10 ml / 1L de água para alimentar a microbiota do Bio-EM1.'
+        bioStart: 'Mudas e enraizamento inicial: 1,0 a 2,0 ml / 1L de água (400 - 800 µS/cm). Reforço no transplante.',
+        bioGreen: 'Fase vegetativa: 2,0 a 3,5 ml / 1L de água (alcançando 1000 - 1400 µS/cm) em todas as regas.',
+        bioPotassium: 'Fase de floração: 3,0 a 4,5 ml / 1L de água (alcançando 1800 - 2200 µS/cm) para pico de engorda.'
       },
       tabelaParametros: {
         phIdeal: '5.8 – 6.0 (Veg) | 6.0 – 6.3 (Flora)',
-        frequenciaRega: 'Diária ou a cada 2 dias',
-        dosagemVeg: '40ml Bio-Green (1200-1400 µS/cm)',
-        dosagemFlora: '50ml Bio-Bloom (1800-2200 µS/cm)',
-        dificuldade: 'Intermediário / Avançado (Hidroponia)'
+        frequenciaRega: 'Diária ou a cada 2 dias (com 10-20% de escoamento)',
+        dosagemVeg: 'Bio-Green (2,0 - 3,5 ml/L) [1000-1400 µS/cm]',
+        dosagemFlora: 'Bio-Potassium (3,0 - 4,5 ml/L) [1800-2200 µS/cm]',
+        dificuldade: 'Intermediário / Avançado (Hidroponia Passiva)'
       },
-      dicaMestre: 'Na hidroponia passiva em fibra de coco, aplique o Bio-EM1 (10ml/L) + Bio-Melaço (5ml/L) semanalmente. Os microrganismos quelam os nutrientes da água e protegem o meio contra fungos patogênicos.'
+      dicaMestre: 'Na fibra de coco e perlita, nunca regue com água pura desprovida de sais mínimos. Utilize sempre a calda ajustada com a bombona da fase correspondente para evitar choque osmótico nas raízes.'
     }
   },
   {
-    id: 'biomix-semi-inerte',
+    id: 'substrato-rico-humus',
     categoria: 'semi-inerte',
-    categoriaLabel: 'Substrato Técnico — BIOFLOW BioMix',
+    categoriaLabel: 'Semi-Inerte — Substrato Rico em Húmus',
     badgeCor: { bg: 'rgba(34, 197, 94, 0.15)', text: '#4ade80', border: 'rgba(34, 197, 94, 0.3)' },
-    titulo: 'BIOFLOW BioMix (Turfa + Perlita + Casca de Arroz) + Húmus: O Equilíbrio Perfeito',
-    resumo: '50% Turfa de Sphagnum, 40% Bio-Perlita e 10% Casca de Arroz Carbonizada. Combinado com Húmus de Minhoca para excelente retenção e aeração.',
+    titulo: 'Substrato Rico (BioMix 40/30/10 + 20% Húmus Puro de Minhoca)',
+    resumo: '40% Turfa/Fibra de Coco, 30% Perlita, 10% Casca de Arroz Carbonizada e 20% Húmus de Minhoca. O equilíbrio perfeito entre aeração e reserva microbiológica.',
     tempoLeitura: '8 min de leitura',
     conteudo: {
-      oQueE: 'O BioMix Bioflow cria o balanço exato entre a retenção de umidade da turfa de sphagnum, a oxigenação da perlita e o aporte de sílica e drenagem da casca de arroz carbonizada.',
-      composicaoExata: '50% Bio-Turfa + 40% Bio-Perlita Grossa + 10% Bio-Arroz Carbon (adicionar 20% a 30% de Bio-Humus no vaso).',
-      mecanicaSolo: 'A turfa e o húmus mantêm um tampão biológico estável. A casca de arroz carbonizada fornece sílica orgânica que fortalece as paredes celulares dos caules.',
+      oQueE: 'O Substrato Rico Bioflow combina a estrutura leve da turfa e perlita com a aeração e sílica da casca de arroz carbonizada e o aporte bioativo do húmus de minhoca.',
+      composicaoExata: '40% Turfa / Fibra de Coco + 30% Perlita + 10% Casca de Arroz Carbonizada (SiO2) + 20% Húmus Puro de Minhoca.',
+      mecanicaSolo: 'A fração de 20% de húmus atua como tampão microbiológico e reservatório orgânico, permitindo regas intercaladas (uma rega com a bombona da fase e a seguinte com água pura desclorada).',
       pontosFortes: [
-        'Excelente capacidade de retenção sem risco de compactação.',
-        'Presença de sílica vegetal nativa que aumenta a resistência térmica e estrutural.',
-        'Manejo equilibrado em µS/cm: 1000-1200 µS/cm na vegetação e 1600-2000 µS/cm na floração.',
-        'Muito tolerante e fácil de conduzir para qualquer nível de cultivador.'
+        'Excelente retenção hídrica com porosidade constante sem risco de compactação.',
+        'Silício orgânico da casca de arroz que fortalece hastes, caules e resistência térmica.',
+        'Nutrição organomineral calibrada: 1000 - 1200 µS/cm na vegetação e 1600 - 2000 µS/cm na floração.',
+        'Meio altamente tolerante e fácil de manejar em vasos de qualquer porte.'
       ],
       pontosAtencao: [
-        'Respeitar o ciclo de rega deixando a camada superficial do vaso secar levemente antes de regar novamente.'
+        'Respeite o ciclo de secagem parcial do vaso antes da próxima irrigação.',
+        'Intercale as regas: 1 fertirrigação com a bombona BIOFLOW e 1 rega com água pura.'
       ],
       protocoloBioflow: {
-        bioStart: '20 ml / 1L de água na germinação/mudas (500 - 700 µS/cm).',
-        bioGreen: '30 a 40 ml / 1L de água no vegetativo (1000 - 1200 µS/cm).',
-        bioPotassium: '40 a 50 ml / 1L de água nos botões florais e engorda (1600 - 2000 µS/cm).',
-        bioEM1: '10 ml / 1L de água semanalmente para acelerar a quebra da matéria orgânica.',
-        bioMelacoOuEmendas: 'Misture 20% a 30% de Bio-Humus na montagem inicial do vaso.'
+        bioStart: '1,0 ml / 1L no arranque e transplantes para rápida ancoragem radicular (400 - 600 µS/cm).',
+        bioGreen: '2,0 a 3,0 ml / 1L de água nas semanas de vegetação ativa (1000 - 1200 µS/cm).',
+        bioPotassium: '3,0 a 4,0 ml / 1L de água a partir da formação dos botões florais (1600 - 2000 µS/cm).'
       },
       tabelaParametros: {
-        phIdeal: '6.0 – 6.5 (Veg & Flora)',
-        frequenciaRega: 'A cada 2 a 3 dias',
-        dosagemVeg: '30-40ml Bio-Green (1000-1200 µS/cm)',
-        dosagemFlora: '40-50ml Bio-Bloom (1600-2000 µS/cm)',
-        dificuldade: 'Iniciante / Intermediário'
+        phIdeal: '6.0 – 6.4 (Veg & Flora)',
+        frequenciaRega: 'A cada 2 a 3 dias (intercalando fertilizante e água)',
+        dosagemVeg: 'Bio-Green (2,0 - 3,0 ml/L) [1000-1200 µS/cm]',
+        dosagemFlora: 'Bio-Potassium (3,0 - 4,0 ml/L) [1600-2000 µS/cm]',
+        dificuldade: 'Iniciante / Intermediário (Muito tolerante)'
       },
-      dicaMestre: 'A combinação de BioMix + 30% de Bio-Humus com fertirrigação periódica das bombonas proporciona plantas robustas e flores altamente resinosas com risco zero de sobrecarga mineral.'
+      dicaMestre: 'No Substrato Rico, a presença de húmus reduz a necessidade de adubações diárias. Alterne entre uma rega com a bombona da fase e uma rega com água limpa para manter o substrato limpo e ativo.'
     }
   },
   {
     id: 'super-solo-bioflow',
     categoria: 'super-soil',
-    categoriaLabel: 'Super Solo Completo — Living Soil',
+    categoriaLabel: 'Living Soil — Super Solo Completo',
     badgeCor: { bg: 'rgba(212, 168, 67, 0.15)', text: '#facc15', border: 'rgba(212, 168, 67, 0.3)' },
-    titulo: 'Super Solo Vivo BIOFLOW: Bio-Humus, Bio-Aves, Bio-Mamona, Algas & Leonardita',
-    resumo: 'Solo orgânico vivo completo. NA VEGETAÇÃO exige MENOS adubação líquida (solo pré-nutrido); NA FLORAÇÃO exige a MESMA DOSE do solo rico para engorda pesada.',
+    titulo: 'Super Solo Vivo BIOFLOW: Húmus, Esterco de Aves, Torta de Mamona & Biochar',
+    resumo: 'Substrato orgânico completo enriquecido com matérias-primas nobres e minerais. Alta carga organomineral de liberação gradual.',
     tempoLeitura: '10 min de leitura',
     conteudo: {
-      oQueE: 'O Super Solo Vivo BIOFLOW é preparado misturando a base fofa do BioMix com emendas orgânicas maturadas de liberação lenta: Bio-Humus puro, Bio-Aves (esterco de aves curtido), Bio-Mamona (torta vegetal) e Leonardita + Farinha de Algas (Solo Rico).',
-      composicaoExata: 'Base: 60% BioMix + 20% Bio-Humus + 10% Bio-Aves + 5% Bio-Mamona + 5% Farinha de Algas e Leonardita.',
-      mecanicaSolo: 'REGRA DE MANEJO NUTRICIONAL:\n• NA VEGETAÇÃO: Vai MENOS fertilizante líquido das bombonas (300 a 600 µS/cm), pois o solo já contém carga pesada de Nitrogênio da mamona/esterco. Rega-se focando no Bio-EM1 (10ml/L) + Bio-Melaço (5ml/L).\n• NA FLORAÇÃO: Vai IGUAL ao Solo Rico em Húmus (1600 a 2000 µS/cm com Bio-Bloom / Bio-Potassium), pois o consumo de Fósforo, Potássio e açúcares dispara no pico floral.',
+      oQueE: 'O Super Solo Vivo BIOFLOW é montado sobre a base aerada de turfa e perlita com adição de esterco avícola compostado, torta de mamona proteica, húmus puro e carvão vegetal ativado (Biochar).',
+      composicaoExata: 'Base Aerada + Húmus de Minhoca + Esterco Avícola Compostado + Torta Vegetal de Mamona + Carvão Ativado / Bokashi.',
+      mecanicaSolo: 'As emendas de liberação gradual fornecem nitrogênio, fósforo, cálcio e potássio orgânicos continuamente. O solo sustenta a vegetação sem necessidade de alta adubação líquida.',
       pontosFortes: [
-        'Na vegetação: exige pouquíssimo fertilizante líquido, economizando insumos.',
-        'Na floração: responde com peso e densidade espetaculares quando suplementado com Bio-Bloom líquido.',
-        'Sabor e aroma incomparáveis de agricultura orgânica viva.',
-        'Efeito protetor da torta de mamona e da farinha de algas contra estresse térmico e pragas.'
+        'Vegetação simplificada: o solo supre o nitrogênio orgânico com rega suave.',
+        'Explosão de óleos essenciais, terpenos e perfil aromático rico de cultivo orgânico.',
+        'Ação supressora natural contra pragas e nematoides via torta de mamona e biochar.',
+        'Rico em biomassa viva que mantém a fertilidade por longos períodos.'
       ],
       pontosAtencao: [
-        'Usar obrigatoriamente água sem cloro para preservar os microrganismos benéficos.',
-        'Não carregar no fertilizante de vegetação líquida para evitar excesso de nitrogênio.'
+        'VEGETAÇÃO: NÃO sobrecarregue com fertilizante líquido de crescimento.',
+        'FLORAÇÃO: Exige fertirrigação ativa com Bio-Potassium para atender a demanda de engorda.'
       ],
       protocoloBioflow: {
-        bioStart: '20 ml / 1L nos transplantes para ancoragem sem choque de raiz.',
-        bioGreen: 'DOSAGEM REDUZIDA NA VEG: Usar apenas de 0 a 10 ml/L se a planta pedir (300 - 600 µS/cm).',
-        bioPotassium: 'DOSE CHEIA NA FLORA: 40 a 50 ml / 1L a partir da 5ª semana (1600 - 2000 µS/cm).',
-        bioEM1: '10 ml / 1L a cada 7 a 10 dias para quebrar a matéria orgânica do solo.',
-        bioMelacoOuEmendas: 'Bio-Melaço (5 a 10 ml / 1L) em todas as regas microbiológicas.'
+        bioStart: '1,0 ml / 1L no transplante inicial para proteger as raízes contra estresse (300 - 600 µS/cm).',
+        bioGreen: 'MENOS NA VEG: Usar apenas dose baixa (0 a 1,0 ml/L) caso a planta peça (300 - 600 µS/cm).',
+        bioPotassium: 'DOSE CHEIA NA FLORA: 3,5 a 4,5 ml / 1L a partir da 4ª/5ª semana de floração (1600 - 2000 µS/cm).'
       },
       tabelaParametros: {
         phIdeal: '6.2 – 6.8 (Água desclorada regulada)',
-        frequenciaRega: 'Regas suaves mantendo a umidade constante',
-        dosagemVeg: 'MENOS: Bio-EM1 (10ml) + Melaço (5ml) [300-600 µS/cm]',
-        dosagemFlora: 'IGUAL: Bio-Bloom (40-50ml/L) [1600-2000 µS/cm]',
-        dificuldade: 'Avançado na montagem / Muito fácil na vegetação'
+        frequenciaRega: 'Regas suaves mantendo a umidade constante do vaso',
+        dosagemVeg: 'BAIXA: Bio-Start (1,0 ml/L) [300-600 µS/cm]',
+        dosagemFlora: 'CHEIA: Bio-Potassium (3,5-4,5 ml/L) [1600-2000 µS/cm]',
+        dificuldade: 'Prático e eficiente'
       },
-      dicaMestre: 'Lembre-se do segredo do Super Solo: não force fertilizante de vegetação enquanto as folhas estiverem verde-escuras. Quando começar a floração, entre com o Bio-Bloom + Bio-Melaço no mesmo ritmo do solo rico!'
-    }
-  },
-  {
-    id: 'guia-condicionadores-individuais',
-    categoria: 'condicionadores',
-    categoriaLabel: 'Guia de Insumos & Bioestimulantes',
-    badgeCor: { bg: 'rgba(168, 85, 247, 0.15)', text: '#c084fc', border: 'rgba(168, 85, 247, 0.3)' },
-    titulo: 'Ciência das Emendas Orgânicas: Leonardita, Algas, EM-1 & Melaço',
-    resumo: 'Entenda como os ácidos húmicos, fúlvicos, extrato de algas e microrganismos eficazes multiplicam a assimilação de nutrientes.',
-    tempoLeitura: '6 min de leitura',
-    conteudo: {
-      oQueE: 'Para cultivadores que buscam alta performance, a BIOFLOW integra os insumos mais nobres da biotecnologia agrícola em suas bombonas e preparos de solo.',
-      composicaoExata: 'Leonardita Australiana (17,6% Ácidos Húmicos / 1,2% Fúlvicos), Farinha de Algas Marinhas (Ascophyllum nodosum), Inoculante EM-1 e Melaço de Cana-de-Açúcar.',
-      mecanicaSolo: 'A Leonardita e as Algas elevam a Capacidade de Troca Catiônica (CTC) do solo, desbloqueando Fósforo, Cálcio e Magnésio preso. O EM-1 fermenta esses insumos baixando o pH para 3,5-4,0 e quelando os minerais.',
-      pontosFortes: [
-        'Leonardita + Algas (Solo Rico): Estimula raízes profundas e retenção de água.',
-        'EM-1 Ativado: Elimina patógenos causadores de dumping-off e acelera a compostagem.',
-        'Bio-Melaço: Fonte pura de carbono, potássio e energia para a colônia de bactérias láticas.',
-        'Casca de Arroz Carbonizada: Fornece sílica vegetal para caules grossos e resistência ao calor.'
-      ],
-      pontosAtencao: [
-        'Mantenha as bombonas de biofertilizantes protegidas do sol direto e com o Air Lock instalado.'
-      ],
-      protocoloBioflow: {
-        bioStart: 'Base de Leonardita, Algas e Fósforo (Super Simples quelado) [600-800 µS/cm].',
-        bioGreen: 'Base de Húmus, Mamona, Esterco de Aves e Sal de Epsom [1000-1400 µS/cm].',
-        bioPotassium: 'Base de Potássio Biológico, MKP, Cinza de Madeira e Babosa [1600-2200 µS/cm].',
-        bioEM1: 'Ativador microbiológico concentrado [10ml/L].',
-        bioMelacoOuEmendas: 'Alimento energético e carbono solúvel [5 a 10ml/L].'
-      },
-      tabelaParametros: {
-        phIdeal: '5.8 a 6.8',
-        frequenciaRega: 'Conforme retenção do meio',
-        dosagemVeg: 'Ativação microbiológica contínua',
-        dosagemFlora: 'Ativação e engorda floral',
-        dificuldade: 'Mestre do Cultivo Organomineral'
-      },
-      dicaMestre: 'Sempre que utilizar fertilizantes minerais ou sais nas bombonas, a presença do EM-1 + Melaço converte os sais em formas organominerais queladas, impedindo a salinização do solo e garantindo absorção limpa.'
+      dicaMestre: 'No Super Solo Vivo, a regra é clara: na vegetação, aplique pouca adubação líquida para não escurecer demais as folhas. Na floração, o consumo de potássio dispara e você deve entrar com a bombona Bio-Potassium em dose cheia!'
     }
   }
 ];
 
-export default function BlogSubstratosClient() {
+export default function BlogClientView() {
   const [filtro, setFiltro] = useState<string>('todos');
   const [artigoSelecionado, setArtigoSelecionado] = useState<ArtigoSubstrato | null>(artigosData[0]);
 
@@ -218,7 +173,7 @@ export default function BlogSubstratosClient() {
     : artigosData.filter(a => a.categoria === filtro);
 
   return (
-    <div style={{ background: '#071007', color: '#f1f5f9', minHeight: '100vh', paddingTop: 102, paddingBottom: 100, fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ background: '#071007', color: '#f1f5f9', minHeight: '100vh', paddingTop: 100, paddingBottom: 100 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto', padding: '0 20px' }}>
         
         {/* Header do Blog */}
@@ -226,25 +181,24 @@ export default function BlogSubstratosClient() {
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 30, background: 'rgba(212, 168, 67, 0.1)', border: '1px solid rgba(212, 168, 67, 0.3)', marginBottom: 16 }}>
             <BookOpen size={16} color="#d4a843" />
             <span style={{ color: '#d4a843', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Enciclopédia Oficial BIOFLOW
+              Enciclopédia & Guia Oficial BIOFLOW
             </span>
           </div>
           <h1 style={{ fontSize: 'clamp(30px, 4.8vw, 46px)', fontWeight: 900, color: '#ffffff', lineHeight: 1.15 }}>
-            Solos, Substratos & Nutrição em µS/cm
+            Manejo dos Solos & Nutrição Organomineral
           </h1>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16, maxWidth: 760, margin: '14px auto 0', lineHeight: 1.6 }}>
-            Aprenda a escolher e manejar o substrato ideal para o seu cultivo: do <strong>Coco Mix (100% Inerte)</strong> ao <strong>BioMix (Rico em Húmus)</strong> e ao <strong>Super Solo Vivo</strong>, com metas calibradas de condutividade em <strong>µS/cm</strong>.
+          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16, maxWidth: 720, margin: '14px auto 0', lineHeight: 1.6 }}>
+            Aprenda o manejo técnico exato para cada um dos 3 solos da BIOFLOW: do <strong>Fibra de Coco e Perlita</strong> inerte ao <strong>Substrato Rico</strong> e <strong>Super Solo Vivo</strong>, utilizando as bombonas <strong>Bio-Start®</strong>, <strong>Bio-Green®</strong> e <strong>Bio-Potassium®</strong>.
           </p>
         </div>
 
         {/* Filtros */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 36 }}>
           {[
-            { id: 'todos', label: 'Todos os Artigos' },
-            { id: 'inerte', label: 'Inerte (Coco Mix 50/50)' },
-            { id: 'semi-inerte', label: 'Técnico (BioMix + Húmus)' },
+            { id: 'todos', label: 'Todos os Solos' },
+            { id: 'inerte', label: 'Inerte (Fibra de Coco & Perlita)' },
+            { id: 'semi-inerte', label: 'Substrato Rico (BioMix + Húmus)' },
             { id: 'super-soil', label: 'Super Solo Vivo (Living Soil)' },
-            { id: 'condicionadores', label: 'Insumos & Bioestimulantes' },
           ].map(tab => (
             <button
               key={tab.id}
@@ -270,49 +224,45 @@ export default function BlogSubstratosClient() {
           ))}
         </div>
 
-        {/* TABELA COMPARATIVA DOS 3 TIPOS DE SUBSTRATO */}
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(212, 168, 67, 0.25)', borderRadius: 16, padding: 22, marginBottom: 44, overflowX: 'auto' }}>
+        {/* Tabela Comparativa dos Substratos BIOFLOW */}
+        <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(212, 168, 67, 0.2)', borderRadius: 16, padding: 22, marginBottom: 44, overflowX: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <Activity size={20} color="#d4a843" />
-            <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: '#fff' }}>
-              Comparativo de Manejo Nutricional por Tipo de Substrato (µS/cm)
+            <h3 style={{ fontSize: 15, fontWeight: 800, margin: 0, color: '#fff' }}>
+              Resumo Técnico do Manejo Nutricional por Tipo de Solo
             </h3>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 700 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 640 }}>
             <thead>
               <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)', color: '#d4a843', textAlign: 'left' }}>
-                <th style={{ padding: '10px 8px' }}>Tipo de Substrato</th>
-                <th style={{ padding: '10px 8px' }}>Composição Base</th>
-                <th style={{ padding: '10px 8px' }}>Manejo na VEGETAÇÃO</th>
-                <th style={{ padding: '10px 8px' }}>Manejo na FLORAÇÃO</th>
-                <th style={{ padding: '10px 8px' }}>µS/cm Vegetativo</th>
-                <th style={{ padding: '10px 8px' }}>µS/cm Floração</th>
+                <th style={{ padding: '10px 8px' }}>Substrato BIOFLOW</th>
+                <th style={{ padding: '10px 8px' }}>Composição Real</th>
+                <th style={{ padding: '10px 8px' }}>Manejo na Vegetação</th>
+                <th style={{ padding: '10px 8px' }}>Manejo na Floração</th>
+                <th style={{ padding: '10px 8px' }}>EC Alvo (µS/cm)</th>
               </tr>
             </thead>
             <tbody>
               <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <td style={{ padding: '12px 8px', fontWeight: 700, color: '#60a5fa' }}>1. Substrato Inerte (Coco Mix)</td>
-                <td style={{ padding: '12px 8px' }}>50% Coco + 50% Perlita</td>
-                <td style={{ padding: '12px 8px' }}>Fertirrigação cheia contínua</td>
-                <td style={{ padding: '12px 8px' }}>Fertirrigação cheia contínua</td>
-                <td style={{ padding: '12px 8px', color: '#60a5fa', fontWeight: 800 }}>1200 - 1400 µS/cm</td>
-                <td style={{ padding: '12px 8px', color: '#facc15', fontWeight: 800 }}>1800 - 2200 µS/cm</td>
+                <td style={{ padding: '12px 8px', fontWeight: 700, color: '#60a5fa' }}>Fibra de Coco e Perlita</td>
+                <td style={{ padding: '12px 8px' }}>50% Coco + 50% Perlita (Inerte)</td>
+                <td style={{ padding: '12px 8px' }}>Bio-Green (2,0 - 3,5 ml/L) em todas regas</td>
+                <td style={{ padding: '12px 8px' }}>Bio-Potassium (3,0 - 4,5 ml/L) em todas regas</td>
+                <td style={{ padding: '12px 8px' }}>1000-1400 (Veg) | 1800-2200 (Flora)</td>
               </tr>
               <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <td style={{ padding: '12px 8px', fontWeight: 700, color: '#4ade80' }}>2. Solo Rico em Húmus (BioMix)</td>
-                <td style={{ padding: '12px 8px' }}>Turfa + Perlita + Arroz + 30% Húmus</td>
-                <td style={{ padding: '12px 8px' }}>Adubação média regular</td>
-                <td style={{ padding: '12px 8px' }}>Adubação regular líquida</td>
-                <td style={{ padding: '12px 8px', color: '#4ade80', fontWeight: 800 }}>1000 - 1200 µS/cm</td>
-                <td style={{ padding: '12px 8px', color: '#facc15', fontWeight: 800 }}>1600 - 2000 µS/cm</td>
+                <td style={{ padding: '12px 8px', fontWeight: 700, color: '#4ade80' }}>Substrato Rico</td>
+                <td style={{ padding: '12px 8px' }}>BioMix + 20% Húmus de Minhoca</td>
+                <td style={{ padding: '12px 8px' }}>Bio-Green intercalado com água limpa</td>
+                <td style={{ padding: '12px 8px' }}>Bio-Potassium intercalado com água limpa</td>
+                <td style={{ padding: '12px 8px' }}>1000-1200 (Veg) | 1600-2000 (Flora)</td>
               </tr>
               <tr>
-                <td style={{ padding: '12px 8px', fontWeight: 700, color: '#facc15' }}>3. Super Solo Vivo (Living Soil)</td>
-                <td style={{ padding: '12px 8px' }}>BioMix + Húmus + Aves + Mamona + Algas</td>
-                <td style={{ padding: '12px 8px', color: '#4ade80', fontWeight: 700 }}>MENOS fertilizante (Solo pré-nutrido)</td>
-                <td style={{ padding: '12px 8px', color: '#facc15', fontWeight: 700 }}>IGUAL ao solo rico (Dose cheia)</td>
-                <td style={{ padding: '12px 8px', color: '#4ade80', fontWeight: 800 }}>300 - 600 µS/cm</td>
-                <td style={{ padding: '12px 8px', color: '#facc15', fontWeight: 800 }}>1600 - 2000 µS/cm</td>
+                <td style={{ padding: '12px 8px', fontWeight: 700, color: '#facc15' }}>Super Solo Vivo</td>
+                <td style={{ padding: '12px 8px' }}>BioMix + Húmus + Esterco + Mamona</td>
+                <td style={{ padding: '12px 8px' }}>MENOS: Rega suave / Bio-Start (1 ml/L)</td>
+                <td style={{ padding: '12px 8px' }}>IGUAL: Bio-Potassium (3,5 - 4,5 ml/L)</td>
+                <td style={{ padding: '12px 8px' }}>300-600 (Veg) | 1600-2000 (Flora)</td>
               </tr>
             </tbody>
           </table>
@@ -339,7 +289,7 @@ export default function BlogSubstratosClient() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                    <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 12, background: artigo.badgeCor.bg, color: artigo.badgeCor.text, border: `1px solid ${artigo.badgeCor.border}` }}>
+                    <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 12, background: artigo.badgeCor.bg, color: artigo.badgeCor.text, border: artigo.badgeCor.border }}>
                       {artigo.categoriaLabel}
                     </span>
                     <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
@@ -355,7 +305,7 @@ export default function BlogSubstratosClient() {
                   </p>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 14, color: '#d4a843', fontSize: 13, fontWeight: 700 }}>
-                    <span>Ver protocolo e dosagens em µS/cm</span>
+                    <span>Ver protocolo técnico e dosagens</span>
                     <ArrowRight size={14} />
                   </div>
                 </div>
@@ -368,7 +318,7 @@ export default function BlogSubstratosClient() {
             <div style={{ background: 'rgba(15, 28, 15, 0.85)', border: '1px solid rgba(212, 168, 67, 0.3)', borderRadius: 16, padding: '28px 24px', height: 'fit-content' }}>
               
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#d4a843', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>
-                <Microscope size={16} /> Protocolo Técnico BIOFLOW
+                <Microscope size={16} /> Ficha Técnica & Protocolo do Solo
               </div>
 
               <h2 style={{ fontSize: 21, fontWeight: 900, color: '#ffffff', marginBottom: 12, lineHeight: 1.25 }}>
@@ -377,7 +327,7 @@ export default function BlogSubstratosClient() {
 
               {/* Informação de Composição Exata */}
               <div style={{ background: 'rgba(212, 168, 67, 0.08)', border: '1px solid rgba(212, 168, 67, 0.25)', borderRadius: 10, padding: '10px 14px', marginBottom: 18, fontSize: 12 }}>
-                <strong style={{ color: '#facc15' }}>Fórmula / Composição: </strong>
+                <strong style={{ color: '#facc15' }}>Composição Real do Solo: </strong>
                 <span style={{ color: 'rgba(255,255,255,0.9)' }}>{artigoSelecionado.conteudo.composicaoExata}</span>
               </div>
 
@@ -396,7 +346,7 @@ export default function BlogSubstratosClient() {
                   <strong style={{ fontSize: 12, color: '#facc15' }}>{artigoSelecionado.conteudo.tabelaParametros.dosagemFlora}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block' }}>Manejo</span>
+                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', display: 'block' }}>Perfil</span>
                   <strong style={{ fontSize: 12, color: '#c084fc' }}>{artigoSelecionado.conteudo.tabelaParametros.dificuldade}</strong>
                 </div>
               </div>
@@ -404,12 +354,12 @@ export default function BlogSubstratosClient() {
               {/* Seções de Texto */}
               <div style={{ marginBottom: 18 }}>
                 <h4 style={{ fontSize: 14, fontWeight: 800, color: '#d4a843', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Layers size={15} /> Dinâmica Radicular & Propriedades Físicas
+                  <Layers size={15} /> Estrutura & Dinâmica Radicular
                 </h4>
                 <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginBottom: 8 }}>
                   {artigoSelecionado.conteudo.oQueE}
                 </p>
-                <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', lineHeight: 1.6 }}>
                   {artigoSelecionado.conteudo.mecanicaSolo}
                 </p>
               </div>
@@ -418,7 +368,7 @@ export default function BlogSubstratosClient() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
                 <div style={{ background: 'rgba(34, 197, 94, 0.06)', padding: 12, borderRadius: 10, border: '1px solid rgba(34, 197, 94, 0.2)' }}>
                   <span style={{ fontSize: 12, fontWeight: 800, color: '#4ade80', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <CheckCircle2 size={14} /> Vantagens Comprovadas
+                    <CheckCircle2 size={14} /> Vantagens no Cultivo
                   </span>
                   <ul style={{ margin: 0, paddingLeft: 14, fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 1.45 }}>
                     {artigoSelecionado.conteudo.pontosFortes.map((ponto, i) => (
@@ -429,7 +379,7 @@ export default function BlogSubstratosClient() {
 
                 <div style={{ background: 'rgba(239, 68, 68, 0.06)', padding: 12, borderRadius: 10, border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                   <span style={{ fontSize: 12, fontWeight: 800, color: '#f87171', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <AlertTriangle size={14} /> Cuidados no Manejo
+                    <AlertTriangle size={14} /> Atenção no Manejo
                   </span>
                   <ul style={{ margin: 0, paddingLeft: 14, fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 1.45 }}>
                     {artigoSelecionado.conteudo.pontosAtencao.map((ponto, i) => (
@@ -439,30 +389,22 @@ export default function BlogSubstratosClient() {
                 </div>
               </div>
 
-              {/* Aplicação da Linha de Fertilizantes e Inoculantes BIOFLOW */}
+              {/* Aplicação da Linha de Fertilizantes BIOFLOW */}
               <div style={{ background: 'rgba(212, 168, 67, 0.05)', border: '1px solid rgba(212, 168, 67, 0.25)', borderRadius: 12, padding: 16, marginBottom: 18 }}>
                 <h4 style={{ fontSize: 13, fontWeight: 800, color: '#facc15', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Sparkles size={15} /> Protocolo de Aplicação de Produtos BIOFLOW
+                  <Sparkles size={15} /> Protocolo com as Bombonas BIOFLOW®
                 </h4>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
                   <div style={{ borderLeft: '3px solid #60a5fa', paddingLeft: 10 }}>
-                    <strong style={{ color: '#60a5fa' }}>Bio-Start® (Enraizamento & Clones):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioStart}</span>
+                    <strong style={{ color: '#60a5fa' }}>Bio-Start® (Enraizamento & Arranque):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioStart}</span>
                   </div>
                   <div style={{ borderLeft: '3px solid #4ade80', paddingLeft: 10 }}>
-                    <strong style={{ color: '#4ade80' }}>Bio-Green® / Veg (Vegetação & Biomassa):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioGreen}</span>
+                    <strong style={{ color: '#4ade80' }}>Bio-Green® (Vegetação & Biomassa):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioGreen}</span>
                   </div>
                   <div style={{ borderLeft: '3px solid #facc15', paddingLeft: 10 }}>
-                    <strong style={{ color: '#facc15' }}>Bio-Bloom® / Flora (Floração & Frutificação):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioPotassium}</span>
+                    <strong style={{ color: '#facc15' }}>Bio-Potassium® (Floração & Engorda):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioPotassium}</span>
                   </div>
-                  <div style={{ borderLeft: '3px solid #c084fc', paddingLeft: 10 }}>
-                    <strong style={{ color: '#c084fc' }}>Bio-EM1 (Ativador Microbiológico):</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioEM1}</span>
-                  </div>
-                  {artigoSelecionado.conteudo.protocoloBioflow.bioMelacoOuEmendas && (
-                    <div style={{ borderLeft: '3px solid #fb923c', paddingLeft: 10 }}>
-                      <strong style={{ color: '#fb923c' }}>Bio-Melaço / Emendas Orgânicas:</strong> <span style={{ color: 'rgba(255,255,255,0.85)' }}>{artigoSelecionado.conteudo.protocoloBioflow.bioMelacoOuEmendas}</span>
-                    </div>
-                  )}
                 </div>
               </div>
 
@@ -470,7 +412,7 @@ export default function BlogSubstratosClient() {
               <div style={{ padding: 12, borderRadius: 10, background: 'rgba(0,0,0,0.5)', border: '1px dashed rgba(212, 168, 67, 0.4)', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                 <Cpu size={16} color="#d4a843" style={{ flexShrink: 0, marginTop: 2 }} />
                 <p style={{ fontSize: 12, color: '#fef08a', margin: 0, lineHeight: 1.45 }}>
-                  <strong>Dica de Mestre BIOFLOW:</strong> {artigoSelecionado.conteudo.dicaMestre}
+                  <strong>Dica do Cultivador:</strong> {artigoSelecionado.conteudo.dicaMestre}
                 </p>
               </div>
 
