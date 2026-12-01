@@ -41,7 +41,7 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
   badge: { bg: string; color: string; border: string };
   linhas: LinhaNutricao[];
 }> = {
-  inerte: {
+  'inerte': {
     nome: '1. Substrato Inerte / Hidroponia Passiva (Coco Mix 50/50)',
     subtitulo: '50% Fibra de Coco + 50% Perlita (Sem carga nutricional nativa)',
     descricaoManejo: 'Por ser 100% inerte, a planta depende integralmente da fertirrigação em todas as regas. As doses das bombonas entram em carga cheia para suprir o metabolismo acelerado.',
@@ -121,7 +121,7 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
       }
     ]
   },
-  rico-humus: {
+  'rico-humus': {
     nome: '2. Solo Rico em Húmus (BioMix + 20-30% Bio-Humus)',
     subtitulo: 'Turfa + Perlita + Casca de Arroz Carbonizada + Húmus de Minhoca',
     descricaoManejo: 'Substrato aerado com reservatório biológico e nutrição orgânica moderada. Exige adubação de manutenção regular com as bombonas líquidas para manter a microbiota ativa.',
@@ -171,9 +171,9 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
         bioBloom: '2.0 ml/L',
         bioEM1: '10 ml/L',
         bioMelaco: '5 ml/L',
-        usCmAlvo: '1200 - 1400 µS/cm',
+        usCmAlvo: '1300 - 1500 µS/cm',
         phAlvo: '6.2 - 6.5',
-        observacao: 'Equilíbrio entre Nitrogênio e Potássio na indução floral.'
+        observacao: 'Balanceamento de Nitrogênio e Potássio para estiramento.'
       },
       {
         fase: 'Floração Plena',
@@ -185,7 +185,7 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
         bioMelaco: '10 ml/L',
         usCmAlvo: '1600 - 2000 µS/cm',
         phAlvo: '6.3 - 6.8',
-        observacao: 'Suplementação reforçada para engorda e densidade.'
+        observacao: 'Aporte de Potássio, Fósforo e melaço para densidade e aroma.'
       },
       {
         fase: 'Maturação / Flush',
@@ -195,16 +195,16 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
         bioBloom: '-',
         bioEM1: '5 ml/L',
         bioMelaco: '-',
-        usCmAlvo: '200 - 400 µS/cm',
+        usCmAlvo: '300 - 500 µS/cm',
         phAlvo: '6.2 - 6.5',
-        observacao: 'Regas finais com água pura limpa e desclorada.'
+        observacao: 'Regas finais só com água desclorada e EM-1 para limpeza.'
       }
     ]
   },
   'super-solo': {
-    nome: '3. Super Solo Completo (Living Soil Orgânico)',
-    subtitulo: 'Base BioMix + Húmus + Bokashi + Torta de Mamona + Biochar',
-    descricaoManejo: 'Solo vivo de liberação lenta. NA VEGETAÇÃO exige dosagem drasticamente reduzida (0 a 1.0 ml/L) de adubo líquido. NA FLORAÇÃO exige carga de Bio-Potassium® para suportar a engorda.',
+    nome: '3. Super Solo Vivo / Living Soil (Emendas Orgânicas Maturadas)',
+    subtitulo: 'BioMix + Bio-Humus + Bio-Aves + Bio-Mamona + Farinha de Algas + Leonardita',
+    descricaoManejo: 'Solo carregado de nutrientes de liberação lenta. NA VEGETAÇÃO usa-se MENOS fertilizante líquido (apenas EM-1 + Melaço para ativar a biologia). NA FLORAÇÃO aplica-se a MESMA DOSE do Solo Rico, pois a demanda mineral dispara.',
     badge: { bg: 'rgba(212, 168, 67, 0.15)', color: '#d4a843', border: 'rgba(212, 168, 67, 0.3)' },
     linhas: [
       {
@@ -217,19 +217,31 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
         bioMelaco: '5 ml/L',
         usCmAlvo: '300 - 500 µS/cm',
         phAlvo: '6.2 - 6.5',
-        observacao: 'Regas leves apenas com estimulante e microbiologia.'
+        observacao: 'Proteção inicial para o transplante e estímulo microbiológico.'
       },
       {
-        fase: 'Vegetativo Pleno',
-        semana: 'Semana 2-4',
+        fase: 'Vegetativo Inicial',
+        semana: 'Semana 2',
         bioStart: '-',
-        bioGreen: '0 - 1.0 ml/L',
+        bioGreen: 'MENOS (0 a 1.0 ml/L)',
         bioBloom: '-',
         bioEM1: '10 ml/L',
         bioMelaco: '5 ml/L',
-        usCmAlvo: '300 - 600 µS/cm',
-        phAlvo: '6.2 - 6.8',
-        observacao: 'O solo já nutre a planta. Aplicar líquido apenas se houver sinal de fome.'
+        usCmAlvo: '400 - 600 µS/cm',
+        phAlvo: '6.3 - 6.6',
+        observacao: 'O solo já fornece Nitrogênio. Foco em EM-1 + Melaço.'
+      },
+      {
+        fase: 'Vegetativo Pleno',
+        semana: 'Semana 3-4',
+        bioStart: '-',
+        bioGreen: 'MENOS (1.0 ml/L só se pedir)',
+        bioBloom: '-',
+        bioEM1: '10 ml/L',
+        bioMelaco: '5 ml/L',
+        usCmAlvo: '500 - 700 µS/cm',
+        phAlvo: '6.4 - 6.8',
+        observacao: 'A matéria orgânica (Mamona/Aves) é mineralizada pelas bactérias.'
       },
       {
         fase: 'Transição / Pré-Flora',
@@ -239,69 +251,106 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
         bioBloom: '2.0 ml/L',
         bioEM1: '10 ml/L',
         bioMelaco: '5 ml/L',
-        usCmAlvo: '800 - 1200 µS/cm',
-        phAlvo: '6.3 - 6.8',
-        observacao: 'Aporte de Potássio líquido para acompanhar o consumo do solo.'
+        usCmAlvo: '1200 - 1500 µS/cm',
+        phAlvo: '6.4 - 6.8',
+        observacao: 'Início do reforço de Potássio líquido para sustentação floral.'
       },
       {
         fase: 'Floração Plena',
         semana: 'Semana 6-8',
         bioStart: '-',
         bioGreen: '-',
-        bioBloom: '4.0 ml/L',
+        bioBloom: 'IGUAL (4.0 ml/L)',
         bioEM1: '10 ml/L',
         bioMelaco: '10 ml/L',
-        usCmAlvo: '1200 - 1600 µS/cm',
+        usCmAlvo: '1600 - 2000 µS/cm',
         phAlvo: '6.5 - 6.8',
-        observacao: 'Adubação de floração em dose cheia para garantir peso e terpenos.'
+        observacao: 'DOSE IGUAL AO SOLO RICO: Demanda alta de Fósforo, Potássio e açúcares.'
       },
       {
-        fase: 'Maturação Final',
+        fase: 'Maturação / Flush',
         semana: 'Semana 9-10',
         bioStart: '-',
         bioGreen: '-',
         bioBloom: '-',
         bioEM1: '5 ml/L',
         bioMelaco: '-',
-        usCmAlvo: '200 - 400 µS/cm',
-        phAlvo: '6.2 - 6.5',
-        observacao: 'Rega com água pura desclorada até a colheita.'
+        usCmAlvo: '300 - 500 µS/cm',
+        phAlvo: '6.3 - 6.8',
+        observacao: 'Somente água desclorada para consumo dos açúcares residuais.'
       }
     ]
   }
 };
 
 export default function GuiaCultivoPage() {
-  const [substratoAtivo, setSubstratoAtivo] = useState<TipoSubstrato>('rico-humus');
+  const [substratoAtivo, setSubstratoAtivo] = useState<TipoSubstrato>('inerte');
+
   const tabelaAtual = TABELAS_POR_SUBSTRATO[substratoAtivo];
 
   return (
-    <div style={{ fontFamily: "'Inter', sans-serif", background: '#f7f3ed', minHeight: '100vh', color: '#1a1a1a' }}>
+    <div style={{ background: '#f8f6f0', minHeight: '100vh', paddingTop: 102, fontFamily: "'Inter', sans-serif" }}>
       <SiteHeader />
 
-      {/* HERO */}
-      <div style={{ background: 'linear-gradient(135deg, #07150a 0%, #0d2410 100%)', color: 'white', padding: '80px 24px 50px', textAlign: 'center', marginTop: 64 }}>
-        <div style={{ maxWidth: 740, margin: '0 auto' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(212,168,67,0.15)', border: '1px solid rgba(212,168,67,0.3)', padding: '6px 14px', borderRadius: 999, color: '#d4a843', fontWeight: 800, fontSize: 12, marginBottom: 14 }}>
-            <Sparkles size={14} color="#d4a843" /> TABELAS TÉCNICAS E PROTOCOLOS DE FERTIRRIGAÇÃO
+      {/* HERO SECTION */}
+      <section style={{ background: 'linear-gradient(160deg, #07150a 0%, #0d2410 50%, #081a0b 100%)', color: 'white', padding: '50px 20px 40px', textAlign: 'center' }}>
+        <div style={{ maxWidth: 880, margin: '0 auto' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 14px', borderRadius: 999, background: 'rgba(212,168,67,0.15)', border: '1px solid rgba(212,168,67,0.3)', marginBottom: 14 }}>
+            <Sparkles size={14} color="#d4a843" />
+            <span style={{ fontSize: 11, fontWeight: 800, color: '#d4a843', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Manual Técnico de Fertirrigação & Condutividade (µS/cm)
+            </span>
           </div>
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 900, color: 'white', margin: '0 0 10px', letterSpacing: '-0.02em' }}>
-            Guia de Cultivo BIOFLOW®
+
+          <h1 style={{ fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 900, margin: '0 0 10px', lineHeight: 1.15 }}>
+            Guia de Dosagem por Tipo de Substrato
           </h1>
-          <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.75)', margin: 0 }}>
-            Selecione o seu meio de cultivo e acompanhe o protocolo exato de dosagens por fase em µS/cm.
+          <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.78)', maxWidth: 740, margin: '0 auto', lineHeight: 1.6 }}>
+            Consulte a tabela semanal calibrada em <strong>µS/cm (microsiemens/cm)</strong> para <strong>Substrato Inerte</strong>, <strong>Solo Rico em Húmus</strong> e <strong>Super Solo Vivo</strong>.
           </p>
         </div>
-      </div>
+      </section>
 
-      {/* CONTEÚDO PRINCIPAL */}
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 20px 80px' }}>
+      <main style={{ maxWidth: 1150, margin: '0 auto', padding: '36px 20px 80px' }}>
+        
+        {/* PARÂMETROS RÁPIDOS EM µS/cm */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 32 }}>
+          <div style={{ background: 'white', padding: 20, borderRadius: 16, border: '1px solid #e7e2d6', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#16a34a', fontWeight: 800, fontSize: 12.5, marginBottom: 6 }}>
+              <Sprout size={18} /> Início (Enraizamento / Mudas)
+            </div>
+            <p style={{ fontSize: 22, fontWeight: 900, color: '#0d2410', margin: 0 }}>600 – 800 µS/cm</p>
+            <p style={{ fontSize: 11.5, color: '#6b7280', margin: '4px 0 0' }}>EC 0.6 a 0.8 | Solução leve para arranque radicular</p>
+          </div>
 
-        {/* SELETOR DE SUBSTRATO */}
-        <div style={{ background: '#ffffff', borderRadius: 16, padding: 24, border: '1px solid #eae5db', marginBottom: 32 }}>
-          <h3 style={{ fontSize: 16, fontWeight: 900, color: '#132e13', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Layers size={18} color="#22c55e" /> Selecione o Substrato de Cultivo:
-          </h3>
+          <div style={{ background: 'white', padding: 20, borderRadius: 16, border: '1px solid #e7e2d6', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#2563eb', fontWeight: 800, fontSize: 12.5, marginBottom: 6 }}>
+              <Leaf size={18} /> Vegetativo Pleno
+            </div>
+            <p style={{ fontSize: 22, fontWeight: 900, color: '#0d2410', margin: 0 }}>1000 – 1400 µS/cm</p>
+            <p style={{ fontSize: 11.5, color: '#6b7280', margin: '4px 0 0' }}>EC 1.0 a 1.4 | Expansão foliar e fotossíntese intensa</p>
+          </div>
+
+          <div style={{ background: 'white', padding: 20, borderRadius: 16, border: '1px solid #e7e2d6', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#d97706', fontWeight: 800, fontSize: 12.5, marginBottom: 6 }}>
+              <Zap size={18} /> Floração Plena
+            </div>
+            <p style={{ fontSize: 22, fontWeight: 900, color: '#0d2410', margin: 0 }}>1600 – 2200 µS/cm</p>
+            <p style={{ fontSize: 11.5, color: '#6b7280', margin: '4px 0 0' }}>EC 1.6 a 2.2 | Carga pesada de P, K e fito-hormônios</p>
+          </div>
+        </div>
+
+        {/* SELETOR DAS 3 MODALIDADES DE SUBSTRATO */}
+        <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: 20, marginBottom: 32, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <span style={{ fontSize: 11, fontWeight: 900, color: '#16a34a', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              Passo 1: Selecione o seu tipo de meio de cultivo
+            </span>
+            <h2 style={{ fontSize: 18, fontWeight: 900, color: '#0d2410', margin: '4px 0 0' }}>
+              Qual substrato você está utilizando?
+            </h2>
+          </div>
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
             {(['inerte', 'rico-humus', 'super-solo'] as TipoSubstrato[]).map((tipo) => {
               const info = TABELAS_POR_SUBSTRATO[tipo];
@@ -311,83 +360,131 @@ export default function GuiaCultivoPage() {
                   key={tipo}
                   onClick={() => setSubstratoAtivo(tipo)}
                   style={{
-                    padding: 16,
-                    borderRadius: 12,
-                    border: ativo ? `2px solid ${info.badge.color}` : '1px solid #eae5db',
+                    padding: '14px 16px',
+                    borderRadius: 14,
+                    border: ativo ? `2px solid ${info.badge.color}` : '1px solid #e5e7eb',
                     background: ativo ? info.badge.bg : '#faf8f5',
                     textAlign: 'left',
                     cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between'
+                    transition: 'all 0.2s ease',
                   }}
                 >
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 900, color: info.badge.color, textTransform: 'uppercase', marginBottom: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <strong style={{ fontSize: 13.5, color: ativo ? '#0d2410' : '#374151', fontWeight: 800 }}>
                       {info.nome.split(' (')[0]}
-                    </div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#132e13', marginBottom: 4 }}>
-                      {info.subtitulo}
-                    </div>
+                    </strong>
+                    {ativo && <ShieldCheck size={16} color={info.badge.color} />}
                   </div>
-                  {ativo && <ShieldCheck size={16} color={info.badge.color} />}
+                  <p style={{ fontSize: 11.5, color: '#6b7280', margin: 0, lineHeight: 1.35 }}>
+                    {info.subtitulo}
+                  </p>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* TABELA DEDICADA */}
-        <div style={{ background: '#ffffff', borderRadius: 16, padding: 28, border: '1px solid #eae5db', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+        {/* DETALHADO DO MANEJO & TABELA ATIVA */}
+        <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', marginBottom: 36 }}>
           
-          <div style={{ marginBottom: 24, borderBottom: '1px solid #eae5db', paddingBottom: 16 }}>
-            <span style={{ fontSize: 11, fontWeight: 900, color: tabelaAtual.badge.color, textTransform: 'uppercase', background: tabelaAtual.badge.bg, padding: '4px 10px', borderRadius: 999, border: `1px solid ${tabelaAtual.badge.border}` }}>
-              {tabelaAtual.nome}
-            </span>
-            <h2 style={{ fontSize: 22, fontWeight: 900, color: '#132e13', margin: '10px 0 6px' }}>
-              Cronograma de Fertirrigação
-            </h2>
-            <p style={{ fontSize: 13.5, color: '#6d6251', margin: 0, lineHeight: 1.5 }}>
+          <div style={{ padding: '24px 28px', borderBottom: '1px solid #f3f4f6', background: '#faf9f5' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+              <span style={{ fontSize: 11, fontWeight: 900, padding: '4px 12px', borderRadius: 999, background: tabelaAtual.badge.bg, color: tabelaAtual.badge.color, border: `1px solid ${tabelaAtual.badge.border}` }}>
+                MODALIDADE ATIVA
+              </span>
+              <h3 style={{ fontSize: 18, fontWeight: 900, color: '#0d2410', margin: 0 }}>
+                {tabelaAtual.nome}
+              </h3>
+            </div>
+            <p style={{ fontSize: 13.5, color: '#4b5563', margin: 0, lineHeight: 1.55 }}>
               {tabelaAtual.descricaoManejo}
             </p>
           </div>
 
+          {/* TABELA DE DILUIÇÃO */}
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, textAlign: 'left' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 12.5 }}>
               <thead>
-                <tr style={{ background: '#0d2410', color: '#ffffff' }}>
-                  <th style={{ padding: '12px 14px', borderRadius: '8px 0 0 0' }}>Fase / Semana</th>
-                  <th style={{ padding: '12px 14px' }}>Bio-Start®</th>
-                  <th style={{ padding: '12px 14px' }}>Bio-Green®</th>
-                  <th style={{ padding: '12px 14px' }}>Bio-Potassium®</th>
-                  <th style={{ padding: '12px 14px' }}>Condutividade (µS/cm)</th>
-                  <th style={{ padding: '12px 14px' }}>pH Alvo</th>
-                  <th style={{ padding: '12px 14px', borderRadius: '0 8px 0 0' }}>Manejo Recomendado</th>
+                <tr style={{ background: '#0d2410', color: '#ffffff', fontWeight: 800 }}>
+                  <th style={{ padding: '14px 16px' }}>Fase</th>
+                  <th style={{ padding: '14px 16px' }}>Semana</th>
+                  <th style={{ padding: '14px 16px', color: '#4ade80' }}>Bio-Start®</th>
+                  <th style={{ padding: '14px 16px', color: '#60a5fa' }}>Bio-Green®</th>
+                  <th style={{ padding: '14px 16px', color: '#facc15' }}>Bio-Bloom®</th>
+                  <th style={{ padding: '14px 16px', color: '#c084fc' }}>Bio-EM1</th>
+                  <th style={{ padding: '14px 16px', color: '#fb923c' }}>Bio-Melaço</th>
+                  <th style={{ padding: '14px 16px', color: '#38bdf8' }}>µS/cm Alvo</th>
+                  <th style={{ padding: '14px 16px' }}>pH Alvo</th>
                 </tr>
               </thead>
               <tbody>
                 {tabelaAtual.linhas.map((linha, i) => (
-                  <tr key={i} style={{ borderBottom: '1px solid #eae5db', background: i % 2 === 0 ? '#ffffff' : '#faf8f5' }}>
-                    <td style={{ padding: '14px', fontWeight: 800, color: '#132e13' }}>
-                      {linha.fase}<br />
-                      <span style={{ fontSize: 11, color: '#6d6251', fontWeight: 600 }}>{linha.semana}</span>
+                  <tr key={i} style={{ borderBottom: '1px solid #f3f4f6', background: i % 2 === 0 ? '#ffffff' : '#faf8f5' }}>
+                    <td style={{ padding: '14px 16px', fontWeight: 800, color: '#0d2410' }}>{linha.fase}</td>
+                    <td style={{ padding: '14px 16px', color: '#6b7280', fontWeight: 600 }}>{linha.semana}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#16a34a' }}>{linha.bioStart}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#2563eb' }}>{linha.bioGreen}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#b45309' }}>{linha.bioBloom}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#9333ea' }}>{linha.bioEM1}</td>
+                    <td style={{ padding: '14px 16px', fontWeight 700, color: '#ea580c' }}>{linha.bioMelaco}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 900, color: '#0284c7', background: 'rgba(2,132,199,0.05)' }}>
+                      {linha.usCmAlvo}
                     </td>
-                    <td style={{ padding: '14px', color: '#2563eb', fontWeight: 700 }}>{linha.bioStart}</td>
-                    <td style={{ padding: '14px', color: '#16a34a', fontWeight: 700 }}>{linha.bioGreen}</td>
-                    <td style={{ padding: '14px', color: '#ca8a04', fontWeight: 700 }}>{linha.bioBloom}</td>
-                    <td style={{ padding: '14px', fontWeight: 900, color: '#0d2410' }}>{linha.usCmAlvo}</td>
-                    <td style={{ padding: '14px', fontWeight: 700, color: '#16a34a' }}>{linha.phAlvo}</td>
-                    <td style={{ padding: '14px', color: '#4b5563', fontSize: 12, lineHeight: 1.4 }}>{linha.observacao}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#374151' }}>{linha.phAlvo}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
+          <div style={{ padding: '16px 24px', background: '#faf8f5', borderTop: '1px solid #e7e2d6', fontSize: 12, color: '#6b7280', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Info size={16} color="#16a34a" />
+            <span>
+              <strong>Dica de Medição:</strong> Meça a condutividade da sua água base antes de adicionar os fertilizantes. Se a água da torneira tiver ~200 µS/cm, some esse valor à meta final.
+            </span>
+          </div>
         </div>
 
-      </div>
+        {/* REGRAS TÉCNICAS E CONVERSÃO DE CONDUTIVIDADE */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
+          
+          <div style={{ background: '#0d2410', color: 'white', borderRadius: 20, padding: 28 }}>
+            <h3 style={{ fontSize: 18, fontWeight: 900, margin: '0 0 14px', color: '#d4a843', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Zap size={18} /> Entendendo a Escala em µS/cm
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: '#e5e7eb', lineHeight: 1.6 }}>
+              <li style={{ marginBottom: 8 }}>
+                <strong>1 mS/cm = 1.000 µS/cm:</strong> Se o seu condutivímetro lê em mS/cm (ex: 1.2 mS/cm), basta multiplicar por 1000 = 1200 µS/cm.
+              </li>
+              <li style={{ marginBottom: 8 }}>
+                <strong>Substrato Inerte:</strong> A cada rega, Meça o runoff (água que escorre no prato). Se o runoff passar de 2400 µS/cm, faça uma rega leve com água pura.
+              </li>
+              <li>
+                <strong>Super Solo Vivo:</strong> Como o solo já possui adubação de liberação lenta, o fertilizante líquido vegetativo entra em dose reduzida para não queimar as raízes. Na floração, porém, a rega com Bio-Bloom entra em carga cheia igual ao solo rico.
+              </li>
+            </ul>
+          </div>
+
+          <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: 28 }}>
+            <h3 style={{ fontSize: 18, fontWeight: 900, margin: '0 0 14px', color: '#0d2410', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Droplets size={18} color="#16a34a" /> Boas Práticas de Fertirrigação
+            </h3>
+            <ol style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: '#374151', lineHeight: 1.6 }}>
+              <li style={{ marginBottom: 8 }}>
+                <strong>Ajuste de pH após mistura:</strong> Adicione primeiro todos os nutrientes e o Bio-EM1 na água. Meça e ajuste o pH por último (faixa de 5.8 a 6.5).
+              </li>
+              <li style={{ marginBottom: 8 }}>
+                <strong>Água sem Cloro:</strong> O cloro da água da rede mata as bactérias benéficas do Bio-EM1. Deixe a água descansar aberta por 24h antes da preparação.
+              </li>
+              <li>
+                <strong>Bio-Melaço como Alimento Microbiológico:</strong> O melaço fornece açúcares solúveis que multiplicam os microrganismos do EM-1, quelando minerais instantaneamente.
+              </li>
+            </ol>
+          </div>
+
+        </div>
+
+      </main>
 
       <SiteFooter />
       <WhatsAppButton />
