@@ -1,10 +1,24 @@
 // app/api/admin/products/route.ts
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getUsuarioLogado } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-// GET: Lista todos os produtos direto do Supabase (com variações ordenadas por preço)
+async function verificarAdmin() {
+  const user = await getUsuarioLogado();
+  if (!user) {
+    return NextResponse.json({ error: 'Não autorizado. Faça login primeiro.' }, { status: 401 });
+  }
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const isAdmin = user.role === 'ADMIN' || (adminEmail && user.email?.toLowerCase() === adminEmail);
+  if (!isAdmin) {
+    return NextResponse.json({ error: 'Acesso negado. Rota restrita ao administrador.' }, { status: 403 });
+  }
+  return null;
+}
+
+// GET: Lista todos os produtos direto do Supabase (usado pela vitrine e pelo painel)
 export async function GET() {
   try {
     const dbProducts = await prisma.product.findMany({
@@ -13,7 +27,6 @@ export async function GET() {
     });
 
     const formattedProducts = dbProducts.map((p) => {
-      // 🟢 Ordena as variações por preço (menor para o maior)
       const sortedVariants = [...p.variants].sort((a, b) => {
         const wA = Number(a.weight || 0);
         const wB = Number(b.weight || 0);
@@ -48,31 +61,34 @@ export async function GET() {
   }
 }
 
-// POST: Cadastra um novo produto no Supabase
+// POST: Cadastra um novo produto no Supabase (Admin)
 export async function POST(request: Request) {
   try {
+    const authErro = await verificarAdmin();
+    if (authErro) return authErro;
+
     const body = await request.json();
     const { name, slug, category, description, features, images, variants } = body;
 
-    if (!name || !slug || !variants || variants.length === 0) {
+    if (!name || !slug || !variants || !Array.isArray(variants) || variants.length === 0) {
       return NextResponse.json({ error: 'Preencha todos os campos obrigatórios.' }, { status: 400 });
     }
 
     const createdProduct = await prisma.product.create({
       data: {
-        name,
-        slug,
-        category: category || 'substratos',
-        description: description || '',
-        features: features || [],
-        images: images || ['/images/products/substrato-rico.jpg'],
+        name: String(name).trim(),
+        slug: String(slug).trim().toLowerCase(),
+        category: category ? String(category) : 'substratos',
+        description: description ? String(description) : '',
+        features: Array.isArray(features) ? features.map(String) : [],
+        images: Array.isArray(images) && images.length > 0 ? images.map(String) : ['/images/products/substrato-rico.jpg'],
         variants: {
           create: variants.map((v: any) => ({
-            size: v.size,
-            price: Number(v.price),
-            originalPrice: Number(v.originalPrice),
-            stock: Number(v.stock),
-            weight: Number(v.weight),
+            size: String(v.size),
+            price: Math.max(0, Number(v.price)),
+            originalPrice: Math.max(0, Number(v.originalPrice ?? v.price)),
+            stock: Math.max(0, Math.floor(Number(v.stock || 0))),
+            weight: Math.max(0, Number(v.weight || 0)),
             height: Number(v.dimensions?.height || v.height || 10),
             width: Number(v.dimensions?.width || v.width || 20),
             length: Number(v.dimensions?.length || v.length || 30),
@@ -82,8 +98,11 @@ export async function POST(request: Request) {
       include: { variants: true },
     });
 
-    // 🟢 Ordena variações por preço ao retornar
-    createdProduct.variants.sort((a, b) => ((Number(a.weight || 0) > 0 && Number(b.weight || 0) > 0 && Number(a.weight) !== Number(b.weight)) ? Number(a.weight) - Number(b.weight) : a.price - b.price));
+    createdProduct.variants.sort((a, b) =>
+      Number(a.weight || 0) > 0 && Number(b.weight || 0) > 0 && Number(a.weight) !== Number(b.weight)
+        ? Number(a.weight) - Number(b.weight)
+        : a.price - b.price
+    );
 
     return NextResponse.json({ ok: true, product: createdProduct });
   } catch (error: any) {
@@ -92,9 +111,12 @@ export async function POST(request: Request) {
   }
 }
 
-// DELETE: Exclui um produto completo ou apenas uma variação
+// DELETE: Exclui um produto completo ou apenas uma variação (Admin)
 export async function DELETE(request: Request) {
   try {
+    const authErro = await verificarAdmin();
+    if (authErro) return authErro;
+
     const { productId, variantId } = await request.json();
 
     if (!productId) {
@@ -103,13 +125,13 @@ export async function DELETE(request: Request) {
 
     if (variantId) {
       await prisma.productVariant.delete({
-        where: { id: variantId },
+        where: { id: String(variantId) },
       });
       return NextResponse.json({ ok: true, message: 'Variação removida com sucesso do Supabase.' });
     }
 
     await prisma.product.delete({
-      where: { id: productId },
+      where: { id: String(productId) },
     });
 
     return NextResponse.json({ ok: true, message: 'Produto removido com sucesso do Supabase.' });
@@ -119,9 +141,12 @@ export async function DELETE(request: Request) {
   }
 }
 
-// PATCH: Adiciona uma nova variação a um produto existente no Supabase
+// PATCH: Adiciona uma nova variação a um produto existente no Supabase (Admin)
 export async function PATCH(request: Request) {
   try {
+    const authErro = await verificarAdmin();
+    if (authErro) return authErro;
+
     const { productId, action, variant } = await request.json();
 
     if (!productId || action !== 'add_variant' || !variant) {
@@ -130,12 +155,12 @@ export async function PATCH(request: Request) {
 
     const createdVariant = await prisma.productVariant.create({
       data: {
-        productId,
-        size: variant.size,
-        price: Number(variant.price),
-        originalPrice: Number(variant.originalPrice),
-        stock: Number(variant.stock),
-        weight: Number(variant.weight),
+        productId: String(productId),
+        size: String(variant.size),
+        price: Math.max(0, Number(variant.price)),
+        originalPrice: Math.max(0, Number(variant.originalPrice ?? variant.price)),
+        stock: Math.max(0, Math.floor(Number(variant.stock || 0))),
+        weight: Math.max(0, Number(variant.weight || 0)),
         height: Number(variant.dimensions?.height || variant.height || 10),
         width: Number(variant.dimensions?.width || variant.width || 20),
         length: Number(variant.dimensions?.length || variant.length || 30),

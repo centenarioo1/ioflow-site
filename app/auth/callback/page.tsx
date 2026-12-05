@@ -36,23 +36,24 @@ function CallbackContent() {
           userSession = data?.session || null;
         }
 
-        if (!userSession?.user) {
+        if (!userSession?.user || !userSession.access_token) {
           throw new Error('Não foi possível recuperar a sessão do Google.');
         }
 
         const user = userSession.user;
-        const email = user.email;
         const nome = user.user_metadata?.full_name || user.user_metadata?.name || 'Cultivador';
 
-        if (!email) {
-          throw new Error('O Google não forneceu um e-mail válido.');
-        }
-
-        // 3. Sincroniza com a API do servidor (Prisma + Cookie bioflow_session)
+        // 3. Envia o access_token do Supabase para validação criptográfica no servidor
         const res = await fetch('/api/auth/session-login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: user.id, email, nome }),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${userSession.access_token}`,
+          },
+          body: JSON.stringify({
+            accessToken: userSession.access_token,
+            nome,
+          }),
         });
 
         const apiData = await res.json();
@@ -69,7 +70,6 @@ function CallbackContent() {
 
         const redirect = searchParams.get('redirect') || '/dashboard';
         router.push(redirect);
-
       } catch (err: any) {
         console.error('❌ Erro no Callback OAuth:', err);
         setErro(err.message || 'Erro ao autenticar com o Google.');

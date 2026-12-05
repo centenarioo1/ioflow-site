@@ -4,27 +4,44 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import crypto from 'crypto';
-import { cookies } from 'next/headers';
-
-const SECRET = process.env.AUTH_SECRET || 'bioflow-dev-secret-change-in-prod-123456';
-const SESSION_COOKIE = 'bioflow_session';
+import { createAuthClient } from '@/lib/supabase';
+import { setSessionCookie } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { id, email, nome } = body;
+    const body = await req.json().catch(() => null);
+    const authHeader = req.headers.get('authorization') || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const accessToken = String(body?.accessToken || bearerToken || '').trim();
 
-    if (!email) {
+    if (!accessToken) {
       return NextResponse.json(
-        { error: 'E-mail é obrigatório para sincronizar a sessão.' },
-        { status: 400 }
+        { error: 'Token de autenticação do Supabase é obrigatório.' },
+        { status: 401 }
       );
     }
 
-    const emailClean = email.trim().toLowerCase();
+    // 🔒 Valida o token diretamente no servidor do Supabase (impede falsificação de e-mail/ID)
+    const supabaseServer = createAuthClient();
+    const { data: authData, error: authError } = await supabaseServer.auth.getUser(accessToken);
 
-    // 🟢 SELECT explícito para evitar erros de colunas inexistentes (como isAffiliate)
+    if (authError || !authData?.user?.email) {
+      return NextResponse.json(
+        { error: 'Sessão do Supabase inválida ou expirada.' },
+        { status: 401 }
+      );
+    }
+
+    const supabaseUser = authData.user;
+    const emailClean = supabaseUser.email!.trim().toLowerCase();
+    const nomeValidado =
+      String(
+        supabaseUser.user_metadata?.full_name ||
+        supabaseUser.user_metadata?.name ||
+        body?.nome ||
+        'Cultivador'
+      ).trim() || 'Cultivador';
+
     const userSelect = {
       id: true,
       nome: true,
@@ -32,11 +49,11 @@ export async function POST(req: Request) {
       role: true,
     };
 
-    // 1. Busca usuário existente pelo ID do Supabase ou E-mail no Prisma
+    // 1. Busca usuário existente pelo ID do Supabase ou E-mail verificado no Prisma
     let dbUser = await prisma.user.findFirst({
       where: {
         OR: [
-          ...(id ? [{ id: String(id) }] : []),
+          { id: supabaseUser.id },
           { email: emailClean },
         ],
       },
@@ -50,8 +67,8 @@ export async function POST(req: Request) {
 
       dbUser = await prisma.user.create({
         data: {
-          ...(id ? { id: String(id) } : {}),
-          nome: nome || 'Cultivador',
+          id: supabaseUser.id,
+          nome: nomeValidado,
           email: emailClean,
           password: 'SUPABASE_AUTH_PROVIDER',
           role,
@@ -59,28 +76,16 @@ export async function POST(req: Request) {
         select: userSelect,
       });
     } else {
-      // 🟢 Preserva o dbUser.id original para não violar chaves estrangeiras com pedidos
+      // Preserva o dbUser.id original para não violar chaves estrangeiras com pedidos
       dbUser = await prisma.user.update({
         where: { id: dbUser.id },
-        data: { nome: nome || dbUser.nome },
+        data: { nome: nomeValidado || dbUser.nome },
         select: userSelect,
       });
     }
 
-    // 3. Gera token de sessão assinado
-    const payload = Buffer.from(dbUser.id).toString('base64url');
-    const sig = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
-    const tokenSessao = `${payload}.${sig}`;
-
-    // 4. Grava o cookie seguro bioflow_session
-    const cookieStore = await cookies();
-    cookieStore.set(SESSION_COOKIE, tokenSessao, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 30, // 30 dias
-      path: '/',
-    });
+    // 3. Gera o token HMAC e grava o cookie HttpOnly bioflow_session via helper centralizado
+    await setSessionCookie(dbUser.id);
 
     return NextResponse.json({
       ok: true,
@@ -91,11 +96,10 @@ export async function POST(req: Request) {
         role: dbUser.role,
       },
     });
-
   } catch (err: any) {
     console.error('❌ [API session-login] Erro interno:', err);
     return NextResponse.json(
-      { error: err.message || 'Erro interno ao sincronizar sessão.' },
+      { error: 'Erro interno ao sincronizar sessão.' },
       { status: 500 }
     );
   }

@@ -4,6 +4,7 @@ import { getUsuarioLogado } from '@/lib/auth';
 import { serializeOrder } from '@/lib/orders';
 import { prisma } from '@/lib/prisma';
 import { products as staticProducts } from '@/lib/products';
+import { CUPOM_BRINDE } from '@/lib/promocoes';
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Carrinho vazio.' }, { status: 400 });
     }
 
-    // 2. Consulta as variantes oficiais no Supabase para validação autêntica de preço e estoque
+    // 2. Consulta as variantes oficiais no Supabase para validação autêntica de preço e catálogo
     const variantIds = items
       .map((it: any) => it.variantId || it.id)
       .filter((id: any): id is string => typeof id === 'string');
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
 
     const dbVariantMap = new Map(dbVariants.map((v) => [v.id, v]));
 
-    // 3. Validação e Recálculo Estrito no Servidor (Prevenção contra alteração de R$ 0,01)
+    // 3. Validação e Recálculo Estrito no Servidor (Rejeita itens inexistentes ou quantidades inválidas)
     const verifiedItems: Array<{
       produtoId: string;
       nome: string;
@@ -51,44 +52,50 @@ export async function POST(req: NextRequest) {
     let subtotalCalculado = 0;
 
     for (const rawItem of items) {
-      const quantity = Math.max(1, parseInt(String(rawItem.quantity || 1), 10));
-      const targetVariantId = rawItem.variantId || rawItem.id;
+      const parsedQty = parseInt(String(rawItem.quantity || 1), 10);
+      if (!Number.isFinite(parsedQty) || parsedQty < 1 || parsedQty > 999) {
+        return NextResponse.json({ error: 'Quantidade inválida no carrinho.' }, { status: 400 });
+      }
+      const quantity = parsedQty;
+      const targetVariantId = String(rawItem.variantId || rawItem.id || '');
       const dbVariant = dbVariantMap.get(targetVariantId);
 
       let realPrice = 0;
-      let realName = rawItem.nome || rawItem.name || 'Produto BIOFLOW';
+      let realName = '';
       let realSize = rawItem.variacao || rawItem.size;
-      let realProdId = String(rawItem.productId || rawItem.produtoId || rawItem.id || 'item');
+      let realProdId = String(rawItem.productId || rawItem.produtoId || rawItem.id || '');
       let variantDbId: string | undefined = undefined;
 
       if (dbVariant) {
-        // 🔒 Preço autêntico do Supabase
         realPrice = Number(dbVariant.price);
-        realName = dbVariant.product?.name || realName;
+        realName = dbVariant.product?.name || 'Produto BIOFLOW';
         realSize = dbVariant.size || realSize;
         realProdId = dbVariant.productId || realProdId;
         variantDbId = dbVariant.id;
-
-        // 🔒 Validação de Estoque
-        if (dbVariant.stock < quantity) {
-          return NextResponse.json(
-            { error: `Estoque insuficiente para o produto: ${realName} (${realSize}). Estoque disponível: ${dbVariant.stock}` },
-            { status: 400 }
-          );
-        }
       } else {
-        // Fallback: Busca no catálogo estático caso a variação não esteja no banco
+        // Fallback seguro: aceita apenas se existir no catálogo oficial estático
         const staticProd = (staticProducts as any[]).find(
           (p) => String(p.id) === String(realProdId) || String(p.id) === String(rawItem.id)
         );
+        const matchedVar = staticProd?.variants?.find(
+          (v: any) => String(v.id) === targetVariantId || (realSize && v.size === realSize)
+        );
 
-        if (staticProd) {
-          const matchedVar = staticProd.variants?.find((v: any) => v.id === targetVariantId || v.size === realSize);
-          realPrice = Number(matchedVar?.price ?? staticProd.preco ?? staticProd.price ?? rawItem.preco ?? 0);
-          realName = staticProd.nome || staticProd.name || realName;
-        } else {
-          realPrice = Math.max(0, Number(rawItem.preco ?? rawItem.price ?? 0));
+        if (!staticProd || !matchedVar) {
+          return NextResponse.json(
+            { error: `Produto ou variação inválida no pedido: ${rawItem.nome || rawItem.name || targetVariantId}` },
+            { status: 400 }
+          );
         }
+
+        realPrice = Number(matchedVar.price);
+        realName = staticProd.nome || staticProd.name || 'Produto BIOFLOW';
+        realSize = matchedVar.size;
+        realProdId = String(staticProd.id);
+      }
+
+      if (!Number.isFinite(realPrice) || realPrice <= 0) {
+        return NextResponse.json({ error: `Preço inválido para o item ${realName}.` }, { status: 400 });
       }
 
       const itemTotal = Number((realPrice * quantity).toFixed(2));
@@ -106,10 +113,11 @@ export async function POST(req: NextRequest) {
 
     const subtotal = Number(subtotalCalculado.toFixed(2));
 
-    // 4. Recálculo Seguro do Cupom de Desconto
+    // 4. Pré-validação do Cupom de Desconto (a checagem atômica de limiteTotal ocorre dentro da transação)
     let desconto = 0;
     let cupomId: string | undefined;
     let cupomCodigo: string | undefined;
+    let cupomLimiteTotal: number | null = null;
 
     if (cupom) {
       const codigo = String(cupom).trim().toUpperCase();
@@ -124,19 +132,70 @@ export async function POST(req: NextRequest) {
       if (c && c.ativo && !expirado && !abaixoDoMinimo && !esgotado) {
         cupomId = c.id;
         cupomCodigo = c.codigo;
-        desconto = ehPercentual
-          ? Number(((subtotal * c.valor) / 100).toFixed(2))
-          : Math.min(c.valor, subtotal);
+        cupomLimiteTotal = c.limiteTotal ?? null;
+
+        if (codigo === CUPOM_BRINDE) {
+          desconto = 0;
+        } else {
+          desconto = ehPercentual
+            ? Number(((subtotal * c.valor) / 100).toFixed(2))
+            : Math.min(c.valor, subtotal);
+        }
       }
     }
 
-    // 5. Sanetização do Frete e Total Final
+    // 5. Sanitização do Frete e Total Final
     const freteNum = Math.max(0, Number(frete) || 0);
     const total = Number(Math.max(0, subtotal - desconto + freteNum).toFixed(2));
 
-    // 6. Transação Atômica: Criação do Pedido + Baixa de Estoque + Atualização do Cupom
+    // 6. Transação Atômica: Baixa Condicional de Estoque + Cupom Atômico + Criação do Pedido
     const result = await prisma.$transaction(async (tx) => {
-      // a) Grava o Pedido com os preços recalculados
+      // a) Baixa atômica de estoque: impede estoque negativo sob requisições concorrentes
+      for (const item of verifiedItems) {
+        if (item.variantDbId) {
+          const updated = await tx.productVariant.updateMany({
+            where: {
+              id: item.variantDbId,
+              stock: { gte: item.quantity },
+            },
+            data: {
+              stock: { decrement: item.quantity },
+            },
+          });
+
+          if (updated.count === 0) {
+            throw new Error(`INSUFFICIENT_STOCK:${item.nome} (${item.variacao || ''})`);
+          }
+        }
+      }
+
+      // b) Registro atômico do cupom (respeita limiteTotal mesmo sob concorrência)
+      if (cupomId) {
+        if (cupomLimiteTotal !== null) {
+          const cupomUpdated = await tx.cupom.updateMany({
+            where: {
+              id: cupomId,
+              ativo: true,
+              usoTotal: { lt: cupomLimiteTotal },
+            },
+            data: { usoTotal: { increment: 1 } },
+          });
+          if (cupomUpdated.count === 0) {
+            throw new Error(`COUPON_EXHAUSTED:${cupomCodigo}`);
+          }
+        } else {
+          await tx.cupom.update({
+            where: { id: cupomId },
+            data: { usoTotal: { increment: 1 } },
+          });
+        }
+
+        await tx.cupomUsado.create({
+          data: { userId: authUser.id, cupomId },
+        });
+      }
+
+      // c) Grava o Pedido com os preços e totais validados
       const order = await tx.order.create({
         data: {
           userId: authUser.id,
@@ -162,29 +221,6 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // b) Decrementa o estoque no Supabase
-      for (const item of verifiedItems) {
-        if (item.variantDbId) {
-          await tx.productVariant.update({
-            where: { id: item.variantDbId },
-            data: {
-              stock: { decrement: item.quantity },
-            },
-          });
-        }
-      }
-
-      // c) Registra o uso do cupom de forma atômica
-      if (cupomId) {
-        await tx.cupom.update({
-          where: { id: cupomId },
-          data: { usoTotal: { increment: 1 } },
-        });
-        await tx.cupomUsado.create({
-          data: { userId: authUser.id, cupomId },
-        });
-      }
-
       return order;
     });
 
@@ -196,6 +232,21 @@ export async function POST(req: NextRequest) {
       total,
     });
   } catch (e: any) {
+    const msg = String(e?.message || '');
+    if (msg.startsWith('INSUFFICIENT_STOCK:')) {
+      const produto = msg.replace('INSUFFICIENT_STOCK:', '');
+      return NextResponse.json(
+        { error: `Estoque insuficiente para o produto: ${produto}` },
+        { status: 400 }
+      );
+    }
+    if (msg.startsWith('COUPON_EXHAUSTED:')) {
+      return NextResponse.json(
+        { error: 'Este cupom atingiu o limite máximo de utilizações.' },
+        { status: 400 }
+      );
+    }
+
     console.error('❌ Erro crítico ao criar pedido:', e);
     return NextResponse.json(
       { error: 'Erro interno ao processar pedido.', detalhe: e?.message },
