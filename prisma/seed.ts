@@ -10,6 +10,17 @@ async function main() {
   for (const prod of catalogoEstatico) {
     console.log(`📦 Processando produto: ${prod.nome} (${prod.id})`);
 
+    // Se o produto mudou de ID na Shopee (ex: Chips de Coco), remove o registro antigo com mesmo slug
+    const existentePorSlug = await prisma.product.findUnique({
+      where: { slug: prod.slug },
+      select: { id: true },
+    });
+
+    if (existentePorSlug && existentePorSlug.id !== prod.id) {
+      console.log(`🔄 Substituindo ID antigo (${existentePorSlug.id}) -> novo (${prod.id}) para slug "${prod.slug}"`);
+      await prisma.product.delete({ where: { id: existentePorSlug.id } });
+    }
+
     const produtoDb = await prisma.product.upsert({
       where: { id: prod.id },
       update: {
@@ -37,6 +48,7 @@ async function main() {
       await prisma.productVariant.upsert({
         where: { id: variant.id },
         update: {
+          productId: produtoDb.id,
           size: variant.size,
           price: variant.price,
           originalPrice: variant.originalPrice,
@@ -62,6 +74,15 @@ async function main() {
         },
       });
     }
+
+    // Remove variantes antigas desse produto que mudaram de ID na Shopee (ex: Perlita e Fibra de Coco 10L/20L)
+    const idsValidos = prod.variants.map((v) => v.id);
+    await prisma.productVariant.deleteMany({
+      where: {
+        productId: produtoDb.id,
+        id: { notIn: idsValidos },
+      },
+    });
   }
 
   console.log(`✅ Seed finalizado com sucesso! ${catalogoEstatico.length} produtos oficiais sincronizados no Supabase.`);

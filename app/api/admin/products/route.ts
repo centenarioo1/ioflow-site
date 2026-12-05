@@ -84,14 +84,17 @@ export async function POST(request: Request) {
     if (authErro) return authErro;
 
     const body = await request.json();
-    const { name, slug, category, description, features, images, variants } = body;
+    const { id, name, slug, category, description, features, images, variants } = body;
 
     if (!name || !slug || !variants || !Array.isArray(variants) || variants.length === 0) {
       return NextResponse.json({ error: 'Preencha todos os campos obrigatórios.' }, { status: 400 });
     }
 
+    const cleanProdId = id && String(id).trim() ? String(id).trim() : undefined;
+
     const createdProduct = await prisma.product.create({
       data: {
+        ...(cleanProdId ? { id: cleanProdId } : {}),
         name: String(name).trim(),
         slug: String(slug).trim().toLowerCase(),
         category: category ? String(category) : 'substratos',
@@ -100,8 +103,11 @@ export async function POST(request: Request) {
         images: Array.isArray(images) && images.length > 0 ? images.map(String) : ['/images/products/substrato-rico.jpg'],
         ativo: true,
         variants: {
-          create: variants.map((v: any) => ({
-            size: String(v.size),
+          create: variants.map((v: any) => {
+            const cleanVarId = v.id && String(v.id).trim() ? String(v.id).trim() : undefined;
+            return {
+              ...(cleanVarId ? { id: cleanVarId } : {}),
+              size: String(v.size),
             price: Math.max(0, Number(v.price)),
             originalPrice: Math.max(0, Number(v.originalPrice ?? v.price)),
             stock: Math.max(0, Math.floor(Number(v.stock || 0))),
@@ -110,7 +116,8 @@ export async function POST(request: Request) {
             width: Number(v.dimensions?.width || v.width || 20),
             length: Number(v.dimensions?.length || v.length || 30),
             ativo: true,
-          })),
+            };
+          }),
         },
       },
       include: { variants: true },
@@ -198,8 +205,10 @@ export async function PATCH(request: Request) {
     }
 
     if (action === 'add_variant' && variant) {
+      const cleanVarId = variant.id && String(variant.id).trim() ? String(variant.id).trim() : undefined;
       const createdVariant = await prisma.productVariant.create({
         data: {
+          ...(cleanVarId ? { id: cleanVarId } : {}),
           productId: String(productId),
           size: String(variant.size),
           price: Math.max(0, Number(variant.price)),

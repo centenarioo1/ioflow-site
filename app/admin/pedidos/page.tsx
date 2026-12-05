@@ -94,6 +94,7 @@ export default function AdminPage() {
 
   // Estado Formulário Adicionar Variação a Produto Existente
   const [produtoEditandoId, setProdutoEditandoId] = useState<string | null>(null);
+  const [novaVarShopeeId, setNovaVarShopeeId] = useState('');
   const [novaVarTamanho, setNovaVarTamanho] = useState('5L');
   const [novaVarPreco, setNovaVarPreco] = useState(32.50);
   const [novaVarPrecoDe, setNovaVarPrecoDe] = useState(36.90);
@@ -105,6 +106,7 @@ export default function AdminPage() {
   const [adicionandoVar, setAdicionandoVar] = useState(false);
 
   // Estado Novo Produto
+  const [shopeeProdId, setShopeeProdId] = useState('');
   const [nome, setNome] = useState('');
   const [slug, setSlug] = useState('');
   const [categoria, setCategoria] = useState('substratos');
@@ -114,7 +116,7 @@ export default function AdminPage() {
   
   // Variantes do NOVO produto
   const [variantesNovo, setVariantesNovo] = useState([
-    { size: '5L', price: 32.50, originalPrice: 36.90, stock: 100, weight: 1000, height: 8, width: 25, length: 35 }
+    { id: '', size: '5L', price: 32.50, originalPrice: 36.90, stock: 100, weight: 1000, height: 8, width: 25, length: 35 }
   ]);
   const [salvandoProduto, setSalvandoProduto] = useState(false);
   const [sucessoNovoProduto, setSucessoNovoProduto] = useState('');
@@ -332,6 +334,7 @@ export default function AdminPage() {
 
     try {
       const novaVar = {
+        ...(novaVarShopeeId.trim() ? { id: novaVarShopeeId.trim() } : {}),
         size: novaVarTamanho,
         price: Number(novaVarPreco),
         originalPrice: Number(novaVarPrecoDe),
@@ -354,6 +357,7 @@ export default function AdminPage() {
       if (!res.ok) throw new Error(data.error || 'Erro ao adicionar variação.');
 
       setSucessoProdutos(`✅ Variação "${novaVarTamanho}" adicionada com sucesso ao produto!`);
+      setNovaVarShopeeId('');
       setProdutoEditandoId(null);
       carregarProdutos();
     } catch (err: any) {
@@ -367,7 +371,7 @@ export default function AdminPage() {
   const adicionarVarianteNovo = () => {
     setVariantesNovo(prev => [
       ...prev,
-      { size: '10L', price: 49.90, originalPrice: 56.90, stock: 100, weight: 2000, height: 12, width: 30, length: 40 }
+      { id: '', size: '10L', price: 49.90, originalPrice: 56.90, stock: 100, weight: 2000, height: 12, width: 30, length: 40 }
     ]);
   };
 
@@ -392,6 +396,7 @@ export default function AdminPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(shopeeProdId.trim() ? { id: shopeeProdId.trim() } : {}),
           name: nome,
           slug,
           category: categoria,
@@ -399,6 +404,7 @@ export default function AdminPage() {
           features,
           images: [imageUrl || '/images/products/substrato-rico.jpg'],
           variants: variantesNovo.map(v => ({
+            ...(v.id && v.id.trim() ? { id: v.id.trim() } : {}),
             size: v.size,
             price: Number(v.price),
             originalPrice: Number(v.originalPrice),
@@ -413,6 +419,7 @@ export default function AdminPage() {
       if (!res.ok) throw new Error(data.error || 'Erro ao cadastrar produto.');
 
       setSucessoNovoProduto('✅ Produto cadastrado com sucesso!');
+      setShopeeProdId('');
       setNome('');
       setSlug('');
       setDescription('');
@@ -871,6 +878,10 @@ export default function AdminPage() {
                       {produtoEditandoId === p.id && (
                         <div style={{ background: 'white', padding: 14, borderRadius: 8, border: '1px solid #bbf7d0', marginBottom: 12 }}>
                           <h4 style={{ fontSize: 12, fontWeight: 900, color: '#166534', margin: '0 0 10px' }}>Adicionar Nova Variação a este Produto</h4>
+                          <div style={{ marginBottom: 8 }}>
+                            <span style={{ fontSize: 10, color: '#6b7280', fontWeight: 700 }}>ID da Variação na Shopee (opcional — para sincronizar CSV)</span>
+                            <input type="text" placeholder="Ex: 219187113534" value={novaVarShopeeId} onChange={e => setNovaVarShopeeId(e.target.value)} style={{ width: '100%', padding: 4, fontSize: 12, borderRadius: 4, border: '1px solid #ccc' }} />
+                          </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
                             <div>
                               <span style={{ fontSize: 10, color: '#6b7280', fontWeight: 700 }}>Tamanho</span>
@@ -1039,6 +1050,19 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: '#374151', marginBottom: 6 }}>
+                  ID do Produto na Shopee <span style={{ fontWeight: 500, color: '#6b7280' }}>(opcional — preencha para sincronizar estoque/preço via CSV)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ex: 58257070448 (deixe vazio para gerar automaticamente)"
+                  value={shopeeProdId}
+                  onChange={e => setShopeeProdId(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }}
+                />
+              </div>
+
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: '#374151', marginBottom: 6 }}>Categoria Base</label>
@@ -1051,6 +1075,7 @@ export default function AdminPage() {
                     <option value="condicionadores">Condicionadores & Aeração</option>
                     <option value="fertilizantes">Fertilizantes / Nutrição Líquida</option>
                     <option value="adubos">Adubos Orgânicos</option>
+                    <option value="minerais">Insumos Minerais</option>
                   </select>
                 </div>
 
@@ -1115,6 +1140,17 @@ export default function AdminPage() {
                           Remover
                         </button>
                       )}
+                    </div>
+
+                    <div style={{ marginBottom: 8 }}>
+                      <span style={{ fontSize: 11, color: '#6b7280', fontWeight: 700 }}>ID da Variação na Shopee (opcional — para sincronizar CSV)</span>
+                      <input
+                        type="text"
+                        placeholder="Ex: 219187113534"
+                        value={v.id || ''}
+                        onChange={e => atualizarVarianteNovo(idx, 'id', e.target.value)}
+                        style={{ width: '100%', padding: 6, borderRadius: 6, border: '1px solid #d1d5db', fontSize: 12 }}
+                      />
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 10, marginBottom: 8 }}>
