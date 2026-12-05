@@ -85,9 +85,9 @@ export default function AdminPage() {
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   // Estado Sincronização Shopee (CSV)
-  const [shopeeFile, setShopeeFile] = useState<File | null>(null);
-  const [atualizarPrecosShopee, setAtualizarPrecosShopee] = useState(false);
-  const [desativarAusentesShopee, setDesativarAusentesShopee] = useState(false);
+  const [shopeeSalesFile, setShopeeSalesFile] = useState<File | null>(null);
+  const [shopeeDiscountFile, setShopeeDiscountFile] = useState<File | null>(null);
+  const [desativarAusentesShopee, setDesativarAusentesShopee] = useState(true);
   const [sincronizandoShopee, setSincronizandoShopee] = useState(false);
   const [resumoShopee, setResumoShopee] = useState<any>(null);
   const [erroShopee, setErroShopee] = useState('');
@@ -230,11 +230,11 @@ export default function AdminPage() {
     }
   };
 
-  // SINCRONIZAR ESTOQUE E ATIVOS COM PLANILHA CSV DA SHOPEE
+  // SINCRONIZAR ESTOQUE E PREÇOS PROMOCIONAIS COM PLANILHAS CSV DA SHOPEE
   const sincronizarShopeeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shopeeFile) {
-      setErroShopee('Selecione o arquivo CSV de Informações de Vendas exportado da Shopee.');
+    if (!shopeeSalesFile && !shopeeDiscountFile) {
+      setErroShopee('Selecione pelo menos uma planilha CSV (mass_update_sales_info e/ou discount_nominate).');
       return;
     }
     setSincronizandoShopee(true);
@@ -242,8 +242,8 @@ export default function AdminPage() {
     setResumoShopee(null);
     try {
       const formData = new FormData();
-      formData.append('file', shopeeFile);
-      formData.append('atualizarPrecos', String(atualizarPrecosShopee));
+      if (shopeeSalesFile) formData.append('salesFile', shopeeSalesFile);
+      if (shopeeDiscountFile) formData.append('discountFile', shopeeDiscountFile);
       formData.append('desativarAusentes', String(desativarAusentesShopee));
 
       const res = await fetch('/api/admin/products/sync-shopee', {
@@ -251,10 +251,11 @@ export default function AdminPage() {
         body: formData,
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Falha ao sincronizar planilha.');
+      if (!res.ok) throw new Error(data.error || 'Falha ao sincronizar planilhas.');
 
       setResumoShopee(data.resumo);
-      setShopeeFile(null);
+      setShopeeSalesFile(null);
+      setShopeeDiscountFile(null);
       carregarProdutos();
     } catch (err: any) {
       setErroShopee(err.message || 'Erro ao sincronizar com a Shopee.');
@@ -660,49 +661,59 @@ export default function AdminPage() {
                     <Upload size={16} color="#15803d" /> Sincronizar Estoque & Produtos Ativos da Shopee
                   </h2>
                   <p style={{ fontSize: 12, color: '#166534', margin: '4px 0 0' }}>
-                    Exporte a planilha <strong>Informações de Vendas (CSV)</strong> na Central do Vendedor Shopee e envie aqui para atualizar os estoques do site automaticamente.
+                    Envie o CSV de <strong>Estoque/Ativos (mass_update_sales_info)</strong> e/ou o CSV de <strong>Preços Promocionais (discount_nominate)</strong> para sincronizar estoque, preço riscado e preço final de venda.
                   </p>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-                <input
-                  type="file"
-                  accept=".csv,text/csv"
-                  onChange={(e) => setShopeeFile(e.target.files?.[0] || null)}
-                  style={{ fontSize: 12, background: 'white', padding: '6px 10px', borderRadius: 8, border: '1px solid #86efac' }}
-                />
-
-                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#14532d', cursor: 'pointer' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginBottom: 12 }}>
+                <div style={{ background: 'white', padding: '10px 12px', borderRadius: 10, border: '1px solid #86efac' }}>
+                  <span style={{ display: 'block', fontSize: 11, fontWeight: 900, color: '#14532d', marginBottom: 6 }}>
+                    1. Estoque &amp; Ativos (mass_update_sales_info*.csv)
+                  </span>
                   <input
-                    type="checkbox"
-                    checked={atualizarPrecosShopee}
-                    onChange={(e) => setAtualizarPrecosShopee(e.target.checked)}
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={(e) => setShopeeSalesFile(e.target.files?.[0] || null)}
+                    style={{ fontSize: 12, width: '100%' }}
                   />
-                  Atualizar preços também
-                </label>
+                </div>
 
+                <div style={{ background: 'white', padding: '10px 12px', borderRadius: 10, border: '1px solid #86efac' }}>
+                  <span style={{ display: 'block', fontSize: 11, fontWeight: 900, color: '#14532d', marginBottom: 6 }}>
+                    2. Preço Riscado &amp; Desconto (discount_nominate*.csv)
+                  </span>
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={(e) => setShopeeDiscountFile(e.target.files?.[0] || null)}
+                    style={{ fontSize: 12, width: '100%' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 10 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#14532d', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={desativarAusentesShopee}
                     onChange={(e) => setDesativarAusentesShopee(e.target.checked)}
                   />
-                  Pausar no site produtos ausentes na planilha
+                  Pausar no site produtos ausentes na planilha de estoque (Ativos)
                 </label>
 
                 <button
                   type="submit"
-                  disabled={sincronizandoShopee || !shopeeFile}
+                  disabled={sincronizandoShopee || (!shopeeSalesFile && !shopeeDiscountFile)}
                   style={{
-                    background: sincronizandoShopee || !shopeeFile ? '#86efac' : '#15803d',
+                    background: sincronizandoShopee || (!shopeeSalesFile && !shopeeDiscountFile) ? '#86efac' : '#15803d',
                     color: 'white',
                     border: 'none',
                     borderRadius: 8,
                     padding: '8px 16px',
                     fontSize: 12,
                     fontWeight: 800,
-                    cursor: sincronizandoShopee || !shopeeFile ? 'not-allowed' : 'pointer',
+                    cursor: sincronizandoShopee || (!shopeeSalesFile && !shopeeDiscountFile) ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
@@ -721,7 +732,7 @@ export default function AdminPage() {
 
               {resumoShopee && (
                 <div style={{ background: 'white', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#14532d' }}>
-                  <strong>✅ Sincronização concluída:</strong> {resumoShopee.variantesAtualizadas} variações atualizadas · {resumoShopee.produtosAtivos} produtos ativos
+                  <strong>✅ Sincronização concluída:</strong> {resumoShopee.estoquesAtualizados || 0} estoques atualizados · {resumoShopee.precosPromocionaisAtualizados || 0} preços promocionais atualizados · {resumoShopee.produtosAtivos || 0} produtos ativos
                   {resumoShopee.produtosDesativados > 0 && ` · ${resumoShopee.produtosDesativados} produtos pausados`}
                   {resumoShopee.naoEncontradosCount > 0 && ` · ${resumoShopee.naoEncontradosCount} linhas não encontradas no catálogo do site`}
                 </div>

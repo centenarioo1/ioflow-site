@@ -19,6 +19,7 @@ async function main() {
         description: prod.description,
         features: prod.features,
         images: prod.images,
+        ativo: prod.estoque > 0,
       },
       create: {
         id: prod.id,
@@ -28,6 +29,7 @@ async function main() {
         description: prod.description,
         features: prod.features,
         images: prod.images,
+        ativo: prod.estoque > 0,
       },
     });
 
@@ -39,6 +41,7 @@ async function main() {
           price: variant.price,
           originalPrice: variant.originalPrice,
           stock: variant.stock,
+          ativo: variant.stock > 0,
           weight: variant.weight,
           height: variant.dimensions.height,
           width: variant.dimensions.width,
@@ -51,6 +54,7 @@ async function main() {
           price: variant.price,
           originalPrice: variant.originalPrice,
           stock: variant.stock,
+          ativo: variant.stock > 0,
           weight: variant.weight,
           height: variant.dimensions.height,
           width: variant.dimensions.width,
@@ -60,7 +64,7 @@ async function main() {
     }
   }
 
-  console.log('✅ Seed finalizado com sucesso! Todos os 17 produtos e minerais cadastrados no Supabase.');
+  console.log(`✅ Seed finalizado com sucesso! ${catalogoEstatico.length} produtos oficiais sincronizados no Supabase.`);
 }
 
 main()
