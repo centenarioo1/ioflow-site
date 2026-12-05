@@ -1,3 +1,4 @@
+
 // app/admin/pedidos/page.tsx (ou app/admin/page.tsx)
 'use client';
 
@@ -86,6 +87,7 @@ export default function AdminPage() {
 
   // Estado Sincronização Shopee (CSV)
   const [shopeeSalesFile, setShopeeSalesFile] = useState<File | null>(null);
+  const [shopeeInactiveFile, setShopeeInactiveFile] = useState<File | null>(null);
   const [shopeeDiscountFile, setShopeeDiscountFile] = useState<File | null>(null);
   const [desativarAusentesShopee, setDesativarAusentesShopee] = useState(true);
   const [sincronizandoShopee, setSincronizandoShopee] = useState(false);
@@ -235,8 +237,8 @@ export default function AdminPage() {
   // SINCRONIZAR ESTOQUE E PREÇOS PROMOCIONAIS COM PLANILHAS CSV DA SHOPEE
   const sincronizarShopeeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!shopeeSalesFile && !shopeeDiscountFile) {
-      setErroShopee('Selecione pelo menos uma planilha CSV (mass_update_sales_info e/ou discount_nominate).');
+    if (!shopeeSalesFile && !shopeeInactiveFile && !shopeeDiscountFile) {
+      setErroShopee('Selecione pelo menos uma planilha CSV (Estoque, Inativos ou discount_nominate).');
       return;
     }
     setSincronizandoShopee(true);
@@ -245,6 +247,7 @@ export default function AdminPage() {
     try {
       const formData = new FormData();
       if (shopeeSalesFile) formData.append('salesFile', shopeeSalesFile);
+      if (shopeeInactiveFile) formData.append('inactiveFile', shopeeInactiveFile);
       if (shopeeDiscountFile) formData.append('discountFile', shopeeDiscountFile);
       formData.append('desativarAusentes', String(desativarAusentesShopee));
 
@@ -257,6 +260,7 @@ export default function AdminPage() {
 
       setResumoShopee(data.resumo);
       setShopeeSalesFile(null);
+      setShopeeInactiveFile(null);
       setShopeeDiscountFile(null);
       carregarProdutos();
     } catch (err: any) {
@@ -673,10 +677,10 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginBottom: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 12 }}>
                 <div style={{ background: 'white', padding: '10px 12px', borderRadius: 10, border: '1px solid #86efac' }}>
                   <span style={{ display: 'block', fontSize: 11, fontWeight: 900, color: '#14532d', marginBottom: 6 }}>
-                    1. Estoque &amp; Ativos (mass_update_sales_info*.csv)
+                    1. Estoque Geral (mass_update com stock_min)
                   </span>
                   <input
                     type="file"
@@ -686,9 +690,21 @@ export default function AdminPage() {
                   />
                 </div>
 
+                <div style={{ background: 'white', padding: '10px 12px', borderRadius: 10, border: '1px solid #fca5a5' }}>
+                  <span style={{ display: 'block', fontSize: 11, fontWeight: 900, color: '#991b1b', marginBottom: 6 }}>
+                    2. Produtos Inativos / Pausados (mass_update de Inativos)
+                  </span>
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={(e) => setShopeeInactiveFile(e.target.files?.[0] || null)}
+                    style={{ fontSize: 12, width: '100%' }}
+                  />
+                </div>
+
                 <div style={{ background: 'white', padding: '10px 12px', borderRadius: 10, border: '1px solid #86efac' }}>
                   <span style={{ display: 'block', fontSize: 11, fontWeight: 900, color: '#14532d', marginBottom: 6 }}>
-                    2. Preço Riscado &amp; Desconto (discount_nominate*.csv)
+                    3. Preço Riscado &amp; Desconto (discount_nominate*.csv)
                   </span>
                   <input
                     type="file"
@@ -711,16 +727,16 @@ export default function AdminPage() {
 
                 <button
                   type="submit"
-                  disabled={sincronizandoShopee || (!shopeeSalesFile && !shopeeDiscountFile)}
+                  disabled={sincronizandoShopee || (!shopeeSalesFile && !shopeeInactiveFile && !shopeeDiscountFile)}
                   style={{
-                    background: sincronizandoShopee || (!shopeeSalesFile && !shopeeDiscountFile) ? '#86efac' : '#15803d',
+                    background: sincronizandoShopee || (!shopeeSalesFile && !shopeeInactiveFile && !shopeeDiscountFile) ? '#86efac' : '#15803d',
                     color: 'white',
                     border: 'none',
                     borderRadius: 8,
                     padding: '8px 16px',
                     fontSize: 12,
                     fontWeight: 800,
-                    cursor: sincronizandoShopee || (!shopeeSalesFile && !shopeeDiscountFile) ? 'not-allowed' : 'pointer',
+                    cursor: sincronizandoShopee || (!shopeeSalesFile && !shopeeInactiveFile && !shopeeDiscountFile) ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
