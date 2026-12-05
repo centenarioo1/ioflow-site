@@ -1,5 +1,5 @@
 // app/api/admin/products/route.ts
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getUsuarioLogado } from '@/lib/auth';
 
@@ -18,41 +18,57 @@ async function verificarAdmin() {
   return null;
 }
 
-// GET: Lista todos os produtos direto do Supabase (usado pela vitrine e pelo painel)
-export async function GET() {
+// GET: Lista produtos direto do Supabase
+// - Vitrine pública: retorna apenas produtos e variações com ativo = true
+// - Painel Admin (?includeInactive=true): exige admin e retorna ativos + pausados
+export async function GET(req: NextRequest) {
   try {
+    const includeInactive = req.nextUrl.searchParams.get('includeInactive') === 'true';
+
+    if (includeInactive) {
+      const authErro = await verificarAdmin();
+      if (authErro) return authErro;
+    }
+
     const dbProducts = await prisma.product.findMany({
-      include: { variants: true },
+      where: includeInactive ? undefined : { ativo: true },
+      include: {
+        variants: includeInactive ? true : { where: { ativo: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
 
-    const formattedProducts = dbProducts.map((p) => {
-      const sortedVariants = [...p.variants].sort((a, b) => {
-        const wA = Number(a.weight || 0);
-        const wB = Number(b.weight || 0);
-        if (wA > 0 && wB > 0 && wA !== wB) return wA - wB;
-        return a.price - b.price;
-      });
+    const formattedProducts = dbProducts
+      .filter((p) => includeInactive || p.variants.length > 0)
+      .map((p) => {
+        const sortedVariants = [...p.variants].sort((a, b) => {
+          const wA = Number(a.weight || 0);
+          const wB = Number(b.weight || 0);
+          if (wA > 0 && wB > 0 && wA !== wB) return wA - wB;
+          return a.price - b.price;
+        });
 
-      return {
-        id: p.id,
-        name: p.name,
-        slug: p.slug,
-        category: p.category,
-        description: p.description,
-        features: p.features,
-        images: p.images,
-        variants: sortedVariants.map((v) => ({
-          id: v.id,
-          size: v.size,
-          price: v.price,
-          originalPrice: v.originalPrice,
-          stock: v.stock,
-          weight: v.weight,
-          dimensions: { height: v.height, width: v.width, length: v.length },
-        })),
-      };
-    });
+        return {
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          category: p.category,
+          description: p.description,
+          features: p.features,
+          images: p.images,
+          ativo: p.ativo,
+          variants: sortedVariants.map((v) => ({
+            id: v.id,
+            size: v.size,
+            price: v.price,
+            originalPrice: v.originalPrice,
+            stock: v.stock,
+            weight: v.weight,
+            ativo: v.ativo,
+            dimensions: { height: v.height, width: v.width, length: v.length },
+          })),
+        };
+      });
 
     return NextResponse.json({ ok: true, products: formattedProducts });
   } catch (error: any) {
@@ -82,6 +98,7 @@ export async function POST(request: Request) {
         description: description ? String(description) : '',
         features: Array.isArray(features) ? features.map(String) : [],
         images: Array.isArray(images) && images.length > 0 ? images.map(String) : ['/images/products/substrato-rico.jpg'],
+        ativo: true,
         variants: {
           create: variants.map((v: any) => ({
             size: String(v.size),
@@ -92,6 +109,7 @@ export async function POST(request: Request) {
             height: Number(v.dimensions?.height || v.height || 10),
             width: Number(v.dimensions?.width || v.width || 20),
             length: Number(v.dimensions?.length || v.length || 30),
+            ativo: true,
           })),
         },
       },
@@ -141,35 +159,65 @@ export async function DELETE(request: Request) {
   }
 }
 
-// PATCH: Adiciona uma nova variação a um produto existente no Supabase (Admin)
+// PATCH: Adiciona variação, alterna status ativo/pausado ou atualiza estoque (Admin)
 export async function PATCH(request: Request) {
   try {
     const authErro = await verificarAdmin();
     if (authErro) return authErro;
 
-    const { productId, action, variant } = await request.json();
+    const body = await request.json();
+    const { productId, variantId, action, variant, ativo, stock } = body;
 
-    if (!productId || action !== 'add_variant' || !variant) {
-      return NextResponse.json({ error: 'Parâmetros inválidos.' }, { status: 400 });
+    if (!productId) {
+      return NextResponse.json({ error: 'productId é obrigatório.' }, { status: 400 });
     }
 
-    const createdVariant = await prisma.productVariant.create({
-      data: {
-        productId: String(productId),
-        size: String(variant.size),
-        price: Math.max(0, Number(variant.price)),
-        originalPrice: Math.max(0, Number(variant.originalPrice ?? variant.price)),
-        stock: Math.max(0, Math.floor(Number(variant.stock || 0))),
-        weight: Math.max(0, Number(variant.weight || 0)),
-        height: Number(variant.dimensions?.height || variant.height || 10),
-        width: Number(variant.dimensions?.width || variant.width || 20),
-        length: Number(variant.dimensions?.length || variant.length || 30),
-      },
-    });
+    if (action === 'toggle_active') {
+      const novoAtivo = Boolean(ativo);
+      if (variantId) {
+        const updatedVar = await prisma.productVariant.update({
+          where: { id: String(variantId) },
+          data: { ativo: novoAtivo },
+        });
+        return NextResponse.json({ ok: true, variant: updatedVar });
+      }
+      const updatedProd = await prisma.product.update({
+        where: { id: String(productId) },
+        data: { ativo: novoAtivo },
+      });
+      return NextResponse.json({ ok: true, product: updatedProd });
+    }
 
-    return NextResponse.json({ ok: true, variant: createdVariant });
+    if (action === 'update_stock' && variantId) {
+      const novoEstoque = Math.max(0, Math.floor(Number(stock || 0)));
+      const updatedVar = await prisma.productVariant.update({
+        where: { id: String(variantId) },
+        data: { stock: novoEstoque },
+      });
+      return NextResponse.json({ ok: true, variant: updatedVar });
+    }
+
+    if (action === 'add_variant' && variant) {
+      const createdVariant = await prisma.productVariant.create({
+        data: {
+          productId: String(productId),
+          size: String(variant.size),
+          price: Math.max(0, Number(variant.price)),
+          originalPrice: Math.max(0, Number(variant.originalPrice ?? variant.price)),
+          stock: Math.max(0, Math.floor(Number(variant.stock || 0))),
+          weight: Math.max(0, Number(variant.weight || 0)),
+          height: Number(variant.dimensions?.height || variant.height || 10),
+          width: Number(variant.dimensions?.width || variant.width || 20),
+          length: Number(variant.dimensions?.length || variant.length || 30),
+          ativo: true,
+        },
+      });
+      return NextResponse.json({ ok: true, variant: createdVariant });
+    }
+
+    return NextResponse.json({ error: 'Ação ou parâmetros inválidos.' }, { status: 400 });
   } catch (error: any) {
-    console.error('Erro ao adicionar variação:', error);
-    return NextResponse.json({ error: 'Erro ao adicionar variação no Supabase.' }, { status: 500 });
+    console.error('Erro no PATCH /api/admin/products:', error);
+    return NextResponse.json({ error: 'Erro ao atualizar produto no Supabase.' }, { status: 500 });
   }
 }

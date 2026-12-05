@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Loader2, Package, RefreshCw, LogOut, ShieldCheck, Plus, ListOrdered, 
-  CheckCircle2, AlertCircle, Trash2, Edit, Layers, Tag, TrendingUp 
+  CheckCircle2, AlertCircle, Trash2, Edit, Layers, Tag, TrendingUp, Upload, Eye, EyeOff 
 } from 'lucide-react';
 
 interface AdminOrder {
@@ -32,6 +32,7 @@ interface ProductVariant {
   originalPrice: number;
   stock: number;
   weight: number;
+  ativo?: boolean;
   dimensions?: { height: number; width: number; length: number };
   height?: number;
   width?: number;
@@ -46,6 +47,7 @@ interface ProductItem {
   description: string;
   features: string[];
   images: string[];
+  ativo?: boolean;
   variants: ProductVariant[];
 }
 
@@ -80,6 +82,15 @@ export default function AdminPage() {
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
   const [confirmandoProdId, setConfirmandoProdId] = useState<string | null>(null);
   const [confirmandoVarId, setConfirmandoVarId] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  // Estado Sincronização Shopee (CSV)
+  const [shopeeFile, setShopeeFile] = useState<File | null>(null);
+  const [atualizarPrecosShopee, setAtualizarPrecosShopee] = useState(false);
+  const [desativarAusentesShopee, setDesativarAusentesShopee] = useState(false);
+  const [sincronizandoShopee, setSincronizandoShopee] = useState(false);
+  const [resumoShopee, setResumoShopee] = useState<any>(null);
+  const [erroShopee, setErroShopee] = useState('');
 
   // Estado Formulário Adicionar Variação a Produto Existente
   const [produtoEditandoId, setProdutoEditandoId] = useState<string | null>(null);
@@ -137,7 +148,7 @@ export default function AdminPage() {
     setCarregandoProdutos(true);
     setErroProdutos('');
     try {
-      const res = await fetch('/api/admin/products', { cache: 'no-store' });
+      const res = await fetch('/api/admin/products?includeInactive=true', { cache: 'no-store' });
       if (res.status === 401 || res.status === 403) {
         router.push('/login?redirect=/admin');
         return;
@@ -193,6 +204,62 @@ export default function AdminPage() {
       setErroOrders('Erro de conexão ao atualizar status.');
     } finally {
       setSalvandoOrderId(null);
+    }
+  };
+
+  // ALTERNAR ATIVO / PAUSADO NO SITE
+  const alternarAtivoProduto = async (productId: string, ativoAtual: boolean) => {
+    setTogglingId(productId);
+    setErroProdutos('');
+    setSucessoProdutos('');
+    try {
+      const res = await fetch('/api/admin/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, action: 'toggle_active', ativo: !ativoAtual }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erro ao alterar status.');
+
+      setProdutos(prev => prev.map(p => (p.id === productId ? { ...p, ativo: !ativoAtual } : p)));
+      setSucessoProdutos(`✅ Produto ${!ativoAtual ? 'ativado' : 'pausado'} na vitrine com sucesso!`);
+    } catch (err: any) {
+      setErroProdutos(err.message || 'Erro ao alterar status.');
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  // SINCRONIZAR ESTOQUE E ATIVOS COM PLANILHA CSV DA SHOPEE
+  const sincronizarShopeeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shopeeFile) {
+      setErroShopee('Selecione o arquivo CSV de Informações de Vendas exportado da Shopee.');
+      return;
+    }
+    setSincronizandoShopee(true);
+    setErroShopee('');
+    setResumoShopee(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', shopeeFile);
+      formData.append('atualizarPrecos', String(atualizarPrecosShopee));
+      formData.append('desativarAusentes', String(desativarAusentesShopee));
+
+      const res = await fetch('/api/admin/products/sync-shopee', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Falha ao sincronizar planilha.');
+
+      setResumoShopee(data.resumo);
+      setShopeeFile(null);
+      carregarProdutos();
+    } catch (err: any) {
+      setErroShopee(err.message || 'Erro ao sincronizar com a Shopee.');
+    } finally {
+      setSincronizandoShopee(false);
     }
   };
 
@@ -573,8 +640,93 @@ export default function AdminPage() {
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 900, color: '#111827', margin: '0 0 4px' }}>Produtos & Variações da Loja</h1>
             <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 20px' }}>
-              Gerencie seus produtos em catálogo, exclua variações antigas ou remova itens obsoletos.
+              Gerencie seus produtos em catálogo, pause itens, sincronize estoque com a Shopee ou remova variações antigas.
             </p>
+
+            {/* PAINEL DE SINCRONIZAÇÃO COM SHOPEE (CSV) */}
+            <form
+              onSubmit={sincronizarShopeeSubmit}
+              style={{
+                background: '#f0fdf4',
+                border: '1px solid #bbf7d0',
+                borderRadius: 14,
+                padding: 18,
+                marginBottom: 20,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+                <div>
+                  <h2 style={{ fontSize: 15, fontWeight: 900, color: '#14532d', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Upload size={16} color="#15803d" /> Sincronizar Estoque & Produtos Ativos da Shopee
+                  </h2>
+                  <p style={{ fontSize: 12, color: '#166534', margin: '4px 0 0' }}>
+                    Exporte a planilha <strong>Informações de Vendas (CSV)</strong> na Central do Vendedor Shopee e envie aqui para atualizar os estoques do site automaticamente.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 10 }}>
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(e) => setShopeeFile(e.target.files?.[0] || null)}
+                  style={{ fontSize: 12, background: 'white', padding: '6px 10px', borderRadius: 8, border: '1px solid #86efac' }}
+                />
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#14532d', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={atualizarPrecosShopee}
+                    onChange={(e) => setAtualizarPrecosShopee(e.target.checked)}
+                  />
+                  Atualizar preços também
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#14532d', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={desativarAusentesShopee}
+                    onChange={(e) => setDesativarAusentesShopee(e.target.checked)}
+                  />
+                  Pausar no site produtos ausentes na planilha
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={sincronizandoShopee || !shopeeFile}
+                  style={{
+                    background: sincronizandoShopee || !shopeeFile ? '#86efac' : '#15803d',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 8,
+                    padding: '8px 16px',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    cursor: sincronizandoShopee || !shopeeFile ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  {sincronizandoShopee ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+                  {sincronizandoShopee ? 'Sincronizando...' : 'Sincronizar Agora'}
+                </button>
+              </div>
+
+              {erroShopee && (
+                <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '8px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
+                  {erroShopee}
+                </div>
+              )}
+
+              {resumoShopee && (
+                <div style={{ background: 'white', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 14px', fontSize: 12, color: '#14532d' }}>
+                  <strong>✅ Sincronização concluída:</strong> {resumoShopee.variantesAtualizadas} variações atualizadas · {resumoShopee.produtosAtivos} produtos ativos
+                  {resumoShopee.produtosDesativados > 0 && ` · ${resumoShopee.produtosDesativados} produtos pausados`}
+                  {resumoShopee.naoEncontradosCount > 0 && ` · ${resumoShopee.naoEncontradosCount} linhas não encontradas no catálogo do site`}
+                </div>
+              )}
+            </form>
 
             {sucessoProdutos && (
               <div style={{ background: '#dcfce7', color: '#166534', padding: '12px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -604,14 +756,47 @@ export default function AdminPage() {
                     {/* Cabeçalho do Card do Produto */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
                       <div>
-                        <span style={{ background: '#e0f2fe', color: '#0369a1', fontSize: 11, fontWeight: 900, padding: '3px 8px', borderRadius: 6, textTransform: 'uppercase' }}>
-                          {p.category}
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span style={{ background: '#e0f2fe', color: '#0369a1', fontSize: 11, fontWeight: 900, padding: '3px 8px', borderRadius: 6, textTransform: 'uppercase' }}>
+                            {p.category}
+                          </span>
+                          <span style={{ background: p.ativo !== false ? '#dcfce7' : '#f3f4f6', color: p.ativo !== false ? '#166534' : '#4b5563', fontSize: 11, fontWeight: 900, padding: '3px 8px', borderRadius: 6 }}>
+                            {p.ativo !== false ? 'Ativo na Vitrine' : 'Pausado'}
+                          </span>
+                        </div>
                         <h2 style={{ fontSize: 17, fontWeight: 900, color: '#111827', margin: '4px 0 2px' }}>{p.name}</h2>
                         <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>
                           ID: {p.id} · Slug: <code style={{ background: '#f3f4f6', padding: '2px 4px', borderRadius: 4 }}>{p.slug}</code>
                         </p>
                       </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <button
+                          onClick={() => alternarAtivoProduto(p.id, p.ativo !== false)}
+                          disabled={togglingId === p.id}
+                          style={{
+                            background: p.ativo !== false ? '#fef3c7' : '#dcfce7',
+                            color: p.ativo !== false ? '#92400e' : '#166534',
+                            border: 'none',
+                            borderRadius: 8,
+                            padding: '8px 12px',
+                            fontSize: 12,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                          }}
+                        >
+                          {togglingId === p.id ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : p.ativo !== false ? (
+                            <EyeOff size={13} />
+                          ) : (
+                            <Eye size={13} />
+                          )}
+                          {p.ativo !== false ? 'Pausar na Vitrine' : 'Ativar na Vitrine'}
+                        </button>
 
                       {/* Botão de Excluir Produto Inteiro */}
                       {confirmandoProdId === p.id ? (
@@ -653,6 +838,7 @@ export default function AdminPage() {
                           Excluir Produto Completo
                         </button>
                       )}
+                      </div>
                     </div>
 
                     {/* Variações do Produto */}

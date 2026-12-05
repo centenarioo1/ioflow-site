@@ -1,3 +1,7 @@
+// ==========================================
+// ARQUIVO: prisma/schema.prisma
+// ==========================================
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -40,40 +44,40 @@ model User {
 }
 
 model Order {
-  id                  String       @id @default(cuid())
-  userId              String?
-  customerName        String
-  customerEmail       String
-  customerPhone       String
-  customerCpf         String
-  shippingCep         String
-  shippingStreet      String
-  shippingNumber      String
-  shippingComplement  String?
+  id                   String   @id @default(cuid())
+  userId               String?
+  customerName         String
+  customerEmail        String
+  customerPhone        String
+  customerCpf          String
+  shippingCep          String
+  shippingStreet       String
+  shippingNumber       String
+  shippingComplement   String?
   shippingNeighborhood String
-  shippingCity        String
-  shippingState       String
-  shippingServiceName String?
-  shippingCost        Float        @default(0)
-  trackingCode        String?
-  items               Json
-  subtotal            Float
-  desconto            Float        @default(0)
-  total               Float
-  cupomId             String?
-  cupomCodigo         String?
-  afiliadoId          String?
-  porcentagemComissao Float?
-  valorComissao       Float?
-  status              String       @default("Pendente")
-  mpPreferenceId      String?
-  mpPaymentId         String?
-  paymentMethod       String?
-  createdAt           DateTime     @default(now())
-  updatedAt           DateTime     @updatedAt
+  shippingCity         String
+  shippingState        String
+  shippingServiceName  String?
+  shippingCost         Float    @default(0)
+  trackingCode         String?
+  items                Json
+  subtotal             Float
+  desconto             Float    @default(0)
+  total                Float
+  cupomId              String?
+  cupomCodigo          String?
+  afiliadoId           String?
+  porcentagemComissao  Float?
+  valorComissao        Float?
+  status               String   @default("Pendente")
+  mpPreferenceId       String?
+  mpPaymentId          String?
+  paymentMethod        String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
-  cupom               Cupom?       @relation(fields: [cupomId], references: [id])
-  user                User?        @relation(fields: [userId], references: [id])
+  cupom Cupom? @relation(fields: [cupomId], references: [id])
+  user  User?  @relation(fields: [userId], references: [id])
 
   @@map("orders")
 }
@@ -164,6 +168,7 @@ model Product {
   description String
   features    String[]         @default([])
   images      String[]         @default([])
+  ativo       Boolean          @default(true)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   variants    ProductVariant[]
@@ -182,6 +187,7 @@ model ProductVariant {
   height        Float    @default(10)
   width         Float    @default(20)
   length        Float    @default(30)
+  ativo         Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -190,14 +196,12 @@ model ProductVariant {
   @@map("product_variants")
 }
 
-// Adicione este model ao seu prisma/schema.prisma
-
 model AnalyticsEvent {
   id          String   @id @default(uuid())
-  type        String   // "VISIT", "PRODUCT_CLICK", "ADD_TO_CART"
-  productId   String?  // ID do produto (opcional no caso de visita geral ao site)
-  productName String? // Nome do produto para relatórios mais rápidos
-  sessionId   String?  // Identificador da sessão do usuário
+  type        String
+  productId   String?
+  productName String?
+  sessionId   String?
   createdAt   DateTime @default(now())
 
   @@index([type, createdAt])
