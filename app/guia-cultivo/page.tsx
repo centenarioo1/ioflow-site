@@ -121,7 +121,7 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
       }
     ]
   },
-  rico-humus: {
+  'rico-humus': {
     nome: '2. Solo Rico em Húmus (BioMix + 20-30% Bio-Humus)',
     subtitulo: 'Turfa + Perlita + Casca de Arroz Carbonizada + Húmus de Minhoca',
     descricaoManejo: 'Substrato aerado com reservatório biológico e nutrição orgânica moderada. Exige adubação de manutenção regular com as bombonas líquidas para manter a microbiota ativa.',
