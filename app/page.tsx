@@ -39,7 +39,7 @@ const faqItems = [
   {
     pergunta: 'O que é a tecnologia Organomineral?',
     resposta:
-      'É a união de microbiologia viva ativa com minerais de alta biodisponibilidade. Une o vigor e velocidade do cultivo mineral com o sabor, terpenos e saúde de solo do 100% orgânico.',
+      'É a união de microbiologia viva ativa com minerais de alta biodisponibilidade. Une o vigor e velocidade do cultivo mineral com o perfume, vivacidade das flores, sabor dos frutos e saúde do solo 100% orgânico.',
   },
   {
     pergunta: 'Posso utilizar em cultivos orgânicos certificados?',
@@ -694,14 +694,14 @@ export default function HomePage() {
 
   const depoimentosMock = [
     {
-      autor: 'Carlos M. - Cultivo Indoor',
+      autor: 'Carlos M. - Vasos e Estufa',
       tag: 'Cliente Verificado',
-      texto: 'A aeração do BioMix com Bio-Start colonizou o vaso em 10 dias. O salto em densidade floral é nítido.',
+      texto: 'A aeração do BioMix com Bio-Start colonizou o vaso em 10 dias. O florescimento mais cheio e vigoroso é nítido.',
     },
     {
       autor: 'Fernanda V. - Hortaliças Gourmet',
       tag: 'Produtora Comercial',
-      texto: 'Nutrientes Bioflow com 10% Bio-Humus aumentaram expressivamente os terpenos e aromas.',
+      texto: 'Nutrientes Bioflow com 10% Bio-Humus intensificaram o perfume das flores e o sabor da colheita.',
     },
     {
       autor: 'Guilherme S. - Hidroponia Passiva',
@@ -1156,8 +1156,8 @@ export default function HomePage() {
                 {[
                   'Saliniza e acidifica o solo',
                   'Elimina microbiota benéfica',
-                  'Flores e frutos com menos terpenos',
-                  'Exige lavagens frequentes (flush)',
+                  'Flores e frutos com menos aroma e durabilidade',
+                  'Exige enxágues frequentes do substrato',
                 ].map((item, j) => (
                   <li key={j} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: '#44403c', fontWeight: 600 }}>
                     <span style={{ color: '#dc2626', fontWeight: 900 }}>✕</span>
@@ -1195,7 +1195,7 @@ export default function HomePage() {
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
                 {[
                   'Nutrição imediata sem queimar raízes',
-                  'Aumenta resinas, brix e aromas',
+                  'Intensifica aromas, coloração e vigor das flores',
                   'Ideal para solo vivo e hidroponia',
                   'Sem acúmulo de sais tóxicos',
                 ].map((item, j) => (
@@ -1219,7 +1219,7 @@ export default function HomePage() {
                 {[
                   'Liberação lenta dependente do clima',
                   'Dificuldade em gotejo e rega automática',
-                  'Risco de deficiências no pico de flora',
+                  'Risco de deficiências na fase de floração',
                   'Menor previsibilidade de dosagem',
                 ].map((item, j) => (
                   <li key={j} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: '#44403c', fontWeight: 600 }}>

@@ -23,7 +23,7 @@ const perguntas: Pergunta[] = [
     id: 1,
     pergunta: 'Qual é a diferença entre Bio-Green e Bio-Potassium?',
     categoria: 'produto',
-    resposta: 'Bio-Green é formulado para fase vegetativa (alto nitrogênio). Bio-Potassium é para floração (alto potássio e fósforo para densidade e terpenos).',
+    resposta: 'Bio-Green é formulado para fase vegetativa (alto nitrogênio). Bio-Potassium é para floração (alto potássio e fósforo para flores mais firmes, coloridas e perfumadas).',
   },
   {
     id: 2,

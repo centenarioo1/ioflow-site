@@ -69,7 +69,7 @@ const catalogoBase: ProductBase[] = [
   {
     id: '23299389409',
     slug: 'substrato-super-solo-completo',
-    name: 'Substrato Super-Solo Completo (Living Soil)',
+    name: 'Substrato Super-Solo Completo (Solo Vivo)',
     category: 'substratos',
     description: 'Super solo completo formulado com matéria orgânica balanceada e minerais essenciais para todo o ciclo vegetal.',
     features: ['Nutrição orgânica de liberação lenta', 'Ideal para cultivo orgânico', 'Estrutura biológica viva'],
@@ -86,7 +86,7 @@ const catalogoBase: ProductBase[] = [
     name: 'Substrato BioMix Turfa-Perlita-Casca de Arroz Carbonizada',
     category: 'substratos',
     description: 'Combinação clássica de turfa, perlita e casca de arroz carbonizada para aeração extrema e excelente controle de pH.',
-    features: ['Leveza estrutural superior', 'Perfeita relação ar/água para as raízes', 'Ideal para cultivo indoor e estufas'],
+    features: ['Leveza estrutural superior', 'Perfeita relação ar/água para as raízes', 'Ideal para vasos, ambientes internos e estufas'],
     images: ['/images/products/biomix.jpg'],
     variants: [
       { id: '238802853732', size: '10L', price: 31.99, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
@@ -274,7 +274,7 @@ const catalogoBase: ProductBase[] = [
     name: 'Bio-Potassium® Fertilizante Organo-Mineral Flores e Frutos',
     category: 'fertilizantes',
     description: 'Formulação líquida rica em Potássio solúvel e bioativadores para a fase de floração, frutificação e sabor de frutos.',
-    features: ['Potássio de rápida assimilação', 'Engorda e densidade de frutos e flores', 'Aumenta o teor de açúcares e terpenos'],
+    features: ['Potássio de rápida assimilação', 'Floração abundante e frutos mais cheios', 'Realça o perfume das flores e a doçura dos frutos'],
     images: ['/images/products/biopotassium.jpg'],
     variants: [
       { id: '219619165965', size: '1L', price: 26.50, originalPrice: 31.80, stock: 549, weight: 1200, dimensions: { height: 15, width: 10, length: 10 } },

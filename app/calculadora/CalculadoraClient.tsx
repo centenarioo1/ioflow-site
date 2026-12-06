@@ -25,9 +25,9 @@ type TipoSubstrato = 'coco-mix' | 'biomix' | 'super-solo';
 interface TabelaSemanal {
   semana: number;
   fase: string;
-  faseTipo: 'mudas' | 'veg' | 'flora' | 'flush';
+  faseTipo: 'mudas' | 'veg' | 'flora' | 'finalizacao';
   bioStartDose: number; // ml por L
-  bioGreenDose: number; // ml por L (base inerte)
+  bioGreenDose: number; // ml por L
   bioPotassiumDose: number; // ml por L
   condutividadeCoco: string;
   condutividadeBioMix: string;
@@ -38,195 +38,147 @@ interface TabelaSemanal {
 const CRONOGRAMA_CULTIVO: TabelaSemanal[] = [
   {
     semana: 1,
-    fase: 'Germinação / Estacas',
-    faseTipo: 'mudas',
-    bioStartDose: 10,
-    bioGreenDose: 0,
-    bioPotassiumDose: 0,
-    condutividadeCoco: '400 – 600 µS/cm',
-    condutividadeBioMix: '300 – 500 µS/cm',
-    condutividadeSuperSolo: '300 – 500 µS/cm',
-    observacao: 'Bio-Start® para indução radicular inicial sem estresse salino.'
-  },
-  {
-    semana: 2,
-    fase: 'Enraizamento Inicial',
+    fase: 'Germinação / Mudas / Estaca',
     faseTipo: 'mudas',
     bioStartDose: 20,
-    bioGreenDose: 10,
+    bioGreenDose: 0,
     bioPotassiumDose: 0,
     condutividadeCoco: '600 – 800 µS/cm',
     condutividadeBioMix: '500 – 700 µS/cm',
-    condutividadeSuperSolo: '300 – 500 µS/cm',
-    observacao: 'Desenvolvimento da cabeleira radicular e arranque vegetativo.'
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Bio-Start® para estimular calejamento e expansão de radícelas sem estresse osmótico.'
+  },
+  {
+    semana: 2,
+    fase: 'Enraizamento Pleno & Início Veg',
+    faseTipo: 'mudas',
+    bioStartDose: 20,
+    bioGreenDose: 10,
+    bioPotassiumDose: 0,
+    condutividadeCoco: '800 – 1000 µS/cm',
+    condutividadeBioMix: '700 – 900 µS/cm',
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Início da introdução suave do Bio-Green® (0 a 10ml no Super Solo).'
   },
   {
     semana: 3,
-    fase: 'Vegetativo Inicial',
+    fase: 'Vegetativo Pleno (Expansão Foliar)',
     faseTipo: 'veg',
-    bioStartDose: 40,
-    bioGreenDose: 20,
+    bioStartDose: 0,
+    bioGreenDose: 40,
     bioPotassiumDose: 0,
-    condutividadeCoco: '1000 – 1200 µS/cm',
-    condutividadeBioMix: '800 – 1000 µS/cm',
-    condutividadeSuperSolo: '400 – 600 µS/cm',
-    observacao: 'Dose de topo do Bio-Start® para estruturação radicular e expansão foliar.'
+    condutividadeCoco: '1200 – 1400 µS/cm',
+    condutividadeBioMix: '1000 – 1200 µS/cm',
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Desenvolvimento foliar intenso. No Super Solo usar apenas 0-10ml se necessário.'
   },
   {
     semana: 4,
-    fase: 'Vegetativo Pleno',
+    fase: 'Vegetativo Final & Pré-Flora',
     faseTipo: 'veg',
-    bioStartDose: 40,
+    bioStartDose: 10,
     bioGreenDose: 40,
     bioPotassiumDose: 0,
     condutividadeCoco: '1200 – 1400 µS/cm',
     condutividadeBioMix: '1000 – 1200 µS/cm',
-    condutividadeSuperSolo: '600 – 800 µS/cm',
-    observacao: 'Pico vegetativo com máxima síntese de biomassa foliar.'
+    condutividadeSuperSolo: '300 – 600 µS/cm',
+    observacao: 'Reforço de Bio-Start® de 10ml para preparar a zona radicular para o salto floral.'
   },
   {
     semana: 5,
-    fase: 'Expansão Estrutural',
-    faseTipo: 'veg',
-    bioStartDose: 20,
-    bioGreenDose: 40,
-    bioPotassiumDose: 0,
-    condutividadeCoco: '1400 – 1600 µS/cm',
-    condutividadeBioMix: '1200 – 1400 µS/cm',
-    condutividadeSuperSolo: '600 – 800 µS/cm',
-    observacao: 'Fortalecimento de galhos e internós resistentes.'
+    fase: 'Início de Floração / Transição',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 10,
+    bioPotassiumDose: 40,
+    condutividadeCoco: '1800 µS/cm',
+    condutividadeBioMix: '1600 µS/cm',
+    condutividadeSuperSolo: '800 – 1200 µS/cm',
+    observacao: 'Virada da solução para Bio-Potassium®. Aparecimento dos primeiros pistilos.'
   },
   {
     semana: 6,
-    fase: 'Pré-Transição Floral',
-    faseTipo: 'veg',
-    bioStartDose: 20,
-    bioGreenDose: 40,
-    bioPotassiumDose: 0,
-    condutividadeCoco: '1400 – 1600 µS/cm',
-    condutividadeBioMix: '1200 – 1400 µS/cm',
-    condutividadeSuperSolo: '600 – 800 µS/cm',
-    observacao: 'Preparação para virada do fotoperíodo e indução de botões.'
+    fase: 'Floração Plena (Formação de Botões)',
+    faseTipo: 'flora',
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 45,
+    condutividadeCoco: '1800 – 2000 µS/cm',
+    condutividadeBioMix: '1600 – 1800 µS/cm',
+    condutividadeSuperSolo: '1000 – 1400 µS/cm',
+    observacao: 'Alta demanda metabólica por Fósforo e Potássio solúveis.'
   },
   {
     semana: 7,
-    fase: 'Transição / Indução',
+    fase: 'Floração Máxima & Formação de Flores',
     faseTipo: 'flora',
-    bioStartDose: 10,
-    bioGreenDose: 20,
-    bioPotassiumDose: 0,
-    condutividadeCoco: '1200 – 1400 µS/cm',
-    condutividadeBioMix: '1000 – 1200 µS/cm',
-    condutividadeSuperSolo: '600 – 800 µS/cm',
-    observacao: 'Desaceleração do nitrogênio e alongamento de nós.'
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 50,
+    condutividadeCoco: '2000 – 2200 µS/cm',
+    condutividadeBioMix: '1800 – 2000 µS/cm',
+    condutividadeSuperSolo: '1200 – 1600 µS/cm',
+    observacao: 'Dose completa de Bio-Potassium® para flores mais firmes, perfumadas e duradouras.'
   },
   {
     semana: 8,
-    fase: 'Início dos Pistilos',
+    fase: 'Manutenção de Carga Floral',
     faseTipo: 'flora',
-    bioStartDose: 10,
-    bioGreenDose: 10,
-    bioPotassiumDose: 0,
-    condutividadeCoco: '1000 – 1200 µS/cm',
-    condutividadeBioMix: '800 – 1000 µS/cm',
-    condutividadeSuperSolo: '600 – 800 µS/cm',
-    observacao: 'Primeiros cálices e pistilos aparentes.'
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 50,
+    condutividadeCoco: '2000 – 2200 µS/cm',
+    condutividadeBioMix: '1800 – 2000 µS/cm',
+    condutividadeSuperSolo: '1200 – 1600 µS/cm',
+    observacao: 'Sustentação de floração intensa sem salinizar as raízes.'
   },
   {
     semana: 9,
-    fase: 'Floração Inicial',
+    fase: 'Maturação Floral & Aroma',
     faseTipo: 'flora',
-    bioStartDose: 10,
-    bioGreenDose: 10,
-    bioPotassiumDose: 20,
-    condutividadeCoco: '1400 – 1600 µS/cm',
-    condutividadeBioMix: '1200 – 1400 µS/cm',
-    condutividadeSuperSolo: '800 – 1000 µS/cm',
-    observacao: 'Introdução do Bio-Potassium® para virada do metabolismo PK.'
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 40,
+    condutividadeCoco: '1800 µS/cm',
+    condutividadeBioMix: '1600 µS/cm',
+    condutividadeSuperSolo: '800 – 1200 µS/cm',
+    observacao: 'Início da desaceleração nutricional. Os botões ganham firmeza final.'
   },
   {
     semana: 10,
-    fase: 'Formação de Botões',
+    fase: 'Final de Floração (Ajuste)',
     faseTipo: 'flora',
-    bioStartDose: 10,
-    bioGreenDose: 5,
-    bioPotassiumDose: 40,
-    condutividadeCoco: '1600 – 1800 µS/cm',
-    condutividadeBioMix: '1400 – 1600 µS/cm',
-    condutividadeSuperSolo: '1000 – 1200 µS/cm',
-    observacao: 'Aumento da densidade de pistilos e acúmulo de pré-resina.'
+    bioStartDose: 0,
+    bioGreenDose: 0,
+    bioPotassiumDose: 20,
+    condutividadeCoco: '1200 – 1400 µS/cm',
+    condutividadeBioMix: '1000 µS/cm',
+    condutividadeSuperSolo: '600 – 800 µS/cm',
+    observacao: 'Redução gradativa da condutividade antes da lavagem de raízes.'
   },
   {
     semana: 11,
-    fase: 'Floração Plena',
-    faseTipo: 'flora',
-    bioStartDose: 10,
-    bioGreenDose: 0,
-    bioPotassiumDose: 60,
-    condutividadeCoco: '1800 – 2000 µS/cm',
-    condutividadeBioMix: '1600 – 1800 µS/cm',
-    condutividadeSuperSolo: '1200 – 1400 µS/cm',
-    observacao: 'Carga pesada de Potássio e Fósforo para expansão dos botões.'
-  },
-  {
-    semana: 12,
-    fase: 'Engorda de Flores',
-    faseTipo: 'flora',
-    bioStartDose: 10,
-    bioGreenDose: 0,
-    bioPotassiumDose: 60,
-    condutividadeCoco: '1800 – 2000 µS/cm',
-    condutividadeBioMix: '1600 – 1800 µS/cm',
-    condutividadeSuperSolo: '1200 – 1400 µS/cm',
-    observacao: 'Manutenção da engorda e densidade dos frutos/flores.'
-  },
-  {
-    semana: 13,
-    fase: 'Pico de Engorda & Resina',
-    faseTipo: 'flora',
-    bioStartDose: 0,
-    bioGreenDose: 0,
-    bioPotassiumDose: 80,
-    condutividadeCoco: '2000 – 2200 µS/cm',
-    condutividadeBioMix: '1800 – 2000 µS/cm',
-    condutividadeSuperSolo: '1400 – 1600 µS/cm',
-    observacao: 'Dose máxima de 80 mL/L de Bio-Potassium® para pico de terpenos e brix.'
-  },
-  {
-    semana: 14,
-    fase: 'Maturação / Flush',
-    faseTipo: 'flush',
-    bioStartDose: 0,
-    bioGreenDose: 0,
-    bioPotassiumDose: 0,
-    condutividadeCoco: '200 – 400 µS/cm',
-    condutividadeBioMix: '200 – 400 µS/cm',
-    condutividadeSuperSolo: '200 – 400 µS/cm',
-    observacao: 'Início da lavagem de raízes apenas com água pura desclorada.'
-  },
-  {
-    semana: 15,
-    fase: 'Flush Final',
-    faseTipo: 'flush',
+    fase: 'Semanas Finais (Rega com Água Pura)',
+    faseTipo: 'finalizacao',
     bioStartDose: 0,
     bioGreenDose: 0,
     bioPotassiumDose: 0,
     condutividadeCoco: '< 300 µS/cm',
     condutividadeBioMix: '< 300 µS/cm',
     condutividadeSuperSolo: '< 300 µS/cm',
-    observacao: 'Consumo acelerado das reservas nutricionais foliares.'
+    observacao: 'Apenas água pura desclorada para consumo dos minerais internos da folha.'
   },
   {
-    semana: 16,
-    fase: 'Colheita',
-    faseTipo: 'flush',
+    semana: 12,
+    fase: 'Finalização com Água Pura',
+    faseTipo: 'finalizacao',
     bioStartDose: 0,
     bioGreenDose: 0,
     bioPotassiumDose: 0,
     condutividadeCoco: 'Água Pura',
     condutividadeBioMix: 'Água Pura',
     condutividadeSuperSolo: 'Água Pura',
-    observacao: 'Planta perfeitamente limpa, matura e pronta para a colheita.'
+    observacao: 'Água desclorada pura. Planta pronta para colheita limpa e saborosa.'
   }
 ];
 
@@ -238,27 +190,26 @@ export default function CalculadoraClient() {
   const semanaInfo = CRONOGRAMA_CULTIVO.find(s => s.semana === semanaAtiva) || CRONOGRAMA_CULTIVO[2];
 
   // Ajustes de dosagem conforme o substrato
-  let baseBioGreen = semanaInfo.bioGreenDose;
-  let bioGreenDose = baseBioGreen;
+  let fatorVeg = 1;
   let condutividadeAlvo = semanaInfo.condutividadeCoco;
   let phAlvo = '5.8 – 6.0 (Veg) | 6.0 – 6.3 (Flora)';
   let frequenciaRega = 'Diária ou a cada 2 dias (100% Fertirrigado)';
 
   if (tipoSubstrato === 'biomix') {
-    bioGreenDose = Math.max(0, baseBioGreen - 5);
     condutividadeAlvo = semanaInfo.condutividadeBioMix;
     phAlvo = '6.0 – 6.5';
     frequenciaRega = '1x a cada 2 regas (Intercalando com água pura)';
+    fatorVeg = 0.85; // 30-40ml vs 40ml
   } else if (tipoSubstrato === 'super-solo') {
-    bioGreenDose = Math.max(0, baseBioGreen - 10);
     condutividadeAlvo = semanaInfo.condutividadeSuperSolo;
     phAlvo = '6.2 – 6.8 (Água desclorada regulada)';
-    frequenciaRega = 'Regas suaves mantendo a umidade constante';
+    frequenciaRega: 'Regas suaves mantendo a umidade constante';
+    fatorVeg = 0.25; // 0-10ml na veg para super solo
   }
 
   // Cálculos volumétricos
   const totalBioStart = Math.round(semanaInfo.bioStartDose * litrosAgua);
-  const totalBioGreen = Math.round(bioGreenDose * litrosAgua);
+  const totalBioGreen = Math.round(semanaInfo.bioGreenDose * fatorVeg * litrosAgua);
   const totalBioPotassium = Math.round(semanaInfo.bioPotassiumDose * litrosAgua);
 
   return (
@@ -275,7 +226,7 @@ export default function CalculadoraClient() {
             Calculadora de Dosagem & <span style={{ color: '#22c55e' }}>Condutividade (µS/cm)</span>
           </h1>
           <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.75)', maxWidth: 680, margin: '0 auto', lineHeight: 1.6 }}>
-            Selecione o volume do reservatório de água, o tipo de substrato e a semana do ciclo (1 a 16) para obter as doses exatas de Bio-Start®, Bio-Green® e Bio-Potassium®.
+            Selecione o volume do reservatório de água, o tipo de substrato e a semana do ciclo para obter as doses exatas de Bio-Start®, Bio-Green® e Bio-Potassium®.
           </p>
         </div>
       </div>
@@ -294,9 +245,9 @@ export default function CalculadoraClient() {
               </label>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <input 
-                  type="number"
-                  min={1}
-                  max={1000}
+                  type=number
+                  min=1
+                  max=1000
                   value={litrosAgua}
                   onChange={(e) => setLitrosAgua(Math.max(1, Number(e.target.value) || 1))}
                   style={{ 
@@ -344,8 +295,8 @@ export default function CalculadoraClient() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {[
                   { id: 'coco-mix', label: 'BIOFLOW Coco Mix (100% Inerte)' },
-                  { id: 'biomix', label: 'Substrato BioMix Rico em Húmus (-5mL Bio-Green)' },
-                  { id: 'super-solo', label: 'Super Solo Completo (-10mL Bio-Green)' },
+                  { id: 'biomix', label: 'Substrato BioMix Rico em Húmus (Semi-Inerte)' },
+                  { id: 'super-solo', label: 'Super Solo Completo (Solo Vivo)' },
                 ].map((s) => (
                   <button
                     key={s.id}
@@ -371,35 +322,32 @@ export default function CalculadoraClient() {
 
           </div>
 
-          {/* INPUT 3: SELETOR DE SEMANAS (1 a 16) */}
+          {/* INPUT 3: SELETOR DE SEMANAS (1 a 12) */}
           <div>
             <label style={{ fontSize: 13, fontWeight: 800, color: '#d4a843', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-              <Clock size={16} /> 3. Selecione a Semana do Ciclo (1 a 16):
+              <Clock size={16} /> 3. Selecione a Semana do Ciclo (1 a 12):
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(60px, 1fr))', gap: 6 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(75px, 1fr))', gap: 8 }}>
               {CRONOGRAMA_CULTIVO.map((s) => {
                 const isSelected = s.semana === semanaAtiva;
-                const isMuda = s.faseTipo === 'mudas';
-                const isVeg = s.faseTipo === 'veg';
-                const isFlora = s.faseTipo === 'flora';
-                const colorHex = isMuda ? '#60a5fa' : (isVeg ? '#4ade80' : (isFlora ? '#facc15' : '#c084fc'));
+                const isVeg = s.faseTipo === 'mudas' || s.faseTipo === 'veg';
                 return (
                   <button
                     key={s.semana}
                     onClick={() => setSemanaAtiva(s.semana)}
                     style={{
-                      padding: '8px 4px',
+                      padding: '10px 6px',
                       borderRadius: 10,
                       border: isSelected ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.1)',
                       background: isSelected ? 'rgba(250, 204, 21, 0.2)' : 'rgba(0,0,0,0.3)',
-                      color: isSelected ? '#facc15' : colorHex,
+                      color: isSelected ? '#facc15' : (isVeg ? '#60a5fa' : '#f87171'),
                       cursor: 'pointer',
                       textAlign: 'center',
                       transition: 'all 0.15s'
                     }}
                   >
-                    <div style={{ fontSize: 9, textTransform: 'uppercase', opacity: 0.8 }}>Sem</div>
-                    <div style={{ fontSize: 15, fontWeight: 900 }}>{s.semana}</div>
+                    <div style={{ fontSize: 10, textTransform: 'uppercase', opacity: 0.8 }}>Semana</div>
+                    <div style={{ fontSize: 16, fontWeight: 900 }}>{s.semana}</div>
                   </button>
                 );
               })}
@@ -451,7 +399,7 @@ export default function CalculadoraClient() {
                 {totalBioGreen} <span style={{ fontSize: 16, color: '#86efac' }}>mL</span>
               </div>
               <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.7)' }}>
-                ({bioGreenDose} mL / Litro de água)
+                ({tipoSubstrato === 'super-solo' ? '0 a 10' : (tipoSubstrato === 'biomix' ? '30 a 40' : '40')} mL / Litro)
               </span>
             </div>
 
