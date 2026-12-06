@@ -199,17 +199,17 @@ const catalogoBase: ProductBase[] = [
   // 3. ADUBOS ORGÂNICOS
   // ==========================================
   {
-    id: '23899358271',
+    id: '58222090745',
     slug: 'torta-de-mamona-adubo-organico',
-    name: 'Torta de Mamona Adubo Orgânico',
+    name: 'Farelo / Torta de Mamona Adubo Orgânico',
     category: 'adubos',
     description: 'Adubo orgânico farelado de alta concentração de Nitrogênio e matéria orgânica. Estimula a vida microbiana e o crescimento foliar.',
     features: ['Fonte nobre de Nitrogênio vegetal', 'Lenta liberação sem queimar', 'Melhora a estrutura do solo'],
     images: ['/images/products/torta-mamona.jpg'],
     variants: [
-      { id: '229439512497', size: '5KG', price: 29.50, originalPrice: 35.40, stock: 446, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '229439512498', size: '10KG', price: 52.90, originalPrice: 63.48, stock: 573, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '229439512499', size: '20KG', price: 94.50, originalPrice: 120.60, stock: 573, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '228815614848', size: '5KG', price: 29.50, originalPrice: 35.40, stock: 446, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '228815614849', size: '10KG', price: 52.90, originalPrice: 63.49, stock: 573, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '228815614850', size: '20KG', price: 94.50, originalPrice: 120.60, stock: 573, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
