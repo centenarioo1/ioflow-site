@@ -426,7 +426,7 @@ export default function GuiaCultivoPage() {
                     <td style={{ padding: '14px 16px', fontWeight: 700, color: '#2563eb' }}>{linha.bioGreen}</td>
                     <td style={{ padding: '14px 16px', fontWeight: 700, color: '#b45309' }}>{linha.bioBloom}</td>
                     <td style={{ padding: '14px 16px', fontWeight: 700, color: '#9333ea' }}>{linha.bioEM1}</td>
-                    <td style={{ padding: '14px 16px', fontWeight 700, color: '#ea580c' }}>{linha.bioMelaco}</td>
+                    <td style={{ padding: '14px 16px', fontWeight: 700, color: '#ea580c' }}>{linha.bioMelaco}</td>
                     <td style={{ padding: '14px 16px', fontWeight: 900, color: '#0284c7', background: 'rgba(2,132,199,0.05)' }}>
                       {linha.usCmAlvo}
                     </td>
