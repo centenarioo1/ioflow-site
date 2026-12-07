@@ -198,6 +198,53 @@ function DashboardContent() {
     carregarDadosAfiliado();
   }, [router]);
 
+  // 1b. Google Avaliações do Consumidor (Opt-in pós-compra)
+  useEffect(() => {
+    const statusParam = searchParams.get('status');
+    if (statusParam !== 'approved' || !email || orders.length === 0) return;
+
+    const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
+    const targetOrder = pedidoParam
+      ? orders.find((o) => o.id === pedidoParam || o.orderNumber === pedidoParam)
+      : orders[0];
+
+    if (!targetOrder) return;
+
+    const storageKey = `gcr_optin_${targetOrder.id}`;
+    if (typeof window !== 'undefined' && sessionStorage.getItem(storageKey)) return;
+    if (typeof window !== 'undefined') sessionStorage.setItem(storageKey, '1');
+
+    const baseDate = targetOrder.createdAt ? new Date(targetOrder.createdAt) : new Date();
+    baseDate.setDate(baseDate.getDate() + 7);
+    const estimatedDeliveryDate = baseDate.toISOString().slice(0, 10);
+
+    (window as any).renderOptIn = function () {
+      if ((window as any).gapi?.load) {
+        (window as any).gapi.load('surveyoptin', function () {
+          (window as any).gapi.surveyoptin.render({
+            merchant_id: 5903657776,
+            order_id: targetOrder.orderNumber || targetOrder.id,
+            email,
+            delivery_country: 'BR',
+            estimated_delivery_date: estimatedDeliveryDate,
+            opt_in_style: 'CENTER_DIALOG',
+          });
+        });
+      }
+    };
+
+    if (!document.getElementById('gcr-platform-script')) {
+      const script = document.createElement('script');
+      script.id = 'gcr-platform-script';
+      script.src = 'https://apis.google.com/js/platform.js?onload=renderOptIn';
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    } else if ((window as any).gapi?.load) {
+      (window as any).renderOptIn();
+    }
+  }, [searchParams, email, orders]);
+
   // 2. Busca dados de Pix ativos
   useEffect(() => {
     orders.forEach(order => {
@@ -370,6 +417,13 @@ function DashboardContent() {
             Gerencie sua conta, acompanhe seus pedidos e suas comissões de parceiro.
           </p>
         </div>
+
+        {/* Confirmação de Compra Aprovada */}
+        {searchParams.get('status') === 'approved' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#dcfce7', border: '1.5px solid #22c55e', color: '#166534', padding: '14px 18px', borderRadius: 12, fontSize: 13.5, fontWeight: 800, marginBottom: 20 }}>
+            <CheckCircle2 size={20} /> Pagamento aprovado com sucesso! Obrigado por comprar na BIOFLOW.
+          </div>
+        )}
 
         {/* Alertas */}
         {sucessoMsg && (

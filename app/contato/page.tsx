@@ -94,7 +94,12 @@ export default function ContatoPage() {
                 <Mail size={18} color="#d4a843" />
                 <div>
                   <h4 style={{ fontSize: 14, fontWeight: 800, margin: 0 }}>E-mail de Atendimento</h4>
-                  <p style={{ fontSize: 13, color: '#4b5563', margin: '2px 0 0' }}>contato@biofloworganics.com.br</p>
+                  <a
+                    href="mailto:vendas@biofloworganicos.com.br"
+                    style={{ fontSize: 13, color: '#15803d', fontWeight: 600, margin: '2px 0 0', display: 'inline-block', textDecoration: 'none' }}
+                  >
+                    vendas@biofloworganicos.com.br
+                  </a>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

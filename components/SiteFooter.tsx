@@ -1,11 +1,37 @@
 // components/SiteFooter.tsx
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, Mail, MapPin, Instagram, Facebook } from 'lucide-react';
 
 export default function SiteFooter() {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (document.getElementById('gcr-badge-script')) return;
+
+    (window as any).renderBadge = function () {
+      if (document.getElementById('gcr-rating-badge-container')) return;
+      const ratingBadgeContainer = document.createElement('div');
+      ratingBadgeContainer.id = 'gcr-rating-badge-container';
+      document.body.appendChild(ratingBadgeContainer);
+      if ((window as any).gapi?.load) {
+        (window as any).gapi.load('ratingbadge', function () {
+          (window as any).gapi.ratingbadge.render(ratingBadgeContainer, {
+            merchant_id: 5903657776,
+            position: 'BOTTOM_LEFT',
+          });
+        });
+      }
+    };
+
+    const script = document.createElement('script');
+    script.id = 'gcr-badge-script';
+    script.src = 'https://apis.google.com/js/platform.js?onload=renderBadge';
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+  }, []);
   return (
     <footer
       style={{
@@ -181,7 +207,7 @@ export default function SiteFooter() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12.5 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Mail size={15} color="#f59e0b" />
-                <span>contato@biofloworganics.com.br</span>
+                <a href="mailto:vendas@biofloworganicos.com.br" style={{ color: 'inherit', textDecoration: 'none' }}>vendas@biofloworganicos.com.br</a>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <MapPin size={15} color="#f59e0b" />

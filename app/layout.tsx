@@ -58,7 +58,7 @@ const organizationSchema = {
     '@type': 'ImageObject',
     url: `${BASE_URL}/images/selo-organomineral-hachurado.png`,
   },
-  email: 'contato@biofloworganics.com.br',
+  email: 'vendas@biofloworganicos.com.br',
   description:
     'Nutrição organomineral de precisão, biologia ativa com EM1 e substratos calibrados para horticultura intensiva, solo vivo e hidroponia.',
   areaServed: 'BR',
