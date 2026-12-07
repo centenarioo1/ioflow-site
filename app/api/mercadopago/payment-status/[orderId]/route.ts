@@ -19,12 +19,13 @@ export async function GET(
     }
 
     // 1. Consulta pagamentos no Mercado Pago vinculados à referência externa (ID do Pedido)
-    const urlBusca = `https://api.mercadopago.com/v1/payments/search?external_reference=${orderId}`;
+    const urlBusca = `https://api.mercadopago.com/v1/payments/search?external_reference=${encodeURIComponent(orderId)}`;
     const mpResponse = await fetch(urlBusca, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
       },
+      cache: 'no-store',
     });
 
     if (!mpResponse.ok) {
@@ -34,7 +35,7 @@ export async function GET(
     const data = await mpResponse.json();
     const pagamentos = data.results || [];
 
-    // 2. 🟢 CHECAGEM DE PAGAMENTO APROVADO
+    // 2. CHECAGEM DE PAGAMENTO APROVADO
     const pagamentoAprovado = pagamentos.find((p: any) => p.status === 'approved');
 
     if (pagamentoAprovado) {
@@ -43,40 +44,63 @@ export async function GET(
       });
 
       if (order) {
-        // Se o pedido ainda não estava marcado como PAGO, atualiza no banco e dispara o e-mail
-        if (order.status !== 'PAGO') {
-          await prisma.order.update({
-            where: { id: orderId },
-            data: { status: 'PAGO' },
-          });
+        // Segurança: valida se o valor pago no Mercado Pago corresponde ao total do pedido
+        const valorPago = Number(pagamentoAprovado.transaction_amount || 0);
+        if (Math.abs(valorPago - Number(order.total)) > 0.01) {
+          console.error(
+            `[Payment Status] Valor divergente para pedido ${orderId}: MP=${valorPago}, DB=${order.total}`
+          );
+          return NextResponse.json({ status: 'pending', hasPix: false });
+        }
 
-          if (order.customerEmail) {
-            const rawItems = (order.items as any) || [];
+        const metodo =
+          pagamentoAprovado.payment_method_id === 'pix' ? 'PIX' : 'Cartão de Crédito';
+
+        // Atualização atômica para 'Aprovado' (evita corrida com o webhook e e-mail duplicado)
+        const updated = await prisma.order.updateMany({
+          where: {
+            id: orderId,
+            status: { notIn: ['Aprovado', 'Enviado', 'Entregue'] },
+          },
+          data: {
+            status: 'Aprovado',
+            mpPaymentId: String(pagamentoAprovado.id),
+            paymentMethod: metodo,
+          },
+        });
+
+        if (updated.count === 1 && order.customerEmail) {
+          try {
+            const rawItems = Array.isArray(order.items) ? (order.items as any[]) : [];
             const emailItems = rawItems.map((it: any) => ({
               nome: it.nome || it.title || it.name || 'Produto Bioflow',
               quantidade: Number(it.quantity || it.quantidade || 1),
-              preco: Number(it.preco || it.price || 0),
+              preco: Number(it.preco ?? it.price ?? 0),
+              variacao: it.variacao || it.size || '',
             }));
 
             const enderecoFormatado = [
               `${order.shippingStreet || ''}, ${order.shippingNumber || ''}`,
               order.shippingComplement ? `(${order.shippingComplement})` : '',
               `${order.shippingNeighborhood || ''} - ${order.shippingCity || ''}/${order.shippingState || ''}`,
-              `CEP: ${order.shippingCep || ''}`
-            ].filter(Boolean).join(', ');
+              `CEP: ${order.shippingCep || ''}`,
+            ]
+              .filter(Boolean)
+              .join(', ');
 
-            // Dispara o e-mail via Resend
             await enviarEmailConfirmacaoPedido({
               emailCliente: order.customerEmail,
               nomeCliente: order.customerName || 'Cultivador',
               numeroPedido: order.id.slice(-6).toUpperCase(),
               itens: emailItems,
               valorTotal: Number(order.total),
-              metodoPagamento: 'Mercado Pago (PIX / Cartão)',
+              metodoPagamento: metodo,
               enderecoEntrega: enderecoFormatado,
             });
 
             console.log(`📧 [Payment Status] Pedido ${orderId} aprovado e e-mail enviado com sucesso!`);
+          } catch (emailErr) {
+            console.error('❌ [Payment Status] Erro ao enviar e-mail de confirmação:', emailErr);
           }
         }
       }
@@ -101,7 +125,6 @@ export async function GET(
     }
 
     return NextResponse.json({ status: 'pending', hasPix: false });
-
   } catch (error: any) {
     console.error('❌ Erro na consulta de status Pix:', error);
     return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });

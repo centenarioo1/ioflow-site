@@ -2,6 +2,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { products, produtos } from '@/lib/products';
+import { temFreteGratisPorValor } from '@/lib/frete';
+import { CUPOM_BRINDE, BRINDES_OPCOES, litrosTotais, litrosDeBrinde } from '@/lib/promocoes';
+import { enviarEmailPedidoCriado, enviarEmailAdminNovoPedido } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -19,6 +22,7 @@ export async function POST(req: Request) {
       userPhone,
       userCpf,
       cupomCodigo,
+      observacoes,
       shippingCost = 0,
       shippingServiceName = 'Padrão',
       address,
@@ -28,70 +32,143 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Carrinho vazio ou formato inválido' }, { status: 400 });
     }
 
-    if (!userEmail || !userName || !address?.cep) {
-      return NextResponse.json({ error: 'Dados do comprador (e-mail, nome) ou CEP do endereço são obrigatórios' }, { status: 400 });
+    if (
+      !userEmail ||
+      !userName ||
+      !address?.cep ||
+      !address?.rua ||
+      !address?.numero ||
+      !address?.bairro ||
+      !address?.cidade ||
+      !address?.estado
+    ) {
+      return NextResponse.json(
+        { error: 'Dados do comprador (nome, e-mail) e endereço completo com CEP são obrigatórios.' },
+        { status: 400 }
+      );
     }
 
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://biofloworganicos.com.br').replace(/\/$/, '');
+
+    // Separa itens de brinde enviados pelo front (recalculados no servidor) dos itens pagos
+    const clientPaidItems = items.filter((it: any) => !String(it.id || '').startsWith('brinde-'));
+    const clientGiftItem = items.find((it: any) => String(it.id || '').startsWith('brinde-'));
+
+    if (clientPaidItems.length === 0) {
+      return NextResponse.json({ error: 'Nenhum produto válido no carrinho.' }, { status: 400 });
+    }
+
+    // 1. CONSULTA OFICIAL NO SUPABASE (PREÇO, IMAGEM E ESTOQUE) COM FALLBACK NO CATÁLOGO ESTÁTICO
+    const variantIds = clientPaidItems
+      .map((it: any) => String(it.variantId || it.id || ''))
+      .filter(Boolean);
+
+    const dbVariants = await prisma.productVariant.findMany({
+      where: { id: { in: variantIds } },
+      include: { product: true },
+    });
+    const dbVariantMap = new Map(dbVariants.map((v) => [v.id, v]));
     const catalogList = (products || produtos || []) as any[];
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://bioflow-site-bioflow1.vercel.app').replace(/\/$/, '');
 
-    // 1. REVALIDAÇÃO DE PREÇOS, IMAGENS E DETALHES DOS PRODUTOS
     let subtotalOficial = 0;
-    const validatedItems = [];
+    const validatedItems: Array<{
+      id: string;
+      productId: string;
+      variantDbId?: string;
+      nome: string;
+      name: string;
+      title: string;
+      variacao: string;
+      size: string;
+      preco: number;
+      price: number;
+      unit_price: number;
+      description: string;
+      quantity: number;
+      currency_id: string;
+      picture_url: string;
+    }> = [];
 
-    for (const clientItem of items) {
-      let realVariant = null;
-      let realProductName = String(clientItem.name || clientItem.nome || 'Produto BIOFLOW');
-      let realImage = clientItem.image || clientItem.imagem || clientItem.picture_url || '';
-      let realDescription = clientItem.description || clientItem.descricao || '';
+    for (const clientItem of clientPaidItems) {
+      const quantity = parseInt(String(clientItem.quantity || 1), 10);
+      if (!Number.isFinite(quantity) || quantity < 1 || quantity > 999) {
+        return NextResponse.json({ error: 'Quantidade inválida no carrinho.' }, { status: 400 });
+      }
 
-      // Busca produto e variante no catálogo oficial do servidor
-      for (const prod of catalogList) {
-        if (prod?.variants && Array.isArray(prod.variants)) {
-          const found = prod.variants.find(
-            (v: any) => String(v.id) === String(clientItem.id) || String(v.id) === String(clientItem.variantId)
-          );
-          if (found) {
-            realVariant = found;
-            realProductName = prod.name || prod.nome || realProductName;
-            realDescription = prod.descricaoCurta || prod.description || prod.subtitulo || realDescription;
-            const prodImg = prod.images?.[0] || prod.imagens?.[0];
-            if (prodImg) {
-              realImage = prodImg;
+      const targetVariantId = String(clientItem.variantId || clientItem.id || '');
+      const targetProdId = String(clientItem.productId || clientItem.produtoId || clientItem.id || '');
+      const dbVariant = dbVariantMap.get(targetVariantId);
+
+      let unitPrice = 0;
+      let realProductName = '';
+      let tamanho = String(clientItem.size || clientItem.variacao || 'Padrão');
+      let realProdId = targetProdId;
+      let realImage = String(clientItem.image || clientItem.imagem || clientItem.picture_url || '');
+      let realDescription = String(clientItem.description || clientItem.descricao || '');
+      let variantDbId: string | undefined = undefined;
+
+      if (dbVariant) {
+        unitPrice = Number(dbVariant.price);
+        realProductName = dbVariant.product?.name || String(clientItem.name || clientItem.nome || 'Produto BIOFLOW');
+        tamanho = dbVariant.size || tamanho;
+        realProdId = dbVariant.productId || realProdId;
+        realDescription = dbVariant.product?.description || realDescription;
+        if (dbVariant.product?.images?.[0]) {
+          realImage = dbVariant.product.images[0];
+        }
+        variantDbId = dbVariant.id;
+      } else {
+        let realVariant: any = null;
+        for (const prod of catalogList) {
+          if (prod?.variants && Array.isArray(prod.variants)) {
+            const found = prod.variants.find(
+              (v: any) => String(v.id) === targetVariantId || (String(prod.id) === targetProdId && v.size === tamanho)
+            );
+            if (found) {
+              realVariant = found;
+              realProductName = prod.name || prod.nome || 'Produto BIOFLOW';
+              realProdId = String(prod.id);
+              tamanho = found.size || tamanho;
+              realDescription = prod.descricaoCurta || prod.description || prod.subtitulo || realDescription;
+              const prodImg = prod.images?.[0] || prod.imagens?.[0];
+              if (prodImg) realImage = prodImg;
+              break;
             }
-            break;
           }
         }
+
+        if (!realVariant) {
+          return NextResponse.json(
+            { error: `Produto ou variação inválida no pedido: ${clientItem.name || clientItem.nome || targetVariantId}` },
+            { status: 400 }
+          );
+        }
+        unitPrice = Number(realVariant.price);
       }
 
-      // Cálculo e segurança de preço
-      let rawPrice = realVariant ? Number(realVariant.price) : Number(clientItem.price ?? clientItem.preco ?? clientItem.unit_price ?? 0);
-      if (isNaN(rawPrice) || rawPrice <= 0) { rawPrice = Number(clientItem.precoPromocional ?? 0); }
-      const unitPrice = Math.max(0.01, rawPrice);
-      const quantity = Math.max(1, Number(clientItem.quantity || 1));
+      if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+        return NextResponse.json({ error: `Preço inválido para o item ${realProductName}.` }, { status: 400 });
+      }
 
-      subtotalOficial += unitPrice * quantity;
+      subtotalOficial = Number((subtotalOficial + unitPrice * quantity).toFixed(2));
 
-      // Trata a URL da imagem para garantir formato público e absoluto (http/https) exigido pelo Mercado Pago
       let pictureUrl = '';
       if (realImage) {
-        if (realImage.startsWith('http://') || realImage.startsWith('https://')) {
-          pictureUrl = realImage;
-        } else {
-          pictureUrl = `${siteUrl}${realImage.startsWith('/') ? '' : '/'}${realImage}`;
-        }
+        pictureUrl =
+          realImage.startsWith('http://') || realImage.startsWith('https://')
+            ? realImage
+            : `${siteUrl}${realImage.startsWith('/') ? '' : '/'}${realImage}`;
       }
 
-      const tamanho = realVariant?.size || clientItem.size || clientItem.variacao || 'Padrão';
       const tituloCompleto = `${realProductName} - ${tamanho}`;
-      const descricaoCurta = realDescription 
-        ? `${realDescription.substring(0, 100)}` 
+      const descricaoCurta = realDescription
+        ? realDescription.substring(0, 100)
         : `Produto BIOFLOW Cultivo Orgânico - Embalagem ${tamanho}`;
 
-      // Salva com TODAS as chaves cruzadas para compatibilidade universal no banco e dashboard
       validatedItems.push({
-        id: String(clientItem.id || 'item'),
-        productId: String(clientItem.productId || clientItem.id || 'item'),
+        id: targetVariantId || realProdId,
+        productId: realProdId,
+        variantDbId,
         nome: realProductName,
         name: realProductName,
         title: tituloCompleto,
@@ -109,35 +186,88 @@ export async function POST(req: Request) {
 
     // 2. REVALIDAÇÃO DE CUPOM NO BANCO DE DADOS
     let cupomId: string | undefined = undefined;
+    let cupomLimiteTotal: number | null = null;
+    let cupomCodigoValidado: string | null = null;
     let valorDesconto = 0;
+    let ehFreteGratisCupom = false;
 
     if (cupomCodigo) {
-      try {
-        const cupom = await prisma.cupom.findUnique({
-          where: { codigo: String(cupomCodigo).toUpperCase().trim() },
-        });
+      const cdgUpper = String(cupomCodigo).toUpperCase().trim();
+      const cupom = await prisma.cupom.findUnique({
+        where: { codigo: cdgUpper },
+      });
 
-        const expirado = cupom?.dataExpiracao ? new Date() > cupom.dataExpiracao : false;
-        const abaixoDoMinimo = cupom?.valorMinimo ? subtotalOficial < cupom.valorMinimo : false;
-        const esgotado = cupom?.limiteTotal ? cupom.usoTotal >= cupom.limiteTotal : false;
+      const expirado = cupom?.dataExpiracao ? new Date() > cupom.dataExpiracao : false;
+      const abaixoDoMinimo = cupom?.valorMinimo ? subtotalOficial < cupom.valorMinimo : false;
+      const esgotado = cupom?.limiteTotal ? cupom.usoTotal >= cupom.limiteTotal : false;
 
-        if (cupom && cupom.ativo && !expirado && !abaixoDoMinimo && !esgotado) {
-          cupomId = cupom.id;
-          const tipo = (cupom.tipo || '').toLowerCase();
-          const ehPercentual = tipo === 'percentual' || tipo === 'porcentagem';
+      if (cupom && cupom.ativo && !expirado && !abaixoDoMinimo && !esgotado) {
+        cupomId = cupom.id;
+        cupomLimiteTotal = cupom.limiteTotal ?? null;
+        cupomCodigoValidado = cupom.codigo;
+
+        const tipo = (cupom.tipo || '').toLowerCase();
+        const ehPercentual = tipo === 'percentual' || tipo === 'porcentagem';
+        ehFreteGratisCupom = tipo === 'frete_gratis' || cdgUpper === 'FRETEGRATIS';
+
+        if (cdgUpper === CUPOM_BRINDE) {
+          valorDesconto = 0;
+        } else {
           valorDesconto = ehPercentual
-            ? (subtotalOficial * cupom.valor) / 100
-            : cupom.valor;
-          valorDesconto = Math.min(valorDesconto, subtotalOficial);
+            ? Number(((subtotalOficial * cupom.valor) / 100).toFixed(2))
+            : Math.min(cupom.valor, subtotalOficial);
         }
-      } catch (cupomErr) {
-        console.warn('Aviso: Falha ao validar cupom no banco, prosseguindo sem cupom:', cupomErr);
       }
     }
 
-    const totalOficial = Math.max(0, subtotalOficial - valorDesconto + Number(shippingCost));
+    // Adiciona o brinde oficial recalculado no servidor se o cupom BIOMAIS5 foi validado
+    if (cupomCodigoValidado === CUPOM_BRINDE) {
+      const totalLitros = litrosTotais(validatedItems);
+      const litrosBrinde = litrosDeBrinde(totalLitros);
+      const escolhaId = String(clientGiftItem?.id || '');
+      const brindeObj =
+        BRINDES_OPCOES.find((b) => escolhaId.startsWith(b.id)) || BRINDES_OPCOES[0];
 
-    // 3. VALIDAÇÃO DE USER_ID
+      validatedItems.push({
+        id: `${brindeObj.id}-${litrosBrinde}l`,
+        productId: brindeObj.id,
+        nome: `+${litrosBrinde}L ${brindeObj.nomeBase}`,
+        name: `+${litrosBrinde}L ${brindeObj.nomeBase}`,
+        title: `+${litrosBrinde}L ${brindeObj.nomeBase} (BRINDE)`,
+        variacao: `+${litrosBrinde} LITROS BRINDE`,
+        size: `+${litrosBrinde} LITROS BRINDE`,
+        preco: 0,
+        price: 0,
+        unit_price: 0,
+        description: `Brinde promocional cupom ${CUPOM_BRINDE}`,
+        quantity: 1,
+        currency_id: 'BRL',
+        picture_url: `${siteUrl}/products/substrato.jpg`,
+      });
+    }
+
+    // 3. REVALIDAÇÃO ESTRITA DE FRETE NO SERVIDOR (lib/frete.ts)
+    const subtotalLiquido = Math.max(0, Number((subtotalOficial - valorDesconto).toFixed(2)));
+    const freteGratisPorValor = temFreteGratisPorValor(subtotalLiquido);
+
+    let valorFreteCobrado = Math.max(0, Number(shippingCost || 0));
+    if (ehFreteGratisCupom) {
+      valorFreteCobrado = 0;
+    } else if (freteGratisPorValor && valorFreteCobrado === 0) {
+      valorFreteCobrado = 0;
+    } else if (!freteGratisPorValor && valorFreteCobrado <= 0) {
+      return NextResponse.json(
+        { error: 'Calcule e selecione uma opção de frete válida antes de finalizar o pedido.' },
+        { status: 400 }
+      );
+    }
+
+    const totalOficial = Math.max(
+      0.01,
+      Number((subtotalOficial - valorDesconto + valorFreteCobrado).toFixed(2))
+    );
+
+    // 4. VALIDAÇÃO DE USER_ID
     let validUserId: string | null = null;
     if (userId) {
       try {
@@ -152,39 +282,82 @@ export async function POST(req: Request) {
       }
     }
 
-    // 4. CRIAÇÃO DO PEDIDO NO BANCO DE DADOS
-    let orderId = `ORD-${Date.now()}`;
-    try {
-      const order = await prisma.order.create({
+    // 5. TRANSAÇÃO ATÔMICA: BAIXA DE ESTOQUE + CUPOM + CRIAÇÃO DO PEDIDO
+    const order = await prisma.$transaction(async (tx) => {
+      for (const item of validatedItems) {
+        if (item.variantDbId) {
+          const updated = await tx.productVariant.updateMany({
+            where: {
+              id: item.variantDbId,
+              stock: { gte: item.quantity },
+            },
+            data: {
+              stock: { decrement: item.quantity },
+            },
+          });
+
+          if (updated.count === 0) {
+            throw new Error(`INSUFFICIENT_STOCK:${item.nome} (${item.variacao})`);
+          }
+        }
+      }
+
+      if (cupomId) {
+        if (cupomLimiteTotal !== null) {
+          const cupomUpdated = await tx.cupom.updateMany({
+            where: {
+              id: cupomId,
+              ativo: true,
+              usoTotal: { lt: cupomLimiteTotal },
+            },
+            data: { usoTotal: { increment: 1 } },
+          });
+          if (cupomUpdated.count === 0) {
+            throw new Error(`COUPON_EXHAUSTED:${cupomCodigoValidado}`);
+          }
+        } else {
+          await tx.cupom.update({
+            where: { id: cupomId },
+            data: { usoTotal: { increment: 1 } },
+          });
+        }
+
+        if (validUserId) {
+          await tx.cupomUsado.create({
+            data: { userId: validUserId, cupomId },
+          });
+        }
+      }
+
+      return tx.order.create({
         data: {
           userId: validUserId,
           customerName: userName,
           customerEmail: userEmail,
-          customerPhone: userPhone || '',
-          customerCpf: userCpf || '',
-          shippingCep: address.cep || '',
-          shippingStreet: address.rua || '',
-          shippingNumber: address.numero || '',
-          shippingComplement: address.complemento || '',
-          shippingNeighborhood: address.bairro || '',
-          shippingCity: address.cidade || '',
-          shippingState: address.estado || '',
+          customerPhone: String(userPhone || ''),
+          customerCpf: String(userCpf || ''),
+          shippingCep: String(address.cep || ''),
+          shippingStreet: String(address.rua || ''),
+          shippingNumber: String(address.numero || ''),
+          shippingComplement: String(address.complemento || ''),
+          shippingNeighborhood: String(address.bairro || ''),
+          shippingCity: String(address.cidade || ''),
+          shippingState: String(address.estado || ''),
           shippingServiceName: shippingServiceName || 'Padrão',
-          shippingCost: Number(shippingCost),
+          shippingCost: valorFreteCobrado,
           items: validatedItems as any,
           subtotal: subtotalOficial,
           desconto: valorDesconto,
           total: totalOficial,
           cupomId,
-          cupomCodigo: cupomId ? String(cupomCodigo) : null,
+          cupomCodigo: cupomCodigoValidado,
+          paymentMethod: 'Checkout Pro (Cartão / MP)',
           status: 'Pendente',
         },
       });
-      orderId = order.id;
-    } catch (orderErr) {
-      console.error('Erro ao salvar pedido no Prisma (usando ID temporário):', orderErr);
-    }
+    });
 
+    const orderId = order.id;
     const token = process.env.MP_ACCESS_TOKEN || process.env.MERCADOPAGO_ACCESS_TOKEN;
 
     if (!token) {
@@ -192,68 +365,93 @@ export async function POST(req: Request) {
         success: true,
         orderId,
         initPoint: `${siteUrl}/dashboard?pedido=${orderId}`,
-        message: 'Pedido registrado localmente (MP_ACCESS_TOKEN ausente nas variáveis de ambiente).'
+        message: 'Pedido registrado localmente (MP_ACCESS_TOKEN ausente nas variáveis de ambiente).',
       });
     }
 
     const isTestToken = token.startsWith('TEST-');
 
-    // 5. ENVIO DOS ITENS DETALHADOS (COM MINIATURAS E DESCRIÇÃO) PARA O MERCADO PAGO
-    const mpItems = validatedItems.map((item) => {
-      const mpItem: any = {
-        id: item.id,
-        title: item.title,
-        description: item.description,
-        quantity: item.quantity,
-        currency_id: 'BRL',
-        unit_price: item.unit_price,
-        category_id: 'others',
-      };
-      if (item.picture_url) {
-        mpItem.picture_url = item.picture_url;
-      }
-      return mpItem;
-    });
+    // 6. MONTAGEM DOS ITENS NO MERCADO PAGO (apenas itens com valor > 0; desconto aplicado proporcionalmente se houver)
+    const mpItems: any[] = [];
 
-    if (Number(shippingCost) > 0) {
+    if (valorDesconto > 0) {
+      // Quando há cupom de desconto em reais, envia o resumo líquido dos produtos para o total bater com totalOficial
+      const totalProdutosLiquido = Math.max(0.01, Number((subtotalOficial - valorDesconto).toFixed(2)));
+      mpItems.push({
+        id: `pedido-${orderId}`,
+        title: `Produtos BIOFLOW (com cupom ${cupomCodigoValidado})`,
+        description: validatedItems.map((i) => `${i.quantity}x ${i.nome} (${i.variacao})`).join(', ').substring(0, 250),
+        quantity: 1,
+        currency_id: 'BRL',
+        unit_price: totalProdutosLiquido,
+        category_id: 'others',
+      });
+    } else {
+      for (const item of validatedItems) {
+        if (item.unit_price <= 0) continue; // MP Checkout Pro rejeita item com preço 0
+        const mpItem: any = {
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          quantity: item.quantity,
+          currency_id: 'BRL',
+          unit_price: item.unit_price,
+          category_id: 'others',
+        };
+        if (item.picture_url) {
+          mpItem.picture_url = item.picture_url;
+        }
+        mpItems.push(mpItem);
+      }
+    }
+
+    if (valorFreteCobrado > 0) {
       mpItems.push({
         id: 'shipping-cost',
         title: `Frete - ${shippingServiceName}`,
         description: `Envio para o CEP ${address.cep}`,
         quantity: 1,
         currency_id: 'BRL',
-        unit_price: Number(shippingCost),
+        unit_price: valorFreteCobrado,
         category_id: 'others',
       });
     }
 
     const mpUrl = process.env.MP_CHECKOUT_URL || 'https://api.mercadopago.com/checkout/preferences';
 
+    const preferencePayload: Record<string, any> = {
+      items: mpItems,
+      payer: {
+        name: userName,
+        email: userEmail,
+        identification: userCpf
+          ? {
+              type: 'CPF',
+              number: String(userCpf).replace(/\D/g, ''),
+            }
+          : undefined,
+      },
+      external_reference: orderId,
+      statement_descriptor: 'BIOFLOW',
+      auto_return: 'approved',
+      back_urls: {
+        success: `${siteUrl}/dashboard?status=approved`,
+        pending: `${siteUrl}/dashboard?status=pending`,
+        failure: `${siteUrl}/carrinho?status=failure`,
+      },
+    };
+
+    if (!siteUrl.includes('localhost')) {
+      preferencePayload.notification_url = `${siteUrl}/api/mercadopago/webhook`;
+    }
+
     const preferenceRes = await fetch(mpUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        items: mpItems,
-        payer: {
-          name: userName,
-          email: userEmail,
-          identification: userCpf ? {
-            type: 'CPF',
-            number: String(userCpf).replace(/\D/g, '')
-          } : undefined,
-        },
-        external_reference: orderId,
-        statement_descriptor: 'BIOFLOW',
-        auto_return: 'approved',
-        back_urls: {
-          success: `${siteUrl}/dashboard?status=approved`,
-          pending: `${siteUrl}/dashboard?status=pending`,
-          failure: `${siteUrl}/carrinho?status=failure`,
-        },
-      }),
+      body: JSON.stringify(preferencePayload),
     });
 
     if (!preferenceRes.ok) {
@@ -263,23 +461,94 @@ export async function POST(req: Request) {
         success: true,
         orderId,
         initPoint: `${siteUrl}/dashboard?pedido=${orderId}`,
-        warning: 'Não foi possível gerar link externo do Mercado Pago, direcionando ao dashboard.'
+        warning: 'Não foi possível gerar link externo do Mercado Pago, direcionando ao dashboard.',
       });
     }
 
     const preferenceData = await preferenceRes.json();
 
     const redirectUrl = isTestToken
-      ? (preferenceData.sandbox_init_point || preferenceData.init_point)
-      : (preferenceData.init_point || preferenceData.sandbox_init_point);
+      ? preferenceData.sandbox_init_point || preferenceData.init_point
+      : preferenceData.init_point || preferenceData.sandbox_init_point;
+
+    if (preferenceData.id) {
+      try {
+        await prisma.order.update({
+          where: { id: orderId },
+          data: { mpPreferenceId: String(preferenceData.id) },
+        });
+      } catch (prefErr) {
+        console.warn('Aviso: Falha ao salvar mpPreferenceId no pedido:', prefErr);
+      }
+    }
+
+    // 7. DISPARO DOS E-MAILS INICIAIS VIA RESEND (pedido criado + alerta admin)
+    try {
+      const emailItems = validatedItems.map((it) => ({
+        nome: it.nome || it.name || 'Produto Bioflow',
+        quantidade: Number(it.quantity || 1),
+        preco: Number(it.price || it.preco || 0),
+        variacao: it.variacao || it.size || '',
+      }));
+
+      const enderecoFormatado = [
+        `${address.rua || ''}, ${address.numero || ''}`,
+        address.complemento ? `(${address.complemento})` : '',
+        `${address.bairro || ''} - ${address.cidade || ''}/${address.estado || ''}`,
+        `CEP: ${address.cep || ''}`,
+      ]
+        .filter(Boolean)
+        .join(', ');
+
+      await enviarEmailPedidoCriado({
+        emailCliente: userEmail,
+        nomeCliente: userName || 'Cultivador',
+        numeroPedido: orderId.slice(-6).toUpperCase(),
+        itens: emailItems,
+        valorTotal: totalOficial,
+        metodoPagamento: 'Cartão / Checkout Pro',
+        linkPagamento: redirectUrl || undefined,
+        enderecoEntrega: enderecoFormatado,
+      });
+
+      await enviarEmailAdminNovoPedido({
+        numeroPedido: orderId.slice(-6).toUpperCase(),
+        nomeCliente: userName,
+        emailCliente: userEmail,
+        telefoneCliente: userPhone,
+        cpfCliente: userCpf,
+        itens: emailItems,
+        valorTotal: totalOficial,
+        metodoPagamento: 'Cartão / Checkout Pro',
+        enderecoEntrega: enderecoFormatado,
+        cupomCodigo: cupomCodigoValidado || undefined,
+        observacoes: observacoes || undefined,
+      });
+    } catch (emailErr) {
+      console.error('[Create Preference] Falha ao enviar e-mails via Resend:', emailErr);
+    }
 
     return NextResponse.json({
       success: true,
       orderId,
       initPoint: redirectUrl || `${siteUrl}/dashboard?pedido=${orderId}`,
     });
-
   } catch (error: any) {
+    const msg = String(error?.message || '');
+    if (msg.startsWith('INSUFFICIENT_STOCK:')) {
+      const produto = msg.replace('INSUFFICIENT_STOCK:', '');
+      return NextResponse.json(
+        { error: `Estoque insuficiente para o produto: ${produto}` },
+        { status: 400 }
+      );
+    }
+    if (msg.startsWith('COUPON_EXHAUSTED:')) {
+      return NextResponse.json(
+        { error: 'Este cupom atingiu o limite máximo de utilizações.' },
+        { status: 400 }
+      );
+    }
+
     console.error('Erro crítico no processamento do checkout:', error);
     return NextResponse.json(
       { error: `Erro ao processar checkout: ${error?.message || 'Erro interno no servidor'}` },

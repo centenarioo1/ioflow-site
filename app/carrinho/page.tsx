@@ -1,7 +1,3 @@
-// ==========================================
-// ARQUIVO FONTE ORIGINAL: app\carrinho\page.tsx
-// ==========================================
-
 // app/carrinho/page.tsx
 'use client';
 
@@ -9,22 +5,32 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
-import { 
-  ShoppingBag, Trash2, ArrowLeft, ShieldCheck, Tag, Check, Truck, 
-  MapPin, Loader2, CreditCard, QrCode, Copy, CheckCircle2, Lock, Gift, MessageSquare
+import {
+  ShoppingBag,
+  Trash2,
+  ArrowLeft,
+  ShieldCheck,
+  Tag,
+  Check,
+  Truck,
+  MapPin,
+  Loader2,
+  CreditCard,
+  QrCode,
+  Copy,
+  CheckCircle2,
+  Lock,
+  Gift,
+  MessageSquare,
+  User,
 } from 'lucide-react';
 import { temFreteGratisPorValor } from '@/lib/frete';
+import { CUPOM_BRINDE, BRINDES_OPCOES, litrosTotais, litrosDeBrinde } from '@/lib/promocoes';
 
 const fmt = (v?: number | null) => {
   if (v === undefined || v === null || isNaN(v)) return 'R$ 0,00';
   return `R$ ${v.toFixed(2).replace('.', ',')}`;
 };
-
-const BRINDES_OPCOES = [
-  { id: 'brinde-substrato-rico', nomeBase: 'Substrato Rico Bioflow', descricao: 'Nutrição completa e aeração ideal' },
-  { id: 'brinde-super-solo', nomeBase: 'Super Solo Vivo Bioflow', descricao: 'Orgânico pronto e super ativado' },
-  { id: 'brinde-coco-perlita', nomeBase: 'Fibra de Coco & Perlita', descricao: 'Drenagem máxima e leveza' },
-];
 
 export default function CarrinhoPage() {
   const router = useRouter();
@@ -50,13 +56,23 @@ export default function CarrinhoPage() {
   // Cupom
   const [cupomInput, setCupomInput] = useState('');
   const [aplicandoCupom, setAplicandoCupom] = useState(false);
-  const [cupomAplicado, setCupomAplicado] = useState<{ codigo: string; desconto: number; freteGratis?: boolean } | null>(null);
+  const [cupomAplicado, setCupomAplicado] = useState<{
+    codigo: string;
+    desconto: number;
+    freteGratis?: boolean;
+  } | null>(null);
   const [cupomErro, setCupomErro] = useState('');
 
   // Frete
   const [calculandoFrete, setCalculandoFrete] = useState(false);
-  const [freteOpcoes, setFreteOpcoes] = useState<{ id: string; nome: string; valor: number; prazo: number }[]>([]);
-  const [freteSelecionado, setFreteSelecionado] = useState<{ id: string; nome: string; valor: number } | null>(null);
+  const [freteOpcoes, setFreteOpcoes] = useState<
+    { id: string; nome: string; valor: number; prazo: number }[]
+  >([]);
+  const [freteSelecionado, setFreteSelecionado] = useState<{
+    id: string;
+    nome: string;
+    valor: number;
+  } | null>(null);
   const [freteErro, setFreteErro] = useState('');
 
   // Pagamento
@@ -64,16 +80,14 @@ export default function CarrinhoPage() {
   const [loadingCheckout, setLoadingCheckout] = useState(false);
   const [erroCheckout, setErroCheckout] = useState('');
 
-  // Resultado Pix
-  const [pixResultado, setPixResultado] = useState<{ qrCode: string; qrCodeBase64: string; orderId: string } | null>(null);
+  // Resultado Pix + Polling automático
+  const [pixResultado, setPixResultado] = useState<{
+    qrCode: string;
+    qrCodeBase64: string;
+    orderId: string;
+  } | null>(null);
   const [copiadoPix, setCopiadoPix] = useState(false);
-
-  // Campos do formulário
-  const [numCartao, setNumCartao] = useState('');
-  const [titular, setTitular] = useState('');
-  const [validade, setValidade] = useState('');
-  const [codigoSeg, setCodigoSeg] = useState('');
-  const [parcelas, setParcelas] = useState(1);
+  const [pixAprovado, setPixAprovado] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -112,16 +126,53 @@ export default function CarrinhoPage() {
     }
   }, []);
 
+  // Polling automático para confirmar Pix na hora e redirecionar para o dashboard
+  useEffect(() => {
+    if (!pixResultado?.orderId || pixAprovado) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/mercadopago/payment-status/${pixResultado.orderId}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'approved') {
+          setPixAprovado(true);
+          clearInterval(interval);
+          setTimeout(() => {
+            router.push(`/dashboard?pedido=${pixResultado.orderId}&status=approved`);
+          }, 1500);
+        }
+      } catch {
+        // ignora falha momentânea de rede
+      }
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [pixResultado, pixAprovado, router]);
+
   if (!isMounted) {
     return (
-      <div style={{ minHeight: '100vh', background: '#f7f4ee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div
+        style={{
+          minHeight: '100vh',
+          background: '#f7f4ee',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <Loader2 size={40} className="animate-spin" color="#15803d" />
       </div>
     );
   }
 
   // CÁLCULO DE VALORES
-  const subtotal = items.reduce((acc, it) => acc + ((it.preco || (it as any).price || 0) * it.quantity), 0);
+  const subtotal = items.reduce(
+    (acc, it) => acc + (it.preco || (it as any).price || 0) * it.quantity,
+    0
+  );
   const valorDesconto = cupomAplicado ? cupomAplicado.desconto : 0;
   const subtotalLiquido = Math.max(0, subtotal - valorDesconto);
 
@@ -135,34 +186,22 @@ export default function CarrinhoPage() {
     return false;
   };
 
-  const isFreteSelecionadoGratis = freteSelecionado ? isOpcaoGratis(freteSelecionado.id) : false;
+  const isFreteSelecionadoGratis = freteSelecionado
+    ? isOpcaoGratis(freteSelecionado.id)
+    : false;
 
-  const valorFrete = freteSelecionado ? (isFreteSelecionadoGratis ? 0 : freteSelecionado.valor) : 0;
+  const valorFrete = freteSelecionado
+    ? isFreteSelecionadoGratis
+      ? 0
+      : freteSelecionado.valor
+    : 0;
 
   const total = Math.max(0, subtotalLiquido + valorFrete);
 
-  // CÁLCULO DINÂMICO DE LITROS
-  const totalLitrosSubstrato = items.reduce((acc, item) => {
-    const sizeStr = String(item.variacao || item.size || '').toUpperCase();
-    const nameStr = String(item.nome || item.name || '').toUpperCase();
-    const match = sizeStr.match(/(\d+)\s*L/i) || sizeStr.match(/(\d+)\s*LITRO/i) || nameStr.match(/(\d+)\s*L/i);
-    let litrosUnidade = match ? parseInt(match[1], 10) : 0;
-
-    if (litrosUnidade === 0) {
-      if (sizeStr.includes('50')) litrosUnidade = 50;
-      else if (sizeStr.includes('20')) litrosUnidade = 20;
-      else if (sizeStr.includes('10')) litrosUnidade = 10;
-      else if (sizeStr.includes('5')) litrosUnidade = 5;
-    }
-
-    const qtd = Number(item.quantity || 1);
-    return acc + (litrosUnidade * qtd);
-  }, 0);
-
-  const fatorBrinde = Math.max(1, Math.floor(totalLitrosSubstrato / 20));
-  const litrosBrindeTotal = fatorBrinde * 5;
-
-  const temDireitoABrinde = cupomAplicado?.codigo?.trim().toUpperCase() === 'BIOMAIS5';
+  // CÁLCULO DINÂMICO DE LITROS (alinhado com lib/promocoes.ts)
+  const totalLitrosSubstrato = litrosTotais(items);
+  const litrosBrindeTotal = litrosDeBrinde(totalLitrosSubstrato);
+  const temDireitoABrinde = cupomAplicado?.codigo?.trim().toUpperCase() === CUPOM_BRINDE;
 
   const handleCalcularFrete = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -206,7 +245,7 @@ export default function CarrinhoPage() {
 
       const opcoesCalculadas = data.opcoes || [];
       setFreteOpcoes(opcoesCalculadas);
-      
+
       if (opcoesCalculadas.length > 0) {
         const primeiraOpcao = opcoesCalculadas[0];
         if (primeiraOpcao) {
@@ -259,7 +298,7 @@ export default function CarrinhoPage() {
     }
   };
 
-  const handleProcessarPagamentoTransparente = async (e: React.FormEvent) => {
+  const handleFinalizarPedido = async (e: React.FormEvent) => {
     e.preventDefault();
     setErroCheckout('');
 
@@ -268,15 +307,51 @@ export default function CarrinhoPage() {
       return;
     }
 
+    const cpfLimpo = userData.cpf.replace(/\D/g, '');
+    const telLimpo = userData.telefone.replace(/\D/g, '');
+    if (cpfLimpo.length !== 11) {
+      setErroCheckout('Por favor, informe um CPF válido com 11 dígitos.');
+      return;
+    }
+    if (telLimpo.length < 10) {
+      setErroCheckout('Por favor, informe um telefone/WhatsApp válido com DDD.');
+      return;
+    }
+
     if (!rua || !numero || !bairro || !cidade || !estado || !cep) {
       setErroCheckout('Por favor, preencha o endereço completo de entrega.');
       return;
     }
 
+    if (!freteSelecionado && !possuiFreteGratis) {
+      setErroCheckout('Por favor, clique em "Calcular" no CEP para selecionar o frete antes de continuar.');
+      return;
+    }
+
+    // Salva endereço e dados atualizados no localStorage para próximas compras
+    try {
+      localStorage.setItem(
+        'user_address',
+        JSON.stringify({ cep, rua, numero, bairro, cidade, estado, complemento })
+      );
+      const session = localStorage.getItem('user_session');
+      if (session) {
+        const u = JSON.parse(session);
+        localStorage.setItem(
+          'user_session',
+          JSON.stringify({ ...u, cpf: userData.cpf, telefone: userData.telefone })
+        );
+      }
+    } catch {
+      // ignora erro de storage
+    }
+
     setLoadingCheckout(true);
     try {
-      const mappedItemsPayload = items.map(it => ({
-        id: it.productId || it.variantId || it.id,
+      const mappedItemsPayload = items.map((it) => ({
+        id: it.variantId || it.id,
+        productId: it.productId || it.id,
+        variantId: it.variantId || it.id,
         name: it.nome || it.name,
         price: Number(it.preco || it.price || 0),
         quantity: Number(it.quantity),
@@ -285,9 +360,12 @@ export default function CarrinhoPage() {
       }));
 
       if (temDireitoABrinde) {
-        const brindeObj = BRINDES_OPCOES.find(b => b.id === brindeEscolhido) || BRINDES_OPCOES[0];
+        const brindeObj =
+          BRINDES_OPCOES.find((b) => b.id === brindeEscolhido) || BRINDES_OPCOES[0];
         mappedItemsPayload.push({
           id: `${brindeObj.id}-${litrosBrindeTotal}l`,
+          productId: brindeObj.id,
+          variantId: `${brindeObj.id}-${litrosBrindeTotal}l`,
           name: `+${litrosBrindeTotal}L ${brindeObj.nomeBase}`,
           price: 0,
           quantity: 1,
@@ -296,46 +374,73 @@ export default function CarrinhoPage() {
         });
       }
 
-      const checkoutPayload = {
+      const basePayload = {
         items: mappedItemsPayload,
-        paymentMethodId: metodoPagamento,
-        installments: metodoPagamento === 'cartao' ? parcelas : 1,
         userId: userData.id || null,
         userEmail: userData.email,
         userName: userData.nome,
-        userPhone: userData.telefone || '',
-        userCpf: userData.cpf || '',
+        userPhone: userData.telefone,
+        userCpf: userData.cpf,
         cupomCodigo: cupomAplicado?.codigo || null,
         observacoes: observacoes.trim() || null,
         shippingCost: valorFrete,
-        shippingServiceName: freteSelecionado?.nome || 'Padrão',
-        address: { cep: cep.replace(/\D/g, ''), rua, numero, complemento, bairro, cidade, estado }
+        shippingServiceName: freteSelecionado?.nome || (possuiFreteGratis ? 'Frete Grátis' : 'Padrão'),
+        address: {
+          cep: cep.replace(/\D/g, ''),
+          rua,
+          numero,
+          complemento,
+          bairro,
+          cidade,
+          estado,
+        },
       };
 
+      if (metodoPagamento === 'cartao') {
+        // Redireciona para o Checkout Pro do Mercado Pago (tokenização segura oficial)
+        const res = await fetch('/api/mercadopago/create-preference', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(basePayload),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Erro ao iniciar pagamento com cartão.');
+        }
+
+        clearCart();
+        window.location.href = data.initPoint;
+        return;
+      }
+
+      // Fluxo Pix Transparente
       const res = await fetch('/api/mercadopago/process-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(checkoutPayload),
+        body: JSON.stringify({
+          ...basePayload,
+          paymentMethodId: 'pix',
+          installments: 1,
+        }),
       });
 
       const data = await res.json();
-
       if (!res.ok) {
         throw new Error(data.error || 'Erro ao processar pagamento.');
       }
 
       clearCart();
 
-      if (metodoPagamento === 'pix' && data.pix?.qrCode) {
+      if (data.pix?.qrCode) {
         setPixResultado({
           qrCode: data.pix.qrCode,
           qrCodeBase64: data.pix.qrCodeBase64,
-          orderId: data.orderId
+          orderId: data.orderId,
         });
       } else {
-        router.push(`/dashboard?pedido=${data.orderId}&status=${data.status}`);
+        router.push(`/dashboard?pedido=${data.orderId}&status=${data.status || 'pending'}`);
       }
-
     } catch (err: any) {
       console.error('Erro no checkout:', err);
       setErroCheckout(err.message || 'Ocorreu um erro ao processar seu pedido.');
@@ -354,11 +459,34 @@ export default function CarrinhoPage() {
 
   if (items.length === 0 && !pixResultado) {
     return (
-      <div style={{ minHeight: '100vh', background: '#f7f4ee', padding: '60px 20px', textAlign: 'center', fontFamily: "'Inter', sans-serif" }}>
+      <div
+        style={{
+          minHeight: '100vh',
+          background: '#f7f4ee',
+          padding: '60px 20px',
+          textAlign: 'center',
+          fontFamily: "'Inter', sans-serif",
+        }}
+      >
         <ShoppingBag size={56} color="#15803d" style={{ margin: '0 auto 16px' }} />
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: '#111827', margin: '0 0 8px' }}>Seu carrinho está vazio</h1>
-        <p style={{ fontSize: 14, color: '#6b7280', marginBottom: 24 }}>Adicione adubos e fertilizantes orgânicos para continuar.</p>
-        <Link href="/produtos" style={{ background: '#15803d', color: 'white', textDecoration: 'none', padding: '12px 24px', borderRadius: 10, fontWeight: 800, fontSize: 14 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 900, color: '#111827', margin: '0 0 8px' }}>
+          Seu carrinho está vazio
+        </h1>
+        <p style={{ fontSize: 14, color: '#6b7280', marginBottom: 24 }}>
+          Adicione adubos e fertilizantes orgânicos para continuar.
+        </p>
+        <Link
+          href="/produtos"
+          style={{
+            background: '#15803d',
+            color: 'white',
+            textDecoration: 'none',
+            padding: '12px 24px',
+            borderRadius: 10,
+            fontWeight: 800,
+            fontSize: 14,
+          }}
+        >
           Ver Catálogo Bioflow
         </Link>
       </div>
@@ -366,14 +494,51 @@ export default function CarrinhoPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f7f4ee', color: '#111827', fontFamily: "'Inter', sans-serif", padding: '30px 20px 80px' }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        background: '#f7f4ee',
+        color: '#111827',
+        fontFamily: "'Inter', sans-serif",
+        padding: '30px 20px 80px',
+      }}
+    >
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-          <Link href="/produtos" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#15803d', fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 24,
+          }}
+        >
+          <Link
+            href="/produtos"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              color: '#15803d',
+              fontWeight: 800,
+              fontSize: 13,
+              textDecoration: 'none',
+            }}
+          >
             <ArrowLeft size={16} /> Voltar às Compras
           </Link>
-          <span style={{ fontSize: 12, fontWeight: 800, color: '#166534', background: '#dcfce7', padding: '6px 12px', borderRadius: 999, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span
+            style={{
+              fontSize: 12,
+              fontWeight: 800,
+              color: '#166534',
+              background: '#dcfce7',
+              padding: '6px 12px',
+              borderRadius: 999,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
             <ShieldCheck size={15} /> Ambiente e Checkout 100% Seguros
           </span>
         </div>
@@ -382,73 +547,196 @@ export default function CarrinhoPage() {
           Meu Carrinho & Checkout
         </h1>
 
-        <div style={{ background: (possuiFreteGratis || isFreteSelecionadoGratis) ? '#dcfce7' : '#fef3c7', border: (possuiFreteGratis || isFreteSelecionadoGratis) ? '1px solid #86efac' : '1px solid #fde68a', color: (possuiFreteGratis || isFreteSelecionadoGratis) ? '#166534' : '#92400e', padding: '12px 18px', borderRadius: 12, fontSize: 13, fontWeight: 800, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div
+          style={{
+            background: possuiFreteGratis || isFreteSelecionadoGratis ? '#dcfce7' : '#fef3c7',
+            border:
+              possuiFreteGratis || isFreteSelecionadoGratis
+                ? '1px solid #86efac'
+                : '1px solid #fde68a',
+            color: possuiFreteGratis || isFreteSelecionadoGratis ? '#166534' : '#92400e',
+            padding: '12px 18px',
+            borderRadius: 12,
+            fontSize: 13,
+            fontWeight: 800,
+            marginBottom: 20,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
           <Truck size={18} />
-          {(possuiFreteGratis || isFreteSelecionadoGratis) ? (
-            <span>Parabéns! Seu pedido ganhou <strong>FRETE GRÁTIS</strong>!</span>
+          {possuiFreteGratis || isFreteSelecionadoGratis ? (
+            <span>
+              Parabéns! Seu pedido ganhou <strong>FRETE GRÁTIS</strong>!
+            </span>
           ) : (
-            <span>Faltam <strong>{fmt(Math.max(0, 129.0 - subtotalLiquido))}</strong> para você ganhar <strong>FRETE GRÁTIS</strong>!</span>
+            <span>
+              Faltam <strong>{fmt(Math.max(0, 129.0 - subtotalLiquido))}</strong> para você ganhar{' '}
+              <strong>FRETE GRÁTIS</strong>!
+            </span>
           )}
         </div>
 
         {erroCheckout && (
-          <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '12px 16px', borderRadius: 12, fontSize: 13, fontWeight: 700, marginBottom: 20 }}>
+          <div
+            style={{
+              background: '#fee2e2',
+              border: '1px solid #fca5a5',
+              color: '#b91c1c',
+              padding: '12px 16px',
+              borderRadius: 12,
+              fontSize: 13,
+              fontWeight: 700,
+              marginBottom: 20,
+            }}
+          >
             {erroCheckout}
           </div>
         )}
 
         {pixResultado ? (
-          <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: 32, textAlign: 'center', maxWidth: 550, margin: '0 auto' }}>
+          <div
+            style={{
+              background: 'white',
+              borderRadius: 20,
+              border: '1px solid #e7e2d6',
+              padding: 32,
+              textAlign: 'center',
+              maxWidth: 550,
+              margin: '0 auto',
+            }}
+          >
             <CheckCircle2 size={56} color="#15803d" style={{ margin: '0 auto 12px' }} />
-            <h2 style={{ fontSize: 20, fontWeight: 900, color: '#0d2410', margin: '0 0 8px' }}>Pedido Gerado com Sucesso!</h2>
+            <h2 style={{ fontSize: 20, fontWeight: 900, color: '#0d2410', margin: '0 0 8px' }}>
+              {pixAprovado ? 'Pagamento Confirmado!' : 'Pedido Gerado com Sucesso!'}
+            </h2>
             <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 20px' }}>
-              Escaneie o QR Code ou copie a chave Pix para concluir o pagamento no seu banco.
+              {pixAprovado
+                ? 'Recebemos o seu Pix! Redirecionando para o seu painel...'
+                : 'Escaneie o QR Code ou copie a chave Pix para concluir o pagamento. Esta tela atualiza automaticamente após o pagamento.'}
             </p>
 
-            {pixResultado.qrCodeBase64 && (
-              <img 
-                src={`data:image/png;base64,${pixResultado.qrCodeBase64}`} 
-                alt="QR Code Pix" 
-                style={{ width: 180, height: 180, margin: '0 auto 20px', borderRadius: 12, border: '1px solid #e5e7eb', padding: 8 }} 
-              />
+            {!pixAprovado && (
+              <>
+                {pixResultado.qrCodeBase64 && (
+                  <img
+                    src={`data:image/png;base64,${pixResultado.qrCodeBase64}`}
+                    alt="QR Code Pix"
+                    style={{
+                      width: 180,
+                      height: 180,
+                      margin: '0 auto 20px',
+                      borderRadius: 12,
+                      border: '1px solid #e5e7eb',
+                      padding: 8,
+                    }}
+                  />
+                )}
+
+                <div style={{ marginBottom: 24 }}>
+                  <button
+                    onClick={copiarChavePix}
+                    style={{
+                      background: '#15803d',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: 10,
+                      padding: '12px 20px',
+                      fontWeight: 800,
+                      fontSize: 13.5,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      width: '100%',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {copiadoPix ? <Check size={18} /> : <Copy size={18} />}
+                    {copiadoPix ? 'Chave Pix Copiada!' : 'Copiar Chave Pix (Copia e Cola)'}
+                  </button>
+                </div>
+              </>
             )}
 
-            <div style={{ marginBottom: 24 }}>
-              <button 
-                onClick={copiarChavePix}
-                style={{ background: '#15803d', color: 'white', border: 'none', borderRadius: 10, padding: '12px 20px', fontWeight: 800, fontSize: 13.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, width: '100%', justifyContent: 'center' }}
-              >
-                {copiadoPix ? <Check size={18} /> : <Copy size={18} />}
-                {copiadoPix ? 'Chave Pix Copiada!' : 'Copiar Chave Pix (Copia e Cola)'}
-              </button>
-            </div>
-
-            <Link href={`/dashboard?pedido=${pixResultado.orderId}`} style={{ background: '#0d2410', color: 'white', textDecoration: 'none', padding: '12px 20px', borderRadius: 10, fontWeight: 800, fontSize: 13, display: 'block' }}>
+            <Link
+              href={`/dashboard?pedido=${pixResultado.orderId}${pixAprovado ? '&status=approved' : ''}`}
+              style={{
+                background: '#0d2410',
+                color: 'white',
+                textDecoration: 'none',
+                padding: '12px 20px',
+                borderRadius: 10,
+                fontWeight: 800,
+                fontSize: 13,
+                display: 'block',
+              }}
+            >
               Ir para o Meu Dashboard
             </Link>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, alignItems: 'start' }}>
-            
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: 24,
+              alignItems: 'start',
+            }}
+          >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              
-              <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: 20 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 900, color: '#0d2410', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+              {/* Itens do Carrinho */}
+              <div
+                style={{
+                  background: 'white',
+                  borderRadius: 20,
+                  border: '1px solid #e7e2d6',
+                  padding: 20,
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 900,
+                    color: '#0d2410',
+                    marginBottom: 16,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
                   <ShoppingBag size={18} color="#15803d" /> Itens no Carrinho ({items.length})
                 </h2>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  {items.map(item => {
+                  {items.map((item) => {
                     const itemPrice = item.price || item.preco || 0;
                     const itemImg = item.imagem || item.image || '/products/substrato.jpg';
                     const itemSize = item.variacao || item.size || 'Padrão';
 
                     return (
-                      <div key={item.id} style={{ display: 'flex', gap: 12, alignItems: 'center', borderBottom: '1px solid #f3f4f6', paddingBottom: 12 }}>
-                        <img 
-                          src={itemImg} 
-                          alt={item.nome || item.name} 
-                          style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 10, background: '#f9fafb', border: '1px solid #e5e7eb' }} 
+                      <div
+                        key={item.id}
+                        style={{
+                          display: 'flex',
+                          gap: 12,
+                          alignItems: 'center',
+                          borderBottom: '1px solid #f3f4f6',
+                          paddingBottom: 12,
+                        }}
+                      >
+                        <img
+                          src={itemImg}
+                          alt={item.nome || item.name}
+                          style={{
+                            width: 60,
+                            height: 60,
+                            objectFit: 'cover',
+                            borderRadius: 10,
+                            background: '#f9fafb',
+                            border: '1px solid #e5e7eb',
+                          }}
                         />
                         <div style={{ flex: 1 }}>
                           <h3 style={{ fontSize: 13, fontWeight: 800, color: '#111827', margin: 0 }}>
@@ -458,12 +746,55 @@ export default function CarrinhoPage() {
                             Embalagem / Variação: <strong>{itemSize}</strong>
                           </p>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid #d1d5db', borderRadius: 6, overflow: 'hidden' }}>
-                              <button onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))} style={{ padding: '2px 8px', border: 'none', background: '#f3f4f6', cursor: 'pointer', fontWeight: 800 }}>-</button>
-                              <span style={{ padding: '2px 10px', fontSize: 12, fontWeight: 800 }}>{item.quantity}</span>
-                              <button onClick={() => updateQuantity(item.id, item.quantity + 1)} style={{ padding: '2px 8px', border: 'none', background: '#f3f4f6', cursor: 'pointer', fontWeight: 800 }}>+</button>
+                            <div
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                border: '1px solid #d1d5db',
+                                borderRadius: 6,
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <button
+                                onClick={() =>
+                                  updateQuantity(item.id, Math.max(1, item.quantity - 1))
+                                }
+                                style={{
+                                  padding: '2px 8px',
+                                  border: 'none',
+                                  background: '#f3f4f6',
+                                  cursor: 'pointer',
+                                  fontWeight: 800,
+                                }}
+                              >
+                                -
+                              </button>
+                              <span style={{ padding: '2px 10px', fontSize: 12, fontWeight: 800 }}>
+                                {item.quantity}
+                              </span>
+                              <button
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                style={{
+                                  padding: '2px 8px',
+                                  border: 'none',
+                                  background: '#f3f4f6',
+                                  cursor: 'pointer',
+                                  fontWeight: 800,
+                                }}
+                              >
+                                +
+                              </button>
                             </div>
-                            <button onClick={() => removeItem(item.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 2 }}>
+                            <button
+                              onClick={() => removeItem(item.id)}
+                              style={{
+                                background: 'none',
+                                border: 'none',
+                                color: '#ef4444',
+                                cursor: 'pointer',
+                                padding: 2,
+                              }}
+                            >
                               <Trash2 size={15} />
                             </button>
                           </div>
@@ -478,7 +809,14 @@ export default function CarrinhoPage() {
               </div>
 
               {temDireitoABrinde && (
-                <div style={{ background: '#f0fdf4', border: '1.5px dashed #16a34a', borderRadius: 14, padding: 14 }}>
+                <div
+                  style={{
+                    background: '#f0fdf4',
+                    border: '1.5px dashed #16a34a',
+                    borderRadius: 14,
+                    padding: 14,
+                  }}
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                     <Gift size={18} color="#16a34a" />
                     <h3 style={{ fontSize: 13.5, fontWeight: 900, color: '#15803d', margin: 0 }}>
@@ -486,7 +824,8 @@ export default function CarrinhoPage() {
                     </h3>
                   </div>
                   <p style={{ fontSize: 11.5, color: '#166534', margin: '0 0 10px' }}>
-                    Acúmulo de +5L a cada 20L no carrinho ({totalLitrosSubstrato}L detectados). Escolha 1 tipo para receber seus +{litrosBrindeTotal}L:
+                    Acúmulo de +5L a cada 20L no carrinho ({totalLitrosSubstrato}L detectados).
+                    Escolha 1 tipo para receber seus +{litrosBrindeTotal}L:
                   </p>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -497,7 +836,10 @@ export default function CarrinhoPage() {
                         onClick={() => setBrindeEscolhido(b.id)}
                         style={{
                           background: brindeEscolhido === b.id ? '#ffffff' : 'transparent',
-                          border: brindeEscolhido === b.id ? '2px solid #15803d' : '1px solid #bbf7d0',
+                          border:
+                            brindeEscolhido === b.id
+                              ? '2px solid #15803d'
+                              : '1px solid #bbf7d0',
                           borderRadius: 8,
                           padding: '8px 10px',
                           textAlign: 'left',
@@ -509,14 +851,24 @@ export default function CarrinhoPage() {
                         }}
                       >
                         <div>
-                          <div style={{ fontSize: 12, fontWeight: 800, color: brindeEscolhido === b.id ? '#15803d' : '#1f2937' }}>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 800,
+                              color: brindeEscolhido === b.id ? '#15803d' : '#1f2937',
+                            }}
+                          >
                             +{litrosBrindeTotal}L {b.nomeBase}
                           </div>
-                          <div style={{ fontSize: 10.5, color: '#6b7280' }}>
-                            {b.descricao}
-                          </div>
+                          <div style={{ fontSize: 10.5, color: '#6b7280' }}>{b.descricao}</div>
                         </div>
-                        <span style={{ fontSize: 11, fontWeight: 800, color: brindeEscolhido === b.id ? '#15803d' : '#9ca3af' }}>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 800,
+                            color: brindeEscolhido === b.id ? '#15803d' : '#9ca3af',
+                          }}
+                        >
                           {brindeEscolhido === b.id ? '✓ Selecionado' : 'Selecionar'}
                         </span>
                       </button>
@@ -525,58 +877,111 @@ export default function CarrinhoPage() {
                 </div>
               )}
 
-              <div style={{ background: 'white', border: '1px solid #e7e2d6', borderRadius: 20, padding: 20 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 900, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6, color: '#0d2410' }}>
-                  <Truck size={16} color="#15803d" /> Opções de Entrega (Melhor Envio - 4 Mais Baratas)
+              {/* Cálculo de Frete */}
+              <div
+                style={{
+                  background: 'white',
+                  border: '1px solid #e7e2d6',
+                  borderRadius: 20,
+                  padding: 20,
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 900,
+                    marginBottom: 10,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    color: '#0d2410',
+                  }}
+                >
+                  <Truck size={16} color="#15803d" /> Opções de Entrega (Melhor Envio - 4 Mais
+                  Baratas)
                 </h3>
                 <form onSubmit={handleCalcularFrete} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-                  <input 
-                    type="text" 
-                    placeholder="Digite seu CEP" 
+                  <input
+                    type="text"
+                    placeholder="Digite seu CEP"
                     value={cep}
                     onChange={(e) => setCep(e.target.value)}
-                    style={{ flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                    style={{
+                      flex: 1,
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid #d1d5db',
+                      fontSize: 13,
+                      outline: 'none',
+                    }}
                   />
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     disabled={calculandoFrete}
-                    style={{ background: '#0d2410', color: 'white', border: 'none', borderRadius: 8, padding: '0 16px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}
+                    style={{
+                      background: '#0d2410',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: 8,
+                      padding: '0 16px',
+                      fontSize: 12,
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                    }}
                   >
                     {calculandoFrete ? <Loader2 size={14} className="animate-spin" /> : 'Calcular'}
                   </button>
                 </form>
 
-                {freteErro && <p style={{ fontSize: 12, color: '#b91c1c', marginTop: 8, fontWeight: 600 }}>{freteErro}</p>}
-                
+                {freteErro && (
+                  <p style={{ fontSize: 12, color: '#b91c1c', marginTop: 8, fontWeight: 600 }}>
+                    {freteErro}
+                  </p>
+                )}
+
                 {freteOpcoes.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {freteOpcoes.map((opcao) => (
-                      <label 
-                        key={opcao.nome} 
-                        style={{ 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'space-between', 
+                      <label
+                        key={opcao.nome}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
                           background: freteSelecionado?.nome === opcao.nome ? '#f0fdf4' : '#f9fafb',
-                          border: freteSelecionado?.nome === opcao.nome ? '2px solid #15803d' : '1px solid #e5e7eb',
-                          padding: '10px 12px', 
-                          borderRadius: 8, 
+                          border:
+                            freteSelecionado?.nome === opcao.nome
+                              ? '2px solid #15803d'
+                              : '1px solid #e5e7eb',
+                          padding: '10px 12px',
+                          borderRadius: 8,
                           cursor: 'pointer',
                           fontSize: 12.5,
-                          transition: 'all 0.2s ease'
+                          transition: 'all 0.2s ease',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <input 
-                            type="radio" 
-                            name="opcaoFrete" 
-                            checked={freteSelecionado?.id === opcao.id || freteSelecionado?.nome === opcao.nome}
-                            onChange={() => setFreteSelecionado({ id: opcao.id, nome: opcao.nome, valor: opcao.valor })}
+                          <input
+                            type="radio"
+                            name="opcaoFrete"
+                            checked={
+                              freteSelecionado?.id === opcao.id ||
+                              freteSelecionado?.nome === opcao.nome
+                            }
+                            onChange={() =>
+                              setFreteSelecionado({
+                                id: opcao.id,
+                                nome: opcao.nome,
+                                valor: opcao.valor,
+                              })
+                            }
                             style={{ accentColor: '#15803d' }}
                           />
                           <div>
                             <span style={{ fontWeight: 700, color: '#111827' }}>{opcao.nome}</span>
-                            <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0 0' }}>Prazo: {opcao.prazo} dias úteis</p>
+                            <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0 0' }}>
+                              Prazo: {opcao.prazo} dias úteis
+                            </p>
                           </div>
                         </div>
                         <span style={{ fontWeight: 800, color: '#15803d' }}>
@@ -588,96 +993,386 @@ export default function CarrinhoPage() {
                 )}
               </div>
 
-              <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: 20 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 900, color: '#0d2410', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+              {/* Dados do Comprador + Endereço */}
+              <div
+                style={{
+                  background: 'white',
+                  borderRadius: 20,
+                  border: '1px solid #e7e2d6',
+                  padding: 20,
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 900,
+                    color: '#0d2410',
+                    marginBottom: 16,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <User size={18} color="#15803d" /> Dados para Nota / Envio
+                </h2>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 12,
+                    marginBottom: 20,
+                  }}
+                >
+                  <div>
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      CPF *
+                    </label>
+                    <input
+                      type="text"
+                      value={userData.cpf}
+                      onChange={(e) => setUserData({ ...userData, cpf: e.target.value })}
+                      placeholder="000.000.000-00"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Telefone / WhatsApp *
+                    </label>
+                    <input
+                      type="text"
+                      value={userData.telefone}
+                      onChange={(e) => setUserData({ ...userData, telefone: e.target.value })}
+                      placeholder="(11) 99999-9999"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <h2
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 900,
+                    color: '#0d2410',
+                    marginBottom: 16,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
                   <MapPin size={18} color="#15803d" /> Endereço Completo de Entrega
                 </h2>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div style={{ gridColumn: 'span 2' }}>
-                    <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Rua / Avenida *</label>
-                    <input type="text" value={rua} onChange={e => setRua(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Rua / Avenida *
+                    </label>
+                    <input
+                      type="text"
+                      value={rua}
+                      onChange={(e) => setRua(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                      required
+                    />
                   </div>
 
                   <div>
-                    <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Número *</label>
-                    <input type="text" value={numero} onChange={e => setNumero(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Número *
+                    </label>
+                    <input
+                      type="text"
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                      required
+                    />
                   </div>
 
                   <div>
-                    <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Complemento</label>
-                    <input type="text" value={complemento} onChange={e => setComplemento(e.target.value)} placeholder="Ex: Apto 12" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Complemento
+                    </label>
+                    <input
+                      type="text"
+                      value={complemento}
+                      onChange={(e) => setComplemento(e.target.value)}
+                      placeholder="Ex: Apto 12"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                    />
                   </div>
 
                   <div>
-                    <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Bairro *</label>
-                    <input type="text" value={bairro} onChange={e => setBairro(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Bairro *
+                    </label>
+                    <input
+                      type="text"
+                      value={bairro}
+                      onChange={(e) => setBairro(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                      required
+                    />
                   </div>
 
                   <div>
-                    <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Cidade / UF *</label>
-                    <input type="text" value={cidade ? `${cidade}/${estado}` : ''} onChange={e => setCidade(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'block',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Cidade / UF *
+                    </label>
+                    <input
+                      type="text"
+                      value={cidade ? `${cidade}/${estado}` : ''}
+                      onChange={(e) => setCidade(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 13,
+                      }}
+                      required
+                    />
                   </div>
 
                   <div style={{ gridColumn: 'span 2', marginTop: 4 }}>
-                    <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
-                      <MessageSquare size={14} color="#15803d" /> Observações para Entrega / Pedido (Opcional)
+                    <label
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: '#4b5563',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        marginBottom: 4,
+                      }}
+                    >
+                      <MessageSquare size={14} color="#15803d" /> Observações para Entrega / Pedido
+                      (Opcional)
                     </label>
-                    <textarea 
-                      value={observacoes} 
-                      onChange={e => setObservacoes(e.target.value)} 
-                      placeholder="Ex: Deixar com o porteiro..." 
-                      style={{ width: '100%', height: 60, padding: '8px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 12.5, fontFamily: 'inherit', resize: 'none' }}
+                    <textarea
+                      value={observacoes}
+                      onChange={(e) => setObservacoes(e.target.value)}
+                      placeholder="Ex: Deixar com o porteiro..."
+                      style={{
+                        width: '100%',
+                        height: 60,
+                        padding: '8px 12px',
+                        borderRadius: 8,
+                        border: '1px solid #d1d5db',
+                        fontSize: 12.5,
+                        fontFamily: 'inherit',
+                        resize: 'none',
+                      }}
                     />
                   </div>
                 </div>
               </div>
 
-              <div style={{ background: 'white', border: '1px solid #e7e2d6', borderRadius: 20, padding: 20 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 900, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6, color: '#0d2410' }}>
+              {/* Cupom */}
+              <div
+                style={{
+                  background: 'white',
+                  border: '1px solid #e7e2d6',
+                  borderRadius: 20,
+                  padding: 20,
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 900,
+                    marginBottom: 10,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    color: '#0d2410',
+                  }}
+                >
                   <Tag size={16} color="#15803d" /> Cupom de Desconto
                 </h3>
                 <form onSubmit={handleAplicarCupom} style={{ display: 'flex', gap: 8 }}>
-                  <input 
-                    type="text" 
-                    placeholder="Digite seu cupom (Ex: BIOMAIS5 ou FRETEGRATIS)" 
+                  <input
+                    type="text"
+                    placeholder="Digite seu cupom (Ex: BIOMAIS5 ou FRETEGRATIS)"
                     value={cupomInput}
                     onChange={(e) => setCupomInput(e.target.value)}
-                    style={{ flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13, outline: 'none', textTransform: 'uppercase' }}
+                    style={{
+                      flex: 1,
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid #d1d5db',
+                      fontSize: 13,
+                      outline: 'none',
+                      textTransform: 'uppercase',
+                    }}
                   />
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     disabled={aplicandoCupom}
-                    style={{ background: '#0d2410', color: 'white', border: 'none', borderRadius: 8, padding: '0 16px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}
+                    style={{
+                      background: '#0d2410',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: 8,
+                      padding: '0 16px',
+                      fontSize: 12,
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                    }}
                   >
                     {aplicandoCupom ? <Loader2 size={14} className="animate-spin" /> : 'Aplicar'}
                   </button>
                 </form>
-                {cupomErro && <p style={{ fontSize: 12, color: '#b91c1c', marginTop: 8, fontWeight: 600 }}>{cupomErro}</p>}
+                {cupomErro && (
+                  <p style={{ fontSize: 12, color: '#b91c1c', marginTop: 8, fontWeight: 600 }}>
+                    {cupomErro}
+                  </p>
+                )}
                 {cupomAplicado && (
                   <p style={{ fontSize: 12, color: '#15803d', marginTop: 8, fontWeight: 700 }}>
-                    ✓ Cupom {cupomAplicado.codigo} aplicado com sucesso! {cupomAplicado.freteGratis ? '(Frete Grátis Ativado)' : ''}
+                    ✓ Cupom {cupomAplicado.codigo} aplicado com sucesso!{' '}
+                    {cupomAplicado.freteGratis ? '(Frete Grátis Ativado)' : ''}
                   </p>
                 )}
               </div>
-
             </div>
 
+            {/* Coluna Direita: Pagamento */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              
-              <div style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: 20 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 900, color: '#0d2410', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div
+                style={{
+                  background: 'white',
+                  borderRadius: 20,
+                  border: '1px solid #e7e2d6',
+                  padding: 20,
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 900,
+                    color: '#0d2410',
+                    marginBottom: 16,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
                   <Lock size={18} color="#15803d" /> Escolha o Pagamento
                 </h2>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                    marginBottom: 20,
+                  }}
+                >
                   <button
                     type="button"
                     onClick={() => setMetodoPagamento('pix')}
                     style={{
                       padding: '12px 14px',
                       borderRadius: 12,
-                      border: metodoPagamento === 'pix' ? '2px solid #15803d' : '1px solid #d1d5db',
+                      border:
+                        metodoPagamento === 'pix' ? '2px solid #15803d' : '1px solid #d1d5db',
                       background: metodoPagamento === 'pix' ? '#f0fdf4' : 'white',
                       color: metodoPagamento === 'pix' ? '#15803d' : '#4b5563',
                       fontWeight: 800,
@@ -686,7 +1381,7 @@ export default function CarrinhoPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: 8
+                      gap: 8,
                     }}
                   >
                     <QrCode size={18} /> Pix (Instantâneo)
@@ -698,7 +1393,8 @@ export default function CarrinhoPage() {
                     style={{
                       padding: '12px 14px',
                       borderRadius: 12,
-                      border: metodoPagamento === 'cartao' ? '2px solid #15803d' : '1px solid #d1d5db',
+                      border:
+                        metodoPagamento === 'cartao' ? '2px solid #15803d' : '1px solid #d1d5db',
                       background: metodoPagamento === 'cartao' ? '#f0fdf4' : 'white',
                       color: metodoPagamento === 'cartao' ? '#15803d' : '#4b5563',
                       fontWeight: 800,
@@ -707,81 +1403,124 @@ export default function CarrinhoPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: 8
+                      gap: 8,
                     }}
                   >
                     <CreditCard size={18} /> Cartão de Crédito
                   </button>
                 </div>
 
-                <form onSubmit={handleProcessarPagamentoTransparente}>
+                <form onSubmit={handleFinalizarPedido}>
                   {metodoPagamento === 'pix' ? (
-                    <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', padding: 16, borderRadius: 12, marginBottom: 20, fontSize: 12.5, color: '#4b5563', lineHeight: 1.5 }}>
-                      ⚡ O QR Code e a chave Pix serão gerados diretamente nesta tela para você pagar em segundos pelo app do seu banco.
+                    <div
+                      style={{
+                        background: '#f9fafb',
+                        border: '1px solid #e5e7eb',
+                        padding: 16,
+                        borderRadius: 12,
+                        marginBottom: 20,
+                        fontSize: 12.5,
+                        color: '#4b5563',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      ⚡ O QR Code e a chave Pix serão gerados diretamente nesta tela para você pagar
+                      em segundos pelo app do seu banco.
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
-                      <div>
-                        <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Número do Cartão *</label>
-                        <input type="text" value={numCartao} onChange={e => setNumCartao(e.target.value)} placeholder="Dados do cartão" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Titular do Cartão *</label>
-                        <input type="text" value={titular} onChange={e => setTitular(e.target.value)} placeholder="NOME COMO NO CARTÃO" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                        <div>
-                          <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Validade *</label>
-                          <input type="text" value={validade} onChange={e => setValidade(e.target.value)} placeholder="MM/AA" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
-                        </div>
-                        <div>
-                          <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>CVV *</label>
-                          <input type="text" value={codigoSeg} onChange={e => setCodigoSeg(e.target.value)} placeholder="123" style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: 11.5, fontWeight: 800, color: '#4b5563', display: 'block', marginBottom: 4 }}>Parcelas</label>
-                        <select value={parcelas} onChange={e => setParcelas(Number(e.target.value))} style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13, background: 'white', fontWeight: 700 }}>
-                          <option value={1}>1x de R$ {total.toFixed(2)} (Sem juros)</option>
-                          <option value={2}>2x de R$ {(total / 2).toFixed(2)} (Sem juros)</option>
-                          <option value={3}>3x de R$ {(total / 3).toFixed(2)} (Sem juros)</option>
-                        </select>
-                      </div>
+                    <div
+                      style={{
+                        background: '#f0fdf4',
+                        border: '1px solid #bbf7d0',
+                        padding: 16,
+                        borderRadius: 12,
+                        marginBottom: 20,
+                        fontSize: 12.5,
+                        color: '#166534',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      💳 Ao clicar em finalizar, você será redirecionado para o ambiente 100%
+                      seguro do <strong>Mercado Pago</strong> para inserir os dados do cartão e
+                      escolher o parcelamento.
                     </div>
                   )}
 
-                  <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 16, marginBottom: 20 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#6b7280', marginBottom: 6 }}>
+                  <div
+                    style={{
+                      borderTop: '1px solid #e5e7eb',
+                      paddingTop: 16,
+                      marginBottom: 20,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: 13,
+                        color: '#6b7280',
+                        marginBottom: 6,
+                      }}
+                    >
                       <span>Subtotal:</span>
                       <span>{fmt(subtotal)}</span>
                     </div>
 
                     {valorDesconto > 0 && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#15803d', fontWeight: 700, marginBottom: 6 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          fontSize: 13,
+                          color: '#15803d',
+                          fontWeight: 700,
+                          marginBottom: 6,
+                        }}
+                      >
                         <span>Desconto Cupom ({cupomAplicado?.codigo}):</span>
                         <span>- {fmt(valorDesconto)}</span>
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: 13,
+                        color: '#6b7280',
+                        marginBottom: 12,
+                      }}
+                    >
                       <span>Frete ({freteSelecionado?.nome || 'A calcular'}):</span>
                       <span>
                         {isFreteSelecionadoGratis ? (
                           <strong style={{ color: '#15803d' }}>
-                            Grátis {freteGratisPorValor ? '(Promoção R$ 129)' : `(Cupom ${cupomAplicado?.codigo})`}
+                            Grátis{' '}
+                            {freteGratisPorValor
+                              ? '(Promoção R$ 129)'
+                              : `(Cupom ${cupomAplicado?.codigo})`}
                           </strong>
                         ) : valorFrete > 0 ? (
                           fmt(valorFrete)
+                        ) : freteSelecionado ? (
+                          'Grátis'
                         ) : (
-                          freteSelecionado ? 'Grátis' : 'A calcular'
+                          'A calcular'
                         )}
                       </span>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 17, fontWeight: 900, color: '#0d2410', borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: 17,
+                        fontWeight: 900,
+                        color: '#0d2410',
+                        borderTop: '1px solid #e5e7eb',
+                        paddingTop: 12,
+                      }}
+                    >
                       <span>Total:</span>
                       <span style={{ color: '#15803d' }}>{fmt(total)}</span>
                     </div>
@@ -804,7 +1543,7 @@ export default function CarrinhoPage() {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: 8,
-                      boxShadow: '0 4px 12px rgba(21, 128, 61, 0.25)'
+                      boxShadow: '0 4px 12px rgba(21, 128, 61, 0.25)',
                     }}
                   >
                     {loadingCheckout ? (
@@ -819,12 +1558,9 @@ export default function CarrinhoPage() {
                   </button>
                 </form>
               </div>
-
             </div>
-
           </div>
         )}
-
       </div>
     </div>
   );
