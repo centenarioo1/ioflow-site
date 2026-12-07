@@ -897,8 +897,7 @@ export default function CarrinhoPage() {
                     color: '#0d2410',
                   }}
                 >
-                  <Truck size={16} color="#15803d" /> Opções de Entrega (Melhor Envio - 4 Mais
-                  Baratas)
+                  <Truck size={16} color="#15803d" /> Opções de Entrega
                 </h3>
                 <form onSubmit={handleCalcularFrete} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                   <input
@@ -1289,7 +1288,7 @@ export default function CarrinhoPage() {
                 <form onSubmit={handleAplicarCupom} style={{ display: 'flex', gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Digite seu cupom (Ex: BIOMAIS5 ou FRETEGRATIS)"
+                    placeholder="Digite seu cupom"
                     value={cupomInput}
                     onChange={(e) => setCupomInput(e.target.value)}
                     style={{
