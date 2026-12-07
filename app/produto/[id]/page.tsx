@@ -3,7 +3,16 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
+import {
+  ChevronRight,
+  FlaskConical,
+  Droplets,
+  CheckCircle2,
+  Lightbulb,
+  BookOpen,
+  Calculator,
+  Layers,
+} from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import {
   products as fallbackProducts,
@@ -11,6 +20,7 @@ import {
   getProdutoPorSlug,
   type Product,
 } from '@/lib/products';
+import { getProductSpec } from '@/lib/productSpecs';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import CartDrawer from '@/components/CartDrawer';
@@ -123,9 +133,11 @@ export async function generateMetadata({
     };
   }
 
+  const spec = getProductSpec(product.id, product.category || product.categoria);
   const canonical = `${BASE_URL}/produto/${product.id}`;
   const titleBase = product.nome.length > 52 ? `${product.nome.slice(0, 49)}...` : product.nome;
-  const description = (product.descricaoCurta || product.description || '').slice(0, 158);
+  const rawDesc = spec.resumoTecnico || product.descricaoCurta || product.description || '';
+  const description = rawDesc.slice(0, 158);
   const ogImage = toAbsoluteUrl(product.imagens?.[0] || '');
 
   return {
@@ -161,6 +173,7 @@ export default async function ProdutoPage({
     notFound();
   }
 
+  const spec = getProductSpec(product.id, product.category || product.categoria);
   const canonicalUrl = `${BASE_URL}/produto/${product.id}`;
   const imageUrl = toAbsoluteUrl(product.imagens?.[0] || '');
   const precos = product.variants.map((v) => v.price).filter((p) => p > 0);
@@ -171,7 +184,7 @@ export default async function ProdutoPage({
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.nome,
-    description: product.descricao || product.description,
+    description: `${product.descricao || product.description} ${spec.resumoTecnico}`.trim(),
     image: [imageUrl],
     sku: product.id,
     brand: {
@@ -265,6 +278,330 @@ export default async function ProdutoPage({
         </nav>
 
         <ProductDetailClient product={product} />
+
+        {/* DESCRIÇÃO TÉCNICA COMPLETA, COMPOSIÇÃO & MODO DE USO (HTML NO SERVIDOR) */}
+        <section
+          aria-label="Especificações e Modo de Uso"
+          style={{
+            marginTop: 42,
+            background: '#fffdf7',
+            border: '2.5px solid #141812',
+            boxShadow: '6px 6px 0 #141812',
+            borderRadius: 16,
+            padding: '28px 24px',
+          }}
+        >
+          <div style={{ marginBottom: 24, borderBottom: '2px dashed #141812', paddingBottom: 18 }}>
+            <span
+              style={{
+                display: 'inline-block',
+                fontSize: 10.5,
+                fontWeight: 900,
+                textTransform: 'uppercase',
+                letterSpacing: '0.07em',
+                background: '#65c928',
+                color: '#141812',
+                border: '1.5px solid #141812',
+                padding: '3px 10px',
+                borderRadius: 6,
+                marginBottom: 8,
+              }}
+            >
+              Ficha Técnica &amp; Manejo
+            </span>
+            <h2
+              style={{
+                fontSize: 'clamp(20px, 2.6vw, 26px)',
+                fontWeight: 900,
+                color: '#141812',
+                margin: '0 0 10px',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              Sobre o {product.nome}
+            </h2>
+            <p
+              style={{
+                fontSize: 14.5,
+                color: '#3f3b32',
+                lineHeight: 1.7,
+                margin: 0,
+                fontWeight: 500,
+              }}
+            >
+              {spec.resumoTecnico}
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+              gap: 22,
+              marginBottom: 24,
+            }}
+          >
+            {/* COMPOSIÇÃO */}
+            <div
+              style={{
+                background: '#f6f1e4',
+                border: '2px solid #141812',
+                borderRadius: 12,
+                padding: '18px 20px',
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: 15,
+                  fontWeight: 900,
+                  color: '#141812',
+                  margin: '0 0 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <FlaskConical size={18} color="#15803d" /> Composição &amp; Garantias
+              </h3>
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}
+              >
+                {spec.composicao.map((item, idx) => (
+                  <li
+                    key={idx}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 8,
+                      fontSize: 13.5,
+                      color: '#292524',
+                      lineHeight: 1.5,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <CheckCircle2 size={15} color="#15803d" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* PARÂMETROS TÉCNICOS */}
+            <div
+              style={{
+                background: '#f6f1e4',
+                border: '2px solid #141812',
+                borderRadius: 12,
+                padding: '18px 20px',
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: 15,
+                  fontWeight: 900,
+                  color: '#141812',
+                  margin: '0 0 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <Layers size={18} color="#15803d" /> Parâmetros de Cultivo
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {spec.parametros.map((param, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      borderBottom: idx < spec.parametros.length - 1 ? '1px dashed #a8a29e' : 'none',
+                      paddingBottom: idx < spec.parametros.length - 1 ? 8 : 0,
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'block',
+                        fontSize: 11,
+                        fontWeight: 900,
+                        textTransform: 'uppercase',
+                        color: '#57534e',
+                      }}
+                    >
+                      {param.label}
+                    </span>
+                    <strong style={{ fontSize: 13.5, color: '#141812', fontWeight: 800 }}>
+                      {param.valor}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* MODO DE USO E DOSAGEM */}
+          <div
+            style={{
+              background: '#ffffff',
+              border: '2px solid #141812',
+              borderRadius: 12,
+              padding: '20px',
+              marginBottom: 22,
+            }}
+          >
+            <h3
+              style={{
+                fontSize: 16,
+                fontWeight: 900,
+                color: '#141812',
+                margin: '0 0 14px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <Droplets size={18} color="#0284c7" /> Modo de Uso &amp; Dosagem Recomendada
+            </h3>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gap: 14,
+              }}
+            >
+              {spec.modoDeUso.map((passo, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background: '#faf6ec',
+                    border: '1.5px solid #141812',
+                    borderRadius: 10,
+                    padding: '14px',
+                  }}
+                >
+                  <strong
+                    style={{
+                      display: 'block',
+                      fontSize: 13.5,
+                      fontWeight: 900,
+                      color: '#15803d',
+                      marginBottom: 6,
+                    }}
+                  >
+                    {idx + 1}. {passo.titulo}
+                  </strong>
+                  <p style={{ fontSize: 13, color: '#3f3b32', lineHeight: 1.55, margin: 0, fontWeight: 500 }}>
+                    {passo.instrucao}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* INDICADO PARA + DICA TÉCNICA */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 16,
+              alignItems: 'stretch',
+            }}
+          >
+            <div
+              style={{
+                background: '#f6f1e4',
+                border: '1.5px solid #141812',
+                borderRadius: 12,
+                padding: '16px 18px',
+              }}
+            >
+              <h3 style={{ fontSize: 13.5, fontWeight: 900, color: '#141812', margin: '0 0 10px', textTransform: 'uppercase' }}>
+                Indicado Para
+              </h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {spec.indicadoPara.map((ind, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      background: '#fffdf7',
+                      color: '#141812',
+                      border: '1.5px solid #141812',
+                      borderRadius: 7,
+                      padding: '4px 10px',
+                    }}
+                  >
+                    ✓ {ind}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: '#0f2314',
+                color: '#f6f1e4',
+                border: '2px solid #141812',
+                borderRadius: 12,
+                padding: '16px 18px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 12,
+              }}
+            >
+              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <Lightbulb size={18} color="#f59e0b" style={{ flexShrink: 0, marginTop: 2 }} />
+                <p style={{ fontSize: 13, lineHeight: 1.55, margin: 0, fontWeight: 600 }}>
+                  <strong style={{ color: '#f59e0b' }}>Dica Técnica BIOFLOW®: </strong>
+                  {spec.dicaTecnica}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <Link
+                  href="/guia-cultivo"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 12,
+                    fontWeight: 900,
+                    background: '#65c928',
+                    color: '#141812',
+                    padding: '6px 12px',
+                    borderRadius: 7,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <BookOpen size={14} /> Tabela de Cultivo
+                </Link>
+                <Link
+                  href="/calculadora"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 12,
+                    fontWeight: 900,
+                    background: '#f59e0b',
+                    color: '#141812',
+                    padding: '6px 12px',
+                    borderRadius: 7,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <Calculator size={14} /> Calculadora de Dose
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* PRODUTOS RELACIONADOS (LINKAGEM INTERNA REAL) */}
         {relacionados.length > 0 && (
