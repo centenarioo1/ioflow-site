@@ -283,10 +283,51 @@ const TABELAS_POR_SUBSTRATO: Record<TipoSubstrato, {
   }
 };
 
+
+const PRODUTOS_RECOMENDADOS_GUIA: Record<
+  TipoSubstrato,
+  { titulo: string; itens: { id: string; nome: string; papel: string }[] }
+> = {
+  inerte: {
+    titulo: 'Insumos Recomendados para Cultivo Inerte (50/50)',
+    itens: [
+      { id: '23599409706', nome: 'Substrato Fibra de Coco e Perlita (50/50)', papel: 'Substrato Inerte' },
+      { id: '58206317707', nome: 'Bio-Start® Enraizador', papel: 'Enraizamento' },
+      { id: '58256489886', nome: 'Bio-Green® Vegetação', papel: 'Vegetativo' },
+      { id: '58256489392', nome: 'Bio-Potassium® Flores e Frutos', papel: 'Floração' },
+      { id: '58256234535', nome: 'Bio-Inoculante (EM-1)', papel: 'Microbiologia' },
+      { id: '58206330358', nome: 'Bio-Melaço de Cana BIOFLOW®', papel: 'Alimento EM-1' },
+    ],
+  },
+  'rico-humus': {
+    titulo: 'Insumos Recomendados para Solo Rico em Húmus',
+    itens: [
+      { id: '58257070448', nome: 'Substrato Rico Húmus-Perlita-Coco', papel: 'Substrato Pronto' },
+      { id: '58256436680', nome: 'Substrato BioMix Turfa & Perlita', papel: 'Base Leve' },
+      { id: '58206771793', nome: 'Húmus de Minhoca Puro', papel: '20–30% da Mistura' },
+      { id: '58256234535', nome: 'Bio-Inoculante (EM-1)', papel: 'Microbiologia' },
+      { id: '58206330358', nome: 'Bio-Melaço de Cana BIOFLOW®', papel: 'Alimento EM-1' },
+      { id: '58256489392', nome: 'Bio-Potassium® Flores e Frutos', papel: 'Floração' },
+    ],
+  },
+  'super-solo': {
+    titulo: 'Insumos Recomendados para Super Solo Vivo',
+    itens: [
+      { id: '23299389409', nome: 'Substrato Super-Solo Completo', papel: 'Solo Vivo Pronto' },
+      { id: '58222090745', nome: 'Torta de Mamona Orgânica', papel: 'Adubo Base' },
+      { id: '58206771793', nome: 'Húmus de Minhoca Puro', papel: 'Microbiologia' },
+      { id: '58256234535', nome: 'Bio-Inoculante (EM-1)', papel: 'Ativação Biológica' },
+      { id: '58206330358', nome: 'Bio-Melaço de Cana BIOFLOW®', papel: 'Alimento EM-1' },
+      { id: '58256489392', nome: 'Bio-Potassium® Flores e Frutos', papel: 'Floração Plena' },
+    ],
+  },
+};
+
 export default function GuiaCultivoPage() {
   const [substratoAtivo, setSubstratoAtivo] = useState<TipoSubstrato>('inerte');
 
   const tabelaAtual = TABELAS_POR_SUBSTRATO[substratoAtivo];
+  const recomendadosAtuais = PRODUTOS_RECOMENDADOS_GUIA[substratoAtivo];
 
   return (
     <div style={{ background: '#f8f6f0', minHeight: '100vh', paddingTop: 102, fontFamily: "'Inter', sans-serif" }}>
@@ -482,6 +523,64 @@ export default function GuiaCultivoPage() {
             </ol>
           </div>
 
+        </div>
+
+
+        {/* LINKAGEM INTERNA PARA PRODUTOS & FERRAMENTAS */}
+        <div style={{ marginTop: 32, background: '#ffffff', borderRadius: 20, border: '1px solid #e7e2d6', padding: 24, boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+            <div>
+              <span style={{ fontSize: 11, fontWeight: 900, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Aplicação Prática
+              </span>
+              <h3 style={{ fontSize: 18, fontWeight: 900, color: '#0d2410', margin: '4px 0 0' }}>
+                {recomendadosAtuais.titulo}
+              </h3>
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link
+                href="/calculadora"
+                style={{ fontSize: 12.5, fontWeight: 800, color: '#0d2410', background: '#fef3c7', border: '1px solid #fcd34d', padding: '8px 14px', borderRadius: 10, textDecoration: 'none' }}
+              >
+                Abrir Calculadora Nutricional →
+              </Link>
+              <Link
+                href="/blog"
+                style={{ fontSize: 12.5, fontWeight: 800, color: '#15803d', background: '#dcfce7', border: '1px solid #86efac', padding: '8px 14px', borderRadius: 10, textDecoration: 'none' }}
+              >
+                Ler Enciclopédia de Substratos →
+              </Link>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+            {recomendadosAtuais.itens.map((item) => (
+              <Link
+                key={item.id}
+                href={`/produto/${item.id}`}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  padding: '14px 16px',
+                  borderRadius: 12,
+                  border: '1px solid #e5e7eb',
+                  background: '#faf8f5',
+                  textDecoration: 'none',
+                }}
+              >
+                <span style={{ fontSize: 10.5, fontWeight: 800, color: '#16a34a', textTransform: 'uppercase' }}>
+                  {item.papel}
+                </span>
+                <strong style={{ fontSize: 13.5, fontWeight: 800, color: '#0d2410', margin: '4px 0 8px', lineHeight: 1.3 }}>
+                  {item.nome}
+                </strong>
+                <span style={{ fontSize: 12, fontWeight: 800, color: '#b45309' }}>
+                  Ver produto →
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
 
       </main>

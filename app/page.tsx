@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ShoppingCart,
   Droplets,
@@ -89,25 +90,23 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
       <div
         className="hatch-subtle"
         style={{
+          position: 'relative',
           width: '100%',
           height: 185,
           backgroundColor: '#faf6ec',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
           padding: '10px',
           overflow: 'hidden',
         }}
       >
-        <img
+        <Image
           src={src}
           alt={alt}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 260px"
           onError={() => setErro(true)}
           style={{
-            maxWidth: '100%',
-            maxHeight: '100%',
             objectFit: 'contain',
-            display: 'block',
+            padding: '10px',
             filter: 'drop-shadow(3px 3px 0px rgba(20,24,18,0.18))',
           }}
         />
@@ -116,12 +115,14 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
   }
 
   return (
-    <div style={{ width: '100%', height: 160, overflow: 'hidden', background: '#e7dfd0' }}>
-      <img
+    <div style={{ position: 'relative', width: '100%', height: 160, overflow: 'hidden', background: '#e7dfd0' }}>
+      <Image
         src={src}
         alt={alt}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 260px"
         onError={() => setErro(true)}
-        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        style={{ objectFit: 'cover' }}
       />
     </div>
   );
@@ -329,7 +330,11 @@ function ProdutoCard({ p }: { p: Product }) {
         }}
         style={{ color: 'inherit', display: 'block', cursor: 'pointer' }}
       >
-        <div style={{ position: 'relative', overflow: 'hidden', borderBottom: '2px solid #141812' }}>
+        <Link
+          href={`/produto/${p.id}`}
+          onClick={(e) => e.stopPropagation()}
+          style={{ display: 'block', position: 'relative', overflow: 'hidden', borderBottom: '2px solid #141812', textDecoration: 'none' }}
+        >
           <ImagemProduto src={p.imagens?.[0] || ''} alt={p.nome} categoria={p.categoria} />
 
           {p.fase && (
@@ -384,7 +389,7 @@ function ProdutoCard({ p }: { p: Product }) {
               Esgotado
             </span>
           )}
-        </div>
+        </Link>
 
         <div style={{ padding: '12px 14px 4px' }}>
           <h3
@@ -397,7 +402,13 @@ function ProdutoCard({ p }: { p: Product }) {
               letterSpacing: '-0.01em',
             }}
           >
-            {p.nome}
+            <Link
+              href={`/produto/${p.id}`}
+              onClick={(e) => e.stopPropagation()}
+              style={{ color: 'inherit', textDecoration: 'none' }}
+            >
+              {p.nome}
+            </Link>
           </h3>
           <p
             style={{
@@ -439,6 +450,19 @@ function ProdutoCard({ p }: { p: Product }) {
           >
             {expandido ? '▲ Ver menos' : '▼ Ler descrição completa'}
           </button>
+          <Link
+            href={`/produto/${p.id}`}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              fontSize: 10.5,
+              fontWeight: 900,
+              color: '#141812',
+              marginLeft: 10,
+              textDecoration: 'underline',
+            }}
+          >
+            Ver página →
+          </Link>
         </div>
       </div>
 
@@ -721,7 +745,6 @@ export default function HomePage() {
       }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
         .paper-bg {
           background-image:
@@ -1058,6 +1081,7 @@ export default function HomePage() {
           >
             <div
               style={{
+                position: 'relative',
                 border: '1.5px solid #141812',
                 borderRadius: 8,
                 overflow: 'hidden',
@@ -1069,11 +1093,15 @@ export default function HomePage() {
               }}
             >
               {!heroImgErro ? (
-                <img
+                <Image
                   src="/images/hero-bioflow-hachurado.png"
                   alt="Ecossistema Organomineral BIOFLOW em gravura hachurada"
+                  fill
+                  priority
+                  fetchPriority="high"
+                  sizes="(max-width: 768px) 100vw, 540px"
                   onError={() => setHeroImgErro(true)}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  style={{ objectFit: 'cover' }}
                 />
               ) : (
                 <div className="hatch-subtle" style={{ padding: 24, textAlign: 'center' }}>
@@ -1124,9 +1152,11 @@ export default function HomePage() {
                   flexShrink: 0,
                 }}
               >
-                <img
+                <Image
                   src="/images/selo-organomineral-hachurado.png"
                   alt="Selo Organomineral BIOFLOW"
+                  width={72}
+                  height={72}
                   onError={() => setSeloImgErro(true)}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
@@ -1336,11 +1366,14 @@ export default function HomePage() {
                   background: '#0f1f14',
                 }}
               >
-                <img
+                <Image
                   src="/images/banner-triade-hachurado.png"
                   alt="Tríade Bio-Start, Bio-Green e Bio-Potassium em gravura hachurada"
+                  width={640}
+                  height={360}
+                  sizes="(max-width: 768px) 100vw, 480px"
                   onError={() => setTriadeImgErro(true)}
-                  style={{ width: '100%', display: 'block', objectFit: 'cover' }}
+                  style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }}
                 />
               </div>
             )}

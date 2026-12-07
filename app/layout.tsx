@@ -3,11 +3,85 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
+
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://biofloworganicos.com.br').replace(/\/$/, '');
 
 export const metadata: Metadata = {
-  title: 'BIOFLOW® | Substratos & Nutrição Vegetal',
-  description: 'Substratos aerados, nutrientes líquidos e adubos orgânicos de alta performance.',
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: 'BIOFLOW® | Substratos & Nutrição Vegetal',
+    template: '%s | BIOFLOW',
+  },
+  description:
+    'Substratos aerados, nutrientes líquidos organominerais com EM1 e adubos orgânicos de alta performance para solo vivo e hidroponia.',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    url: BASE_URL,
+    siteName: 'BIOFLOW Orgânicos',
+    title: 'BIOFLOW® | Substratos & Nutrição Vegetal',
+    description:
+      'Substratos aerados, nutrientes líquidos organominerais com EM1 e adubos orgânicos de alta performance para solo vivo e hidroponia.',
+    images: [
+      {
+        url: `${BASE_URL}/images/hero-bioflow-hachurado.png`,
+        width: 1200,
+        height: 630,
+        alt: 'BIOFLOW Nutrição Organomineral de Precisão',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BIOFLOW® | Substratos & Nutrição Vegetal',
+    description:
+      'Substratos aerados, nutrientes líquidos organominerais com EM1 e adubos orgânicos de alta performance.',
+    images: [`${BASE_URL}/images/hero-bioflow-hachurado.png`],
+  },
+};
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${BASE_URL}/#organization`,
+  name: 'BIOFLOW Orgânicos',
+  url: BASE_URL,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${BASE_URL}/images/selo-organomineral-hachurado.png`,
+  },
+  email: 'contato@biofloworganics.com.br',
+  description:
+    'Nutrição organomineral de precisão, biologia ativa com EM1 e substratos calibrados para horticultura intensiva, solo vivo e hidroponia.',
+  areaServed: 'BR',
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${BASE_URL}/#website`,
+  url: BASE_URL,
+  name: 'BIOFLOW Orgânicos',
+  inLanguage: 'pt-BR',
+  publisher: {
+    '@id': `${BASE_URL}/#organization`,
+  },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${BASE_URL}/produtos?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
 };
 
 export default function RootLayout({
@@ -17,7 +91,21 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

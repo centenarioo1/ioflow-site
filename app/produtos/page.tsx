@@ -4,6 +4,8 @@
 export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { ShoppingCart, Check, Search } from 'lucide-react';
 import { products as fallbackProdutos, categorias, Product, ProductVariant } from '@/lib/products';
@@ -235,15 +237,16 @@ function CatalogoContent() {
                 }}
               >
                 <div>
-                  <div style={{ height: 160, background: '#f0ece4', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                    <img
-                      src={p.imagens?.at(0) || ''}
-                      alt={p.nome}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
+                  <Link href={`/produto/${p.id}`} style={{ height: 160, background: '#f0ece4', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', textDecoration: 'none' }}>
+                    {p.imagens?.at(0) && (
+                      <Image
+                        src={p.imagens.at(0) || ''}
+                        alt={p.nome}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 260px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    )}
                     {p.fase && (
                       <span style={{ position: 'absolute', top: 10, left: 10, background: 'rgba(13,36,16,0.85)', color: '#ffffff', fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 999 }}>
                         {p.fase}
@@ -254,11 +257,13 @@ function CatalogoContent() {
                         -{desconto}%
                       </span>
                     )}
-                  </div>
+                  </Link>
 
                   <div style={{ padding: '14px 16px 8px' }}>
                     <h3 style={{ fontSize: 15, fontWeight: 900, color: '#132e13', margin: '0 0 4px', lineHeight: 1.3 }}>
-                      {p.nome}
+                      <Link href={`/produto/${p.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {p.nome}
+                      </Link>
                     </h3>
                     <p style={{ fontSize: 12, color: '#635b4d', lineHeight: 1.45, margin: 0, minHeight: 36, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {p.descricaoCurta}

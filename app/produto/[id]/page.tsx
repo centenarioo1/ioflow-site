@@ -1,206 +1,333 @@
-// app/produtos/page.tsx
-'use client';
-
-import React, { useState, useEffect, Suspense } from 'react';
+// app/produto/[id]/page.tsx
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { ShoppingCart, Check, Search } from 'lucide-react';
-import { produtos, categorias } from '@/lib/products';
-import { useCartStore } from '@/store/useCartStore';
+import { notFound } from 'next/navigation';
+import { ChevronRight } from 'lucide-react';
+import { prisma } from '@/lib/prisma';
+import {
+  products as fallbackProducts,
+  getProdutoPorId,
+  getProdutoPorSlug,
+  type Product,
+} from '@/lib/products';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import CartDrawer from '@/components/CartDrawer';
 import TrustBar from '@/components/TrustBar';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import ProductDetailClient from './ProductDetailClient';
 
-function CatalogoContent() {
-  const searchParams = useSearchParams();
-  const catUrl = searchParams.get('cat');
+export const revalidate = 300;
 
-  const [categoriaAtiva, setCategoriaAtiva] = useState<string>(catUrl || 'todos');
-  const [busca, setBusca] = useState('');
-  const [adicionadoId, setAdicionadoId] = useState<string | null>(null);
-  const { addToCart } = useCartStore();
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://biofloworganicos.com.br').replace(/\/$/, '');
 
-  useEffect(() => {
-    if (catUrl) {
-      setCategoriaAtiva(catUrl);
-    }
-  }, [catUrl]);
+const INFO_CATEGORIA_MAP: Record<
+  string,
+  { categoria: Product['categoria']; fase: string; acento: string }
+> = {
+  substratos: { categoria: 'substrato', fase: 'Substrato', acento: '#65c928' },
+  condicionadores: { categoria: 'substrato', fase: 'Aeração & Drenagem', acento: '#38bdf8' },
+  fertilizantes: { categoria: 'nutriente', fase: 'Nutrição Líquida', acento: '#f59e0b' },
+  adubos: { categoria: 'emenda', fase: 'Adubo Orgânico', acento: '#fb923c' },
+  minerais: { categoria: 'mineral', fase: 'Insumo Mineral', acento: '#d946ef' },
+};
 
-  const produtosFiltrados = produtos.filter((p) => {
-    const matchCat = categoriaAtiva === 'todos' ? true : p.categoria === categoriaAtiva;
-    const matchBusca =
-      p.nome.toLowerCase().includes(busca.toLowerCase()) ||
-      p.descricaoCurta.toLowerCase().includes(busca.toLowerCase()) ||
-      p.tags.some((t) => t.toLowerCase().includes(busca.toLowerCase()));
-    return matchCat && matchBusca;
-  });
-
-  const handleComprar = (p: typeof produtos[0]) => {
-    addToCart({ id: p.id, name: p.nome, price: p.preco, quantity: 1 });
-    setAdicionadoId(p.id);
-    setTimeout(() => setAdicionadoId(null), 1400);
-  };
-
-  return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 20px 80px' }}>
-      
-      {/* BARRA DE PESQUISA & ABAS */}
-      <div style={{ marginBottom: 36 }}>
-        <div style={{ position: 'relative', maxWidth: 500, margin: '0 auto 24px' }}>
-          <Search size={18} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#9a8e78' }} />
-          <input
-            type="text"
-            placeholder="Buscar por nome, fertilizante, perlita, húmus..."
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '12px 14px 12px 42px',
-              borderRadius: 12,
-              border: '1.5px solid #ece8e0',
-              background: '#ffffff',
-              fontSize: 14,
-              outline: 'none',
-            }}
-          />
-        </div>
-
-        {/* CATEGORIAS */}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {categorias.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setCategoriaAtiva(cat.id)}
-              style={{
-                padding: '8px 18px',
-                borderRadius: 999,
-                border: 'none',
-                cursor: 'pointer',
-                fontWeight: 700,
-                fontSize: 13,
-                background: categoriaAtiva === cat.id ? '#132e13' : '#ffffff',
-                color: categoriaAtiva === cat.id ? '#ffffff' : '#6b6355',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
-                transition: 'all 0.2s',
-              }}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* GRID DE PRODUTOS */}
-      {produtosFiltrados.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#ffffff', borderRadius: 16 }}>
-          <p style={{ fontSize: 16, fontWeight: 700, color: '#1a3d1a', margin: '0 0 6px' }}>Nenhum produto encontrado.</p>
-          <p style={{ fontSize: 13, color: '#9a8e78', margin: 0 }}>Tente buscar outro termo ou selecione todas as categorias.</p>
-        </div>
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 18 }}>
-          {produtosFiltrados.map((p) => {
-            const isAdded = adicionadoId === p.id;
-
-            return (
-              <div
-                key={p.id}
-                style={{
-                  background: '#ffffff',
-                  borderRadius: 16,
-                  border: '1px solid #ece8e0',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
-                }}
-              >
-                <Link href={`/produto/${p.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <div style={{ height: 160, background: '#f0ece4', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                    <img
-                      src={p.imagens[0]}
-                      alt={p.nome}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                    {p.fase && (
-                      <span style={{ position: 'absolute', top: 10, left: 10, background: 'rgba(13,36,16,0.85)', color: '#ffffff', fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 999 }}>
-                        {p.fase}
-                      </span>
-                    )}
-                  </div>
-
-                  <div style={{ padding: '14px 16px 8px' }}>
-                    <h3 style={{ fontSize: 15, fontWeight: 900, color: '#132e13', margin: '0 0 4px' }}>
-                      {p.nome}
-                    </h3>
-                    <p style={{ fontSize: 11, fontWeight: 700, color: '#9a8e78', textTransform: 'uppercase', margin: '0 0 8px' }}>
-                      {p.subtitulo}
-                    </p>
-                    <p style={{ fontSize: 12, color: '#635b4d', lineHeight: 1.45, margin: 0, minHeight: 36 }}>
-                      {p.descricaoCurta}
-                    </p>
-                  </div>
-                </Link>
-
-                <div style={{ padding: '12px 16px 16px', borderTop: '1px solid #f8f6f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div>
-                    <span style={{ fontSize: 10, color: '#9a8e78', display: 'block' }}>Preço à vista</span>
-                    <span style={{ fontSize: 18, fontWeight: 900, color: '#132e13' }}>
-                      R$ {p.preco.toFixed(2).replace('.', ',')}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => handleComprar(p)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '8px 14px',
-                      borderRadius: 10,
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontWeight: 800,
-                      fontSize: 12,
-                      background: isAdded ? '#22c55e' : (p.acento || '#d4a843'),
-                      color: isAdded ? '#ffffff' : '#132e13',
-                      transition: 'all 0.2s',
-                    }}
-                  >
-                    {isAdded ? <><Check size={14} /> Adicionado</> : <><ShoppingCart size={14} /> Comprar</>}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+function toAbsoluteUrl(pathOrUrl: string): string {
+  const clean = String(pathOrUrl || '').trim();
+  if (!clean) return `${BASE_URL}/images/hero-bioflow-hachurado.png`;
+  if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+  return `${BASE_URL}${clean.startsWith('/') ? '' : '/'}${clean}`;
 }
 
-export default function ProdutosPage() {
+async function buscarProduto(idOrSlug: string): Promise<Product | null> {
+  try {
+    const dbProd = await prisma.product.findFirst({
+      where: {
+        ativo: true,
+        OR: [{ id: idOrSlug }, { slug: idOrSlug }],
+      },
+      include: {
+        variants: { where: { ativo: true } },
+      },
+    });
+
+    if (dbProd && dbProd.variants.length > 0) {
+      const info = INFO_CATEGORIA_MAP[dbProd.category] || {
+        categoria: 'substrato',
+        fase: 'Produto',
+        acento: '#65c928',
+      };
+      const sortedVariants = [...dbProd.variants].sort((a, b) => {
+        const wA = Number(a.weight || 0);
+        const wB = Number(b.weight || 0);
+        if (wA > 0 && wB > 0 && wA !== wB) return wA - wB;
+        return a.price - b.price;
+      });
+      const disponiveis = sortedVariants.filter((v) => v.stock > 0);
+      const base = disponiveis.length > 0 ? disponiveis : sortedVariants;
+      const maisBarata = base[0] || sortedVariants[0];
+      const estoqueTotal = sortedVariants.reduce((acc, v) => acc + v.stock, 0);
+
+      return {
+        id: dbProd.id,
+        slug: dbProd.slug,
+        name: dbProd.name,
+        nome: dbProd.name,
+        category: dbProd.category as Product['category'],
+        categoria: info.categoria,
+        subtitulo: sortedVariants.map((v) => v.size).join(' · '),
+        description: dbProd.description,
+        descricao: dbProd.description,
+        descricaoCurta: dbProd.description,
+        features: dbProd.features,
+        tags: [...dbProd.features, info.fase, dbProd.category],
+        images: dbProd.images,
+        imagens: dbProd.images,
+        variants: sortedVariants.map((v) => ({
+          id: v.id,
+          size: v.size,
+          price: v.price,
+          originalPrice: v.originalPrice,
+          stock: v.stock,
+          weight: v.weight,
+          dimensions: { height: v.height, width: v.width, length: v.length },
+        })),
+        preco: maisBarata ? maisBarata.price : 0,
+        precoOriginal: maisBarata ? maisBarata.originalPrice : 0,
+        fase: info.fase,
+        acento: info.acento,
+        estoque: estoqueTotal,
+        emEstoque: estoqueTotal > 0,
+      };
+    }
+  } catch (err) {
+    console.warn('[Produto Page] Erro ao buscar produto no Supabase, usando fallback:', err);
+  }
+
+  return getProdutoPorId(idOrSlug) || getProdutoPorSlug(idOrSlug) || null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const product = await buscarProduto(id);
+
+  if (!product) {
+    return {
+      title: 'Produto não encontrado',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const canonical = `${BASE_URL}/produto/${product.id}`;
+  const titleBase = product.nome.length > 52 ? `${product.nome.slice(0, 49)}...` : product.nome;
+  const description = (product.descricaoCurta || product.description || '').slice(0, 158);
+  const ogImage = toAbsoluteUrl(product.imagens?.[0] || '');
+
+  return {
+    title: { absolute: `${titleBase} | BIOFLOW` },
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: 'website',
+      url: canonical,
+      title: `${product.nome} | BIOFLOW`,
+      description,
+      siteName: 'BIOFLOW Orgânicos',
+      images: [{ url: ogImage, alt: product.nome }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${product.nome} | BIOFLOW`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
+
+export default async function ProdutoPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const product = await buscarProduto(id);
+
+  if (!product) {
+    notFound();
+  }
+
+  const canonicalUrl = `${BASE_URL}/produto/${product.id}`;
+  const imageUrl = toAbsoluteUrl(product.imagens?.[0] || '');
+  const precos = product.variants.map((v) => v.price).filter((p) => p > 0);
+  const menorPreco = precos.length > 0 ? Math.min(...precos) : product.preco;
+  const maiorPreco = precos.length > 0 ? Math.max(...precos) : product.preco;
+
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.nome,
+    description: product.descricao || product.description,
+    image: [imageUrl],
+    sku: product.id,
+    brand: {
+      '@type': 'Brand',
+      name: 'BIOFLOW',
+    },
+    offers:
+      precos.length > 1
+        ? {
+            '@type': 'AggregateOffer',
+            url: canonicalUrl,
+            priceCurrency: 'BRL',
+            lowPrice: menorPreco.toFixed(2),
+            highPrice: maiorPreco.toFixed(2),
+            offerCount: product.variants.length,
+            availability: product.emEstoque
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+          }
+        : {
+            '@type': 'Offer',
+            url: canonicalUrl,
+            priceCurrency: 'BRL',
+            price: menorPreco.toFixed(2),
+            availability: product.emEstoque
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+          },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: BASE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Produtos', item: `${BASE_URL}/produtos` },
+      { '@type': 'ListItem', position: 3, name: product.nome, item: canonicalUrl },
+    ],
+  };
+
+  const relacionados = fallbackProducts
+    .filter((p) => p.id !== product.id && p.categoria === product.categoria)
+    .slice(0, 4);
+
   return (
-    <div style={{ fontFamily: "'Inter', sans-serif", background: '#f7f3ed', minHeight: '100vh', paddingTop: 64 }}>
+    <div style={{ background: '#f6f1e4', minHeight: '100vh', color: '#141812', paddingTop: 104 }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+
       <SiteHeader />
+      <CartDrawer />
 
-      {/* HERO */}
-      <div style={{ background: 'linear-gradient(135deg, #07150a 0%, #0d2410 100%)', color: 'white', padding: '60px 20px 40px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: 'clamp(26px, 4vw, 36px)', fontWeight: 900, margin: '0 0 8px' }}>
-          Catálogo Oficial BIOFLOW®
-        </h1>
-        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
-          Nutrientes líquidos, substratos aerados e adubos orgânicos fracionados.
-        </p>
-      </div>
+      <main style={{ maxWidth: 1120, margin: '0 auto', padding: '28px 18px 64px' }}>
+        {/* BREADCRUMB HTML RASTREÁVEL */}
+        <nav
+          aria-label="Breadcrumb"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            flexWrap: 'wrap',
+            fontSize: 12.5,
+            fontWeight: 700,
+            color: '#57534e',
+            marginBottom: 22,
+          }}
+        >
+          <Link href="/" style={{ color: '#15803d', textDecoration: 'none' }}>
+            Início
+          </Link>
+          <ChevronRight size={14} />
+          <Link
+            href={`/produtos?cat=${product.categoria}`}
+            style={{ color: '#15803d', textDecoration: 'none' }}
+          >
+            {product.fase || 'Produtos'}
+          </Link>
+          <ChevronRight size={14} />
+          <span style={{ color: '#141812' }}>{product.nome}</span>
+        </nav>
 
-      <Suspense fallback={<div style={{ textAlign: 'center', padding: 40 }}>Carregando produtos...</div>}>
-        <CatalogoContent />
-      </Suspense>
+        <ProductDetailClient product={product} />
+
+        {/* PRODUTOS RELACIONADOS (LINKAGEM INTERNA REAL) */}
+        {relacionados.length > 0 && (
+          <section style={{ marginTop: 56 }}>
+            <h2
+              style={{
+                fontSize: 20,
+                fontWeight: 900,
+                color: '#141812',
+                margin: '0 0 18px',
+              }}
+            >
+              Produtos Relacionados
+            </h2>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
+                gap: 16,
+              }}
+            >
+              {relacionados.map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={`/produto/${rel.id}`}
+                  style={{
+                    background: '#fffdf7',
+                    border: '2px solid #141812',
+                    boxShadow: '4px 4px 0 #141812',
+                    borderRadius: 12,
+                    padding: 14,
+                    textDecoration: 'none',
+                    color: '#141812',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                  }}
+                >
+                  <div>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontWeight: 900,
+                        textTransform: 'uppercase',
+                        color: '#15803d',
+                      }}
+                    >
+                      {rel.fase}
+                    </span>
+                    <h3 style={{ fontSize: 14, fontWeight: 900, margin: '4px 0 6px' }}>
+                      {rel.nome}
+                    </h3>
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 900, color: '#15803d' }}>
+                    A partir de R$ {rel.preco.toFixed(2).replace('.', ',')}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
 
       <TrustBar />
       <SiteFooter />

@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
   Sprout, 
   Layers, 
@@ -163,6 +164,42 @@ const artigosData: ArtigoSubstrato[] = [
     }
   }
 ];
+
+const PRODUTOS_POR_ARTIGO: Record<
+  string,
+  { titulo: string; itens: { nome: string; subtitulo: string; href: string }[] }
+> = {
+  'fibra-coco-perlita-inerte': {
+    titulo: 'Insumos Recomendados para Cultivo Inerte (50/50)',
+    itens: [
+      { nome: 'Fibra de Coco & Perlita 50/50', subtitulo: 'Substrato base inerte lavado', href: '/produto/23599409706' },
+      { nome: 'PLUG Enraizador Lã de Rocha', subtitulo: 'Mudas e clones estéreis', href: '/produto/58224280842' },
+      { nome: 'Bio-Start® (Enraizamento)', subtitulo: 'Extrato de algas marinhas', href: '/produto/58206317707' },
+      { nome: 'Bio-Green® (Vegetação)', subtitulo: 'Organomineral rico em N', href: '/produto/58256489886' },
+      { nome: 'Bio-Potassium® (Floração)', subtitulo: 'Potássio e bioativadores', href: '/produto/58256489392' },
+    ],
+  },
+  'substrato-rico-humus': {
+    titulo: 'Insumos Recomendados para Substrato Rico (-5 mL/L Veg)',
+    itens: [
+      { nome: 'Substrato Rico com Húmus', subtitulo: 'Pronto com 20% de húmus', href: '/produto/58257070448' },
+      { nome: 'Substrato BioMix', subtitulo: 'Turfa, perlita e casca de arroz', href: '/produto/58256436680' },
+      { nome: 'Húmus de Minhoca Puro', subtitulo: 'Reserva biológica natural', href: '/produto/58206771793' },
+      { nome: 'Bio-Green® (Vegetação)', subtitulo: 'Dose reduzida (-5 mL/L)', href: '/produto/58256489886' },
+      { nome: 'Bio-Potassium® (Floração)', subtitulo: 'Carga completa na floração', href: '/produto/58256489392' },
+    ],
+  },
+  'super-solo-bioflow': {
+    titulo: 'Insumos Recomendados para Super Solo Vivo (-10 mL/L Veg)',
+    itens: [
+      { nome: 'Super-Solo Completo (Solo Vivo)', subtitulo: 'Base orgânica pré-nutrida', href: '/produto/23299389409' },
+      { nome: 'Bio-Inoculante EM1', subtitulo: 'Microorganismos eficazes', href: '/produto/58256234535' },
+      { nome: 'Bio-Melaço de Cana', subtitulo: 'Alimento para a microbiota', href: '/produto/58206330358' },
+      { nome: 'Torta de Mamona Orgânica', subtitulo: 'Nitrogênio de liberação lenta', href: '/produto/58222090745' },
+      { nome: 'Bio-Potassium® (Floração)', subtitulo: 'Explosão floral e aroma', href: '/produto/58256489392' },
+    ],
+  },
+};
 
 export default function BlogClientView() {
   const [filtro, setFiltro] = useState<string>('todos');
@@ -448,16 +485,97 @@ export default function BlogClientView() {
               </div>
 
               {/* Dica de Mestre */}
-              <div style={{ padding: 12, borderRadius: 10, background: 'rgba(0,0,0,0.5)', border: '1px dashed rgba(212, 168, 67, 0.4)', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div style={{ padding: 12, borderRadius: 10, background: 'rgba(0,0,0,0.5)', border: '1px dashed rgba(212, 168, 67, 0.4)', display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 18 }}>
                 <Cpu size={16} color="#d4a843" style={{ flexShrink: 0, marginTop: 2 }} />
                 <p style={{ fontSize: 12, color: '#fef08a', margin: 0, lineHeight: 1.45 }}>
                   <strong>Dica do Cultivador:</strong> {artigoSelecionado.conteudo.dicaMestre}
                 </p>
               </div>
 
+              {/* Produtos Recomendados (Linkagem Interna HTML) */}
+              {PRODUTOS_POR_ARTIGO[artigoSelecionado.id] && (
+                <div style={{ background: 'rgba(34, 197, 94, 0.06)', border: '1px solid rgba(34, 197, 94, 0.25)', borderRadius: 12, padding: 16 }}>
+                  <h4 style={{ fontSize: 13, fontWeight: 800, color: '#4ade80', margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Sprout size={15} /> {PRODUTOS_POR_ARTIGO[artigoSelecionado.id].titulo}
+                  </h4>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 8, marginBottom: 12 }}>
+                    {PRODUTOS_POR_ARTIGO[artigoSelecionado.id].itens.map((prod) => (
+                      <Link
+                        key={prod.href}
+                        href={prod.href}
+                        style={{
+                          display: 'block',
+                          padding: '9px 11px',
+                          borderRadius: 8,
+                          background: 'rgba(0,0,0,0.35)',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 800, color: '#ffffff', marginBottom: 2 }}>
+                          {prod.nome} →
+                        </div>
+                        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
+                          {prod.subtitulo}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12 }}>
+                    <Link href="/guia-cultivo" style={{ color: '#facc15', fontWeight: 700, textDecoration: 'underline' }}>
+                      Ver tabela completa de 16 semanas
+                    </Link>
+                    <Link href="/calculadora" style={{ color: '#60a5fa', fontWeight: 700, textDecoration: 'underline' }}>
+                      Calcular dosagem na Calculadora
+                    </Link>
+                    <Link href="/produtos" style={{ color: '#4ade80', fontWeight: 700, textDecoration: 'underline' }}>
+                      Explorar catálogo completo
+                    </Link>
+                  </div>
+                </div>
+              )}
+
             </div>
           )}
 
+        </div>
+
+        {/* Hub de Links Diretos para Rastreamento & Navegação Rápida */}
+        <div style={{ marginTop: 40, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '22px 24px' }}>
+          <h3 style={{ fontSize: 15, fontWeight: 800, color: '#d4a843', margin: '0 0 12px' }}>
+            Atalhos Diretos para Produtos &amp; Ferramentas BIOFLOW®
+          </h3>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {[
+              { label: 'Fibra de Coco & Perlita 50/50', href: '/produto/23599409706' },
+              { label: 'Substrato Rico com Húmus', href: '/produto/58257070448' },
+              { label: 'Super-Solo Vivo Completo', href: '/produto/23299389409' },
+              { label: 'Substrato BioMix', href: '/produto/58256436680' },
+              { label: 'Bio-Start® Enraizador', href: '/produto/58206317707' },
+              { label: 'Bio-Green® Vegetação', href: '/produto/58256489886' },
+              { label: 'Bio-Potassium® Floração', href: '/produto/58256489392' },
+              { label: 'Guia de Cultivo (16 Semanas)', href: '/guia-cultivo' },
+              { label: 'Calculadora Nutricional', href: '/calculadora' },
+              { label: 'Catálogo Completo', href: '/produtos' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: '#e2e8f0',
+                  background: 'rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  textDecoration: 'none',
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </div>
 
       </div>
