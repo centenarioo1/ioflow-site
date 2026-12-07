@@ -90,8 +90,8 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
       },
     ],
     indicadoPara: [
-      'Cultivo orgânico indoor e outdoor',
-      'Plantas aromáticas, medicinais e ornamentais exigentes',
+      'Cultivo orgânico em vasos, varandas, jardins e estufas',
+      'Flores ornamentais, frutíferas em vaso, ervas e hortaliças',
       'Vasos médios e grandes sem necessidade de correções diárias',
     ],
     dicaTecnica:
@@ -127,8 +127,8 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
       },
     ],
     indicadoPara: [
-      'Sementeiras, clones e transplantes',
-      'Estufas e cultivo indoor',
+      'Sementeiras, mudas e transplantes',
+      'Vasos internos, varandas e estufas',
       'Montagem personalizada de Solo Rico ou Super Solo',
     ],
     dicaTecnica:
@@ -158,14 +158,14 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
         instrucao: 'Regue até escorrer cerca de 10% a 20% pelo fundo do vaso. Se a água do pratinho ultrapassar 2.400 µS/cm, faça uma rega leve com água pura.',
       },
       {
-        titulo: 'Limpeza Final (Flush)',
+        titulo: 'Limpeza Final com Água Pura',
         instrucao: 'Nas últimas 2 semanas antes da colheita, regue apenas com água pura e Bio-EM1 (5 mL/L) para consumir sais residuais.',
       },
     ],
     indicadoPara: [
       'Hidroponia passiva e sistemas de gotejamento',
       'Cultivadores que buscam crescimento acelerado e controle total de EC/pH',
-      'Cultivos indoor de alta performance',
+      'Estufas, vasos e cultivos de alta performance',
     ],
     dicaTecnica:
       'Nunca regue apenas com água pura durante o pico vegetativo ou floral no Coco Mix 50/50 — mantenha a calda calibrada em µS/cm.',
@@ -173,7 +173,7 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
 
   '58224280842': {
     resumoTecnico:
-      'Os Plugs Enraizadores de Lã de Rocha BIOFLOW® são cubos estéreis projetados para oferecer a relação exata entre retenção de água e oxigênio na fase mais sensível da planta. Facilitam a germinação uniforme de sementes e o enraizamento rápido de estacas (clones), permitindo o transplante direto para qualquer substrato ou sistema hidropônico sem causar estresse radicular.',
+      'Os Plugs Enraizadores de Lã de Rocha BIOFLOW® são cubos estéreis projetados para oferecer a relação exata entre retenção de água e oxigênio na fase mais sensível da planta. Facilitam a germinação uniforme de sementes e o enraizamento rápido de mudas e ramos (estaquia), permitindo o transplante direto para qualquer substrato ou sistema hidropônico sem causar estresse radicular.',
     composicao: [
       '100% Lã de Rocha mineral estéril de alta porosidade',
     ],
@@ -198,7 +198,7 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
     ],
     indicadoPara: [
       'Germinação de sementes',
-      'Enraizamento de clones e estacas',
+      'Enraizamento de mudas e ramos (estaquia)',
       'Sistemas hidropônicos, Coco Mix e solo vivo',
     ],
     dicaTecnica:
@@ -266,7 +266,7 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
       },
     ],
     indicadoPara: [
-      'Cultivo indoor, estufas e vasos auto-irrigáveis',
+      'Vasos internos, estufas e vasos auto-irrigáveis',
       'Cactos, suculentas, rosas do deserto e orquídeas',
       'Sementeiras e produção de mudas',
     ],
@@ -425,7 +425,7 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
       },
       {
         titulo: 'Hidroponia Semi-Orgânica',
-        instrucao: 'Adicione 10% de Bio-Húmus em misturas inertes (Coco Mix ou Perlita) para intensificar aroma e sabor.',
+        instrucao: 'Adicione 10% de Bio-Húmus em misturas inertes (Coco Mix ou Perlita) para intensificar o perfume das flores e o sabor dos frutos.',
       },
     ],
     indicadoPara: [
@@ -492,11 +492,11 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
         instrucao: 'Agite bem o frasco antes de usar. Dilua em água limpa e sem cloro seguindo a semana do ciclo (10 a 40 mL/L no cronograma oficial de 16 semanas).',
       },
       {
-        titulo: 'Mudas, Clones e Transplante',
-        instrucao: 'Aplique na rega logo após o transplante para minimizar o choque osmótico e acelerar a cabeleira radicular.',
+        titulo: 'Mudas, Ramos e Transplante',
+        instrucao: 'Aplique na rega logo após o transplante para reduzir o estresse do transplante e acelerar a formação de raízes novas e fortes.',
       },
       {
-        titulo: 'Finalização (Flush)',
+        titulo: 'Finalização com Água Pura',
         instrucao: 'Suspenda a aplicação nas semanas finais de maturação (S13 a S16).',
       },
     ],
@@ -548,7 +548,7 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
 
   '58256489392': {
     resumoTecnico:
-      'O Bio-Potassium® BIOFLOW® é um fertilizante organomineral fluido de alta densidade PK (Fósforo e Potássio) formulado para a fase de floração, engorda floral, produção de resina e intensificação de aromas e sabores. Sua combinação de Monofosfato Potássico Solúvel (KH₂PO₄), Potássio vegetal biodisponível com Silício solúvel (SiO₂) e bio-conversor carbônico garante alta solubilidade sem acúmulo salino.',
+      'O Bio-Potassium® BIOFLOW® é um fertilizante organomineral fluido de alta densidade PK (Fósforo e Potássio) formulado para a fase de floração, frutificação, firmeza de botões florais e intensificação do perfume das flores e da doçura dos frutos. Sua combinação de Monofosfato Potássico Solúvel (KH₂PO₄), Potássio vegetal biodisponível com Silício solúvel (SiO₂) e bio-conversor carbônico garante alta solubilidade sem acúmulo salino.',
     composicao: [
       'Matriz Mineral Solúvel PK Purificada (Monofosfato Potássico Solúvel — KH₂PO₄)',
       'Extrato Mineral Vegetal Purificado (Potássio biodisponível + Silício solúvel SiO₂)',
@@ -565,18 +565,18 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
         instrucao: 'Adicione à água sem cloro a partir do surgimento dos botões florais: 20 mL/L na semana 9, 40 mL/L na 10 e 60 mL/L nas semanas 11 e 12.',
       },
       {
-        titulo: 'Pico de Engorda (Semana 13)',
-        instrucao: 'Aplique a dose máxima de 80 mL/L de água para maximizar peso, densidade floral e biossíntese de terpenos.',
+        titulo: 'Pico de Floração e Frutificação (Semana 13)',
+        instrucao: 'Aplique a dose máxima de 80 mL/L de água para maximizar o tamanho, a firmeza das flores, o enchimento dos frutos e o aroma natural.',
       },
       {
-        titulo: 'Flush Final (Semanas 14-16)',
+        titulo: 'Finalização com Água Pura (Semanas 14-16)',
         instrucao: 'Suspenda o uso nas últimas 2 a 3 semanas, regando apenas com água pura para uma colheita limpa.',
       },
     ],
     indicadoPara: [
       'Floração, enchimento de frutos e maturação',
       'Todos os substratos (Inerte, Solo Rico e Super Solo em carga cheia na floração)',
-      'Frutíferas, flores ornamentais e cultivos indoor/outdoor',
+      'Frutíferas, flores ornamentais, hortas e jardins',
     ],
     dicaTecnica:
       'Mesmo em Super Solo Vivo, na floração a demanda por Potássio e Fósforo dispara — mantenha a dose cheia de Bio-Potassium® para flores firmes e aromáticas.',
@@ -644,7 +644,7 @@ export const PRODUCT_SPECS: Record<string, ProductTechSpec> = {
 
   '23499908504': {
     resumoTecnico:
-      'O Ribumin LX Technes® é um condicionador de solo e enraizador organomineral Classe "A" 100% fluido, formulado com turfas nobres ricas em ácidos húmicos e fúlvicos solúveis e enriquecido com extrato de algas. Aumenta a CTC do solo, reduz o estresse salino por acúmulo de adubos e promove explosão radicular.',
+      'O Ribumin LX Technes® é um condicionador de solo e enraizador organomineral Classe "A" 100% fluido, formulado com turfas nobres ricas em ácidos húmicos e fúlvicos solúveis e enriquecido com extrato de algas. Aumenta a CTC do solo, reduz o estresse salino por acúmulo de adubos e promove enraizamento rápido e vigoroso.',
     composicao: [
       'Ácidos Húmicos e Fúlvicos Solúveis de turfas nobres',
       'Extrato de Algas Marinhas rico em fitormônios naturais',
