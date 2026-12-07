@@ -217,6 +217,8 @@ function PrintReview({
       <img
         src={src}
         alt={`Avaliação ${index} - ${autor}`}
+        loading="lazy"
+        decoding="async"
         onError={() => setErro(true)}
         style={{ width: '100%', display: 'block', objectFit: 'cover', transition: 'transform 0.25s ease' }}
       />
@@ -731,6 +733,21 @@ export default function HomePage() {
       autor: 'Guilherme S. - Hidroponia Passiva',
       tag: 'Cliente Verificado',
       texto: 'Coco Mix 50/50 tem condutividade limpa. Resposta imediata na copa das plantas em 24h.',
+    },
+    {
+      autor: 'Rafael T. - Cultivo Indoor',
+      tag: 'Cliente Verificado',
+      texto: 'Substrato Rico manteve a umidade equilibrada sem compactar, com raízes brancas e saudáveis.',
+    },
+    {
+      autor: 'Mariana L. - Orquídeas & Flores',
+      tag: 'Cliente Verificado',
+      texto: 'Bio-Potassium junto com a perlita grossa deu muito mais firmeza e duração às florações.',
+    },
+    {
+      autor: 'Lucas P. - Horta Orgânica',
+      tag: 'Cliente Verificado',
+      texto: 'Super-Solo Completo já veio pronto para uso e simplificou toda a adubação do ciclo.',
     },
   ];
 
