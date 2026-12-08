@@ -245,6 +245,87 @@ function DashboardContent() {
     }
   }, [searchParams, email, orders]);
 
+  // 1c. Evento de Compra (purchase) para Google Ads / Tag Manager / GA4
+  useEffect(() => {
+    const statusParam = searchParams.get('status');
+    if (statusParam !== 'approved' || orders.length === 0) return;
+
+    const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
+    const targetOrder = pedidoParam
+      ? orders.find((o) => o.id === pedidoParam || o.orderNumber === pedidoParam)
+      : orders[0];
+
+    if (!targetOrder) return;
+
+    const txId = String(targetOrder.orderNumber || targetOrder.id);
+    const storageKey = `bioflow_purchase_tracked_${txId}`;
+    try {
+      if (typeof window !== 'undefined' && localStorage.getItem(storageKey)) return;
+      if (typeof window !== 'undefined') localStorage.setItem(storageKey, '1');
+    } catch {}
+
+    const orderValue = Number(targetOrder.total || 0);
+    const shippingValue = Number(targetOrder.frete || 0);
+    const mappedItems = (targetOrder.items || []).map((item, idx) => ({
+      item_id: String(item.produtoId || idx + 1),
+      item_name: String(item.nome || 'Produto BIOFLOW'),
+      item_variant: item.variacao ? String(item.variacao) : undefined,
+      price: Number(item.preco || 0),
+      quantity: Number(item.quantity || 1),
+    }));
+
+    const w = window as any;
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ ecommerce: null });
+    w.dataLayer.push({
+      event: 'purchase',
+      ecommerce: {
+        transaction_id: txId,
+        value: orderValue,
+        shipping: shippingValue,
+        currency: 'BRL',
+        coupon: targetOrder.cupom || undefined,
+        items: mappedItems,
+      },
+    });
+
+    const validOrdersCount = orders.filter(
+      (o) => o.status !== 'Cancelado' && o.status !== 'Reembolsado'
+    ).length;
+    const isNewCustomer = validOrdersCount <= 1;
+
+    const gtagFn =
+      typeof w.gtag === 'function'
+        ? w.gtag
+        : function (...args: any[]) {
+            w.dataLayer.push(args);
+          };
+
+    if (email) {
+      gtagFn('set', 'user_data', {
+        email: email.trim().toLowerCase(),
+      });
+    }
+
+    gtagFn('event', 'purchase', {
+      transaction_id: txId,
+      value: orderValue,
+      shipping: shippingValue,
+      currency: 'BRL',
+      coupon: targetOrder.cupom || undefined,
+      items: mappedItems,
+    });
+
+    // Conversão Google Ads: Compra Loja BioFlow
+    gtagFn('event', 'conversion', {
+      send_to: 'AW-18619028518/OejkCMfE7McdEKaon65F',
+      value: orderValue,
+      currency: 'BRL',
+      transaction_id: txId,
+      new_customer: isNewCustomer,
+    });
+  }, [searchParams, email, orders]);
+
   // 2. Busca dados de Pix ativos
   useEffect(() => {
     orders.forEach(order => {
