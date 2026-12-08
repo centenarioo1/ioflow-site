@@ -91,6 +91,22 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
+      <head>
+        {/* Tag do Google (GTM-W45RBS88) */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-W45RBS88"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+      </head>
       <body className={inter.className}>
         <script
           type="application/ld+json"
