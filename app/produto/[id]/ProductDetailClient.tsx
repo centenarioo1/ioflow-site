@@ -63,9 +63,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     if (!emEstoque) return false;
 
     try {
-      trackEvent('PRODUCT_CLICK', {
+      trackEvent('ADD_TO_CART', {
         productId: String(product.id),
-        productName: `${product.nome} ${selectedVariant?.size ? `(${selectedVariant.size})` : ''}`,
+        productName: `${product.nome} ${selectedVariant?.size ? `(${selectedVariant.size})` : ''}`.trim(),
       });
     } catch {}
 

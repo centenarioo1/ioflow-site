@@ -291,12 +291,12 @@ function ProdutoCard({ p }: { p: Product }) {
     if (!emEstoque) return;
 
     try {
-      trackEvent('PRODUCT_CLICK', {
+      trackEvent('ADD_TO_CART', {
         productId: String(p.id),
-        productName: `${p.nome} ${selectedVariant?.size ? `(${selectedVariant.size})` : ''}`,
+        productName: `${p.nome} ${selectedVariant?.size ? `(${selectedVariant.size})` : ''}`.trim(),
       });
     } catch (err) {
-      console.warn('Erro ao registrar clique:', err);
+      console.warn('Erro ao registrar adição ao carrinho:', err);
     }
 
     addToCart({
@@ -673,7 +673,7 @@ export default function HomePage() {
 
     if (adicionouAlgum) {
       try {
-        trackEvent('PRODUCT_CLICK', {
+        trackEvent('ADD_TO_CART', {
           productId: 'triade-nutricional',
           productName: 'Programa Nutricional BIOFLOW Completo (3 Líquidos)',
         });

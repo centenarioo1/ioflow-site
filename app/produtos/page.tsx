@@ -15,6 +15,7 @@ import SiteFooter from '@/components/SiteFooter';
 import CartDrawer from '@/components/CartDrawer';
 import TrustBar from '@/components/TrustBar';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import { trackEvent } from '@/lib/analytics';
 
 const INFO_CATEGORIA_MAP: Record<string, { categoria: Product['categoria']; fase: string; acento: string }> = {
   substratos:      { categoria: 'substrato', fase: 'Substrato',           acento: '#22c55e' },
@@ -138,6 +139,13 @@ function CatalogoContent() {
 
   const handleComprar = (p: Product, variante: ProductVariant) => {
     if (!variante || variante.stock <= 0) return;
+
+    try {
+      trackEvent('ADD_TO_CART', {
+        productId: String(p.id),
+        productName: `${p.nome} (${variante.size})`,
+      });
+    } catch {}
 
     addToCart({
       id: `${p.id}-${variante.id || variante.size}`,
@@ -286,7 +294,15 @@ function CatalogoContent() {
                             key={v.id || v.size}
                             type="button"
                             disabled={semEstoque}
-                            onClick={() => handleSelecionarVariante(p.id, v.id || v.size)}
+                            onClick={() => {
+                              handleSelecionarVariante(p.id, v.id || v.size);
+                              try {
+                                trackEvent('PRODUCT_CLICK', {
+                                  productId: String(p.id),
+                                  productName: `${p.nome} (${v.size})`,
+                                });
+                              } catch {}
+                            }}
                             title={semEstoque ? 'Tamanho esgotado' : `Selecionar ${v.size}`}
                             style={{
                               padding: '4px 10px',
