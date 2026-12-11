@@ -1,7 +1,7 @@
 // app/produto/[id]/ProductDetailClient.tsx
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ShoppingCart,
@@ -23,6 +23,18 @@ const fmt = (v: number) => `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
 export default function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
   const { addToCart } = useCartStore();
+  const viewedRef = useRef(false);
+
+  useEffect(() => {
+    if (viewedRef.current) return;
+    viewedRef.current = true;
+    try {
+      trackEvent('PRODUCT_CLICK', {
+        productId: String(product.id),
+        productName: product.nome,
+      });
+    } catch {}
+  }, [product.id, product.nome]);
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(() => {
     const disponiveis = product.variants?.filter((v) => v.stock > 0);

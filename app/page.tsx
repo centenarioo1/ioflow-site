@@ -684,12 +684,6 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    try {
-      trackEvent('VISIT');
-    } catch {}
-  }, []);
-
-  useEffect(() => {
     async function carregarProdutosDoSupabase() {
       try {
         const res = await fetch('/api/admin/products', { cache: 'no-store' });

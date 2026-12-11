@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import PageViewTracker from '@/components/PageViewTracker';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
@@ -120,6 +121,7 @@ export default function RootLayout({
             __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c'),
           }}
         />
+        <PageViewTracker />
         {children}
       </body>
     </html>
