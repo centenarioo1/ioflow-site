@@ -97,12 +97,12 @@ export default function RootLayout({
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-W45RBS88"
         />
+        <script
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', 'AW-18619028518');
             `,
           }}
         />
