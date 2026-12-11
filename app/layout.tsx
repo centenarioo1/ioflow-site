@@ -97,12 +97,18 @@ export default function RootLayout({
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-W45RBS88"
         />
+        {/* Tag do Google Ads (AW-18619028518) — cole abaixo o src do gtag.js copiado do Google Ads */}
+        <script
+          async
+          src="COLE_AQUI_A_URL_DO_GTAG_JS_PARA_AW-18619028518"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
+              gtag('config', 'AW-18619028518');
             `,
           }}
         />
