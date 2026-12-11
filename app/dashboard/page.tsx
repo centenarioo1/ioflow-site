@@ -58,6 +58,8 @@ const STATUS_CORES: Record<string, { bg: string; cor: string }> = {
   Reembolsado: { bg: '#f3e8ff', cor: '#6b21a8' },
 };
 
+const APPROVED_ORDER_STATUSES = new Set(['Aprovado', 'Enviado', 'Entregue']);
+
 const fmt = (v: number) => `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
 
 function DashboardContent() {
@@ -198,17 +200,22 @@ function DashboardContent() {
     carregarDadosAfiliado();
   }, [router]);
 
+  const statusParam = searchParams.get('status');
+  const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
+  const targetOrderForApproval =
+    statusParam === 'approved' && orders.length > 0
+      ? pedidoParam
+        ? orders.find((o) => o.id === pedidoParam || o.orderNumber === pedidoParam)
+        : orders[0]
+      : undefined;
+  const isTargetOrderApproved = Boolean(
+    targetOrderForApproval && APPROVED_ORDER_STATUSES.has(targetOrderForApproval.status)
+  );
+
   // 1b. Google Avaliações do Consumidor (Opt-in pós-compra)
   useEffect(() => {
-    const statusParam = searchParams.get('status');
-    if (statusParam !== 'approved' || !email || orders.length === 0) return;
-
-    const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
-    const targetOrder = pedidoParam
-      ? orders.find((o) => o.id === pedidoParam || o.orderNumber === pedidoParam)
-      : orders[0];
-
-    if (!targetOrder) return;
+    if (!isTargetOrderApproved || !targetOrderForApproval || !email) return;
+    const targetOrder = targetOrderForApproval;
 
     const storageKey = `gcr_optin_${targetOrder.id}`;
     if (typeof window !== 'undefined' && sessionStorage.getItem(storageKey)) return;
@@ -243,19 +250,12 @@ function DashboardContent() {
     } else if ((window as any).gapi?.load) {
       (window as any).renderOptIn();
     }
-  }, [searchParams, email, orders]);
+  }, [isTargetOrderApproved, targetOrderForApproval, email]);
 
   // 1c. Evento de Compra (purchase) para Google Ads / Tag Manager / GA4
   useEffect(() => {
-    const statusParam = searchParams.get('status');
-    if (statusParam !== 'approved' || orders.length === 0) return;
-
-    const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
-    const targetOrder = pedidoParam
-      ? orders.find((o) => o.id === pedidoParam || o.orderNumber === pedidoParam)
-      : orders[0];
-
-    if (!targetOrder) return;
+    if (!isTargetOrderApproved || !targetOrderForApproval) return;
+    const targetOrder = targetOrderForApproval;
 
     const txId = String(targetOrder.orderNumber || targetOrder.id);
     const storageKey = `bioflow_purchase_tracked_${txId}`;
@@ -324,7 +324,7 @@ function DashboardContent() {
       transaction_id: txId,
       new_customer: isNewCustomer,
     });
-  }, [searchParams, email, orders]);
+  }, [isTargetOrderApproved, targetOrderForApproval, email, orders]);
 
   // 2. Busca dados de Pix ativos
   useEffect(() => {
@@ -459,7 +459,7 @@ function DashboardContent() {
       return;
     }
     const txt = `Olá! Gostaria de abrir um chamado de Troca/Devolução.\n\n*Pedido:* #${pedidoTrocaId}\n*Motivo:* ${motivoTroca}\n*Cliente:* ${nome} (${email})`;
-    window.open(`https://wa.me/5517999999999?text=${encodeURIComponent(txt)}`, '_blank');
+    window.open(`https://wa.me/5514996067988?text=${encodeURIComponent(txt)}`, '_blank');
   };
 
   const sair = async () => {
@@ -500,7 +500,7 @@ function DashboardContent() {
         </div>
 
         {/* Confirmação de Compra Aprovada */}
-        {searchParams.get('status') === 'approved' && (
+        {isTargetOrderApproved && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#dcfce7', border: '1.5px solid #22c55e', color: '#166534', padding: '14px 18px', borderRadius: 12, fontSize: 13.5, fontWeight: 800, marginBottom: 20 }}>
             <CheckCircle2 size={20} /> Pagamento aprovado com sucesso! Obrigado por comprar na BIOFLOW.
           </div>

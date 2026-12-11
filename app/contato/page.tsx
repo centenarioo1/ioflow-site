@@ -64,11 +64,11 @@ export default function ContatoPage() {
                 </div>
                 <div>
                   <h4 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>WhatsApp Direto</h4>
-                  <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>Atendimento rápido</p>
+                  <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>Atendimento rápido · (14) 99606-7988</p>
                 </div>
               </div>
               <a
-                href="https://wa.me/5517999999999?text=Olá!%20Gostaria%20de%20atendimento%20BIOFLOW."
+                href="https://wa.me/5514996067988?text=Olá!%20Gostaria%20de%20atendimento%20BIOFLOW."
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{

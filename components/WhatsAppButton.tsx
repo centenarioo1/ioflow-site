@@ -4,7 +4,7 @@
 import React from 'react';
 
 // Troque o número abaixo pelo seu WhatsApp comercial (formato: 55DDDNUMERO)
-const NUMERO_WHATSAPP = '5517999999999';
+const NUMERO_WHATSAPP = '5514996067988';
 const MENSAGEM_PADRAO = 'Olá! Tenho uma dúvida sobre os produtos BIOFLOW.';
 
 export default function WhatsAppButton() {
