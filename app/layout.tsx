@@ -100,7 +100,7 @@ export default function RootLayout({
         {/* Tag do Google Ads (AW-18619028518) — cole abaixo o src do gtag.js copiado do Google Ads */}
         <script
           async
-          src="COLE_AQUI_A_URL_DO_GTAG_JS_PARA_AW-18619028518"
+          src="https://www.googletagmanager.com/gtm.js?id=AW-18619028518"
         />
         <script
           dangerouslySetInnerHTML={{
