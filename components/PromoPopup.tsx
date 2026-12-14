@@ -78,12 +78,15 @@ export default function PromoPopup() {
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: 440,
+          maxWidth: 200,
+          maxHeight: '85vh',
+          display: 'flex',
+          flexDirection: 'column',
           backgroundColor: '#f6f1e4',
           border: '2px solid #141812',
-          borderRadius: 18,
+          borderRadius: 12,
           overflow: 'hidden',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
         }}
       >
         <button
@@ -92,11 +95,11 @@ export default function PromoPopup() {
           aria-label="Fechar janela promocional"
           style={{
             position: 'absolute',
-            top: 10,
-            right: 10,
+            top: 6,
+            right: 6,
             zIndex: 2,
-            width: 34,
-            height: 34,
+            width: 24,
+            height: 24,
             borderRadius: '50%',
             backgroundColor: '#141812',
             color: '#f6f1e4',
@@ -107,35 +110,41 @@ export default function PromoPopup() {
             cursor: 'pointer',
           }}
         >
-          <X size={18} />
+          <X size={13} />
         </button>
 
         <Link
           href="/produtos"
           onClick={() => setAberto(false)}
-          style={{ display: 'block', lineHeight: 0 }}
+          style={{
+            display: 'block',
+            backgroundColor: '#f6f1e4',
+            overflow: 'hidden',
+          }}
         >
           <img
             src="/images/popup-promo-20-ganha-5.png"
-            alt="Promoção BioFlow: Compre 20L ou 20Kg e ganhe +5 do mesmo produto"
+            alt="Promoção de Natal BioFlow: Compre 20L ou 20Kg e Ganhe +5 do mesmo produto"
             style={{
               width: '100%',
               height: 'auto',
+              maxHeight: '40vh',
               display: 'block',
-              objectFit: 'cover',
+              objectFit: 'contain',
             }}
           />
         </Link>
 
         <div
           style={{
-            padding: '12px 16px 14px',
+            padding: '8px 10px',
             backgroundColor: '#141812',
             borderTop: '2px solid #d4a843',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 6,
+            flexShrink: 0,
           }}
         >
           <Link
@@ -147,14 +156,15 @@ export default function PromoPopup() {
               backgroundColor: '#22c55e',
               color: '#0d2410',
               fontWeight: 900,
-              fontSize: 13.5,
-              padding: '10px 14px',
-              borderRadius: 8,
+              fontSize: 10.5,
+              padding: '7px 8px',
+              borderRadius: 6,
               textDecoration: 'none',
               letterSpacing: '0.02em',
+              whiteSpace: 'nowrap',
             }}
           >
-            VER PRODUTOS 20L / 20KG →
+            VER 20L / 20KG →
           </Link>
 
           <button
@@ -165,9 +175,9 @@ export default function PromoPopup() {
               color: '#f6f1e4',
               border: '1px solid rgba(246, 241, 228, 0.35)',
               fontWeight: 700,
-              fontSize: 12.5,
-              padding: '10px 12px',
-              borderRadius: 8,
+              fontSize: 10.5,
+              padding: '7px 8px',
+              borderRadius: 6,
               cursor: 'pointer',
             }}
           >
