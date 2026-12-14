@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import PageViewTracker from '@/components/PageViewTracker';
+import PromoPopup from '@/components/PromoPopup';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
@@ -122,6 +123,7 @@ export default function RootLayout({
           }}
         />
         <PageViewTracker />
+        <PromoPopup />
         {children}
       </body>
     </html>
