@@ -212,16 +212,18 @@ export async function POST(req: Request) {
       });
     }
 
-    // 3. REVALIDAÇÃO ESTRITA DE FRETE NO SERVIDOR (lib/frete.ts)
+    // 3. REVALIDAÇÃO ESTRITA DE FRETE NO SERVIDOR (lib/frete.ts — regra híbrida SP / Brasil + teto R$ 25)
     const subtotalLiquido = Math.max(0, Number((subtotalOficial - valorDesconto).toFixed(2)));
-    const freteGratisPorValor = temFreteGratisPorValor(subtotalLiquido);
+    const ufDestino = String(address?.estado || '').trim().toUpperCase();
+    const elegivelSubsidioFrete = temFreteGratisPorValor(subtotalLiquido, ufDestino);
 
     let valorFreteCobrado = Math.max(0, Number(shippingCost || 0));
     if (ehFreteGratisCupom) {
       valorFreteCobrado = 0;
-    } else if (freteGratisPorValor && valorFreteCobrado === 0) {
-      valorFreteCobrado = 0;
-    } else if (!freteGratisPorValor && valorFreteCobrado <= 0) {
+    } else if (elegivelSubsidioFrete && valorFreteCobrado >= 0) {
+      // Elegível ao subsídio de até R$ 25,00: aceita R$ 0 (quando <= R$ 25) ou a diferença paga pelo cliente
+      valorFreteCobrado = Number(valorFreteCobrado.toFixed(2));
+    } else if (!elegivelSubsidioFrete && valorFreteCobrado <= 0) {
       return NextResponse.json(
         { error: 'Calcule e selecione uma opção de frete válida antes de finalizar o pedido.' },
         { status: 400 }

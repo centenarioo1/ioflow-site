@@ -24,7 +24,7 @@ import {
   MessageSquare,
   User,
 } from 'lucide-react';
-import { temFreteGratisPorValor } from '@/lib/frete';
+import { calcularSubsidioFrete, getPisoFreteGratis, temFreteGratisPorValor } from '@/lib/frete';
 import { CUPOM_BRINDE, BRINDES_OPCOES, litrosTotais, litrosDeBrinde } from '@/lib/promocoes';
 
 const fmt = (v?: number | null) => {
@@ -176,25 +176,48 @@ export default function CarrinhoPage() {
   const valorDesconto = cupomAplicado ? cupomAplicado.desconto : 0;
   const subtotalLiquido = Math.max(0, subtotal - valorDesconto);
 
-  // FRETE GRÁTIS DE R$ 129,00
-  const freteGratisPorValor = temFreteGratisPorValor(subtotalLiquido);
+  // REGRA HÍBRIDA DE FRETE (SP: R$ 59,90 | Brasil: R$ 129,00 | Teto de subsídio: R$ 25,00)
+  const freteGratisPorValor = temFreteGratisPorValor(subtotalLiquido, estado);
+  const pisoFreteAtual = getPisoFreteGratis(estado);
   const possuiFreteGratis = freteGratisPorValor || !!cupomAplicado?.freteGratis;
 
-  const isOpcaoGratis = (opcaoId: string) => {
-    if (cupomAplicado?.freteGratis) return true;
-    if (freteGratisPorValor && freteOpcoes.length > 0 && freteOpcoes[0].id === opcaoId) return true;
-    return false;
+  const getSubsidioOpcao = (opcao: { id: string; valor: number }) => {
+    const elegivelOpcao =
+      !!cupomAplicado?.freteGratis ||
+      (freteGratisPorValor && freteOpcoes.length > 0 && freteOpcoes[0].id === opcao.id);
+
+    if (!elegivelOpcao) {
+      return {
+        elegivel: false,
+        descontoAplicado: 0,
+        valorFinal: opcao.valor,
+        ehGratisTotal: opcao.valor === 0,
+      };
+    }
+
+    return calcularSubsidioFrete({
+      subtotalLiquido,
+      valorFreteOriginal: opcao.valor,
+      uf: estado,
+      cupomFreteGratis: !!cupomAplicado?.freteGratis,
+    });
   };
 
-  const isFreteSelecionadoGratis = freteSelecionado
-    ? isOpcaoGratis(freteSelecionado.id)
+  const isOpcaoGratis = (opcaoId: string) => {
+    const op = freteOpcoes.find((o) => o.id === opcaoId);
+    if (!op) return !!cupomAplicado?.freteGratis;
+    return getSubsidioOpcao(op).ehGratisTotal;
+  };
+
+  const subsidioSelecionado = freteSelecionado
+    ? getSubsidioOpcao(freteSelecionado)
+    : null;
+
+  const isFreteSelecionadoGratis = subsidioSelecionado
+    ? subsidioSelecionado.ehGratisTotal
     : false;
 
-  const valorFrete = freteSelecionado
-    ? isFreteSelecionadoGratis
-      ? 0
-      : freteSelecionado.valor
-    : 0;
+  const valorFrete = subsidioSelecionado ? subsidioSelecionado.valorFinal : 0;
 
   const total = Math.max(0, subtotalLiquido + valorFrete);
 
@@ -897,7 +920,8 @@ export default function CarrinhoPage() {
                     color: '#0d2410',
                   }}
                 >
-                  <Truck size={16} color="#15803d" /> Opções de Entrega
+                  <Truck size={16} color="#15803d" /> Opções de Entrega (Melhor Envio - 4 Mais
+                  Baratas)
                 </h3>
                 <form onSubmit={handleCalcularFrete} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                   <input
@@ -983,9 +1007,48 @@ export default function CarrinhoPage() {
                             </p>
                           </div>
                         </div>
-                        <span style={{ fontWeight: 800, color: '#15803d' }}>
-                          {isOpcaoGratis(opcao.id) ? 'Grátis' : fmt(opcao.valor)}
-                        </span>
+                        {(() => {
+                          const sub = getSubsidioOpcao(opcao);
+                          if (sub.ehGratisTotal) {
+                            return (
+                              <span style={{ fontWeight: 800, color: '#15803d' }}>Grátis</span>
+                            );
+                          }
+                          if (sub.descontoAplicado > 0) {
+                            return (
+                              <div style={{ textAlign: 'right' }}>
+                                <span
+                                  style={{
+                                    display: 'block',
+                                    fontSize: 10.5,
+                                    color: '#6b7280',
+                                    textDecoration: 'line-through',
+                                  }}
+                                >
+                                  {fmt(opcao.valor)}
+                                </span>
+                                <span style={{ fontWeight: 800, color: '#15803d' }}>
+                                  {fmt(sub.valorFinal)}
+                                </span>
+                                <span
+                                  style={{
+                                    display: 'block',
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    color: '#15803d',
+                                  }}
+                                >
+                                  Subsídio -{fmt(sub.descontoAplicado)}
+                                </span>
+                              </div>
+                            );
+                          }
+                          return (
+                            <span style={{ fontWeight: 800, color: '#15803d' }}>
+                              {fmt(opcao.valor)}
+                            </span>
+                          );
+                        })()}
                       </label>
                     ))}
                   </div>
@@ -1288,7 +1351,7 @@ export default function CarrinhoPage() {
                 <form onSubmit={handleAplicarCupom} style={{ display: 'flex', gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Digite seu cupom"
+                    placeholder="Digite seu cupom (Ex: BIOMAIS5 ou FRETEGRATIS)"
                     value={cupomInput}
                     onChange={(e) => setCupomInput(e.target.value)}
                     style={{
@@ -1495,10 +1558,17 @@ export default function CarrinhoPage() {
                         {isFreteSelecionadoGratis ? (
                           <strong style={{ color: '#15803d' }}>
                             Grátis{' '}
-                            {freteGratisPorValor
-                              ? '(Promoção R$ 129)'
-                              : `(Cupom ${cupomAplicado?.codigo})`}
+                            {cupomAplicado?.freteGratis
+                              ? `(Cupom ${cupomAplicado?.codigo})`
+                              : `(Promoção ${estado.toUpperCase() === 'SP' ? 'SP ' : ''}${fmt(pisoFreteAtual)})`}
                           </strong>
+                        ) : subsidioSelecionado && subsidioSelecionado.descontoAplicado > 0 ? (
+                          <span style={{ textAlign: 'right' }}>
+                            <strong style={{ color: '#15803d' }}>{fmt(valorFrete)}</strong>{' '}
+                            <span style={{ fontSize: 11, color: '#15803d', fontWeight: 700 }}>
+                              (Desconto BioFlow -{fmt(subsidioSelecionado.descontoAplicado)})
+                            </span>
+                          </span>
                         ) : valorFrete > 0 ? (
                           fmt(valorFrete)
                         ) : freteSelecionado ? (

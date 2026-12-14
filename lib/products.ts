@@ -318,38 +318,8 @@ const catalogoBase: ProductBase[] = [
     ],
   },
   // ==========================================
-  // 5. INSUMOS MINERAIS
+  // 5. INSUMOS MINERAIS (Calcários desativados no site — exclusivos Shopee)
   // ==========================================
-  {
-    id: '58222490590',
-    slug: 'calcario-calcitico-85-correcao-solo-calcio',
-    name: 'Calcário Calcítico 85% (Cálcio e Correção de Solo)',
-    category: 'minerais',
-    description: 'Fonte natural de Cálcio de alta pureza (85% CaCO3) para correção de pH, fornecimento de cálcio ao solo e suplementação mineral.',
-    features: ['Elevado teor de Cálcio disponível', 'Corrige acidez excessiva do solo', 'Alta reatividade e pureza'],
-    images: ['/images/products/calcario-calcitico.jpg'],
-    variants: [
-      { id: '229453744940', size: '2KG', price: 16.99, originalPrice: 24.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '229453744941', size: '5KG', price: 24.99, originalPrice: 29.00, stock: 446, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
-      { id: '229453744942', size: '10KG', price: 32.99, originalPrice: 39.00, stock: 573, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
-      { id: '229453744943', size: '20KG', price: 52.99, originalPrice: 59.00, stock: 573, weight: 20000, dimensions: { height: 18, width: 35, length: 45 } },
-    ],
-  },
-  {
-    id: '58274014080',
-    slug: 'calcario-dolomitico-prnt-80-calcio-magnesio',
-    name: 'Calcário Dolomítico PRNT 80% (Cálcio + Magnésio)',
-    category: 'minerais',
-    description: 'Corretivo de acidez do solo rico em Cálcio e Magnésio com elevado PRNT, neutralizando o alumínio tóxico e potencializando a fotossíntese.',
-    features: ['Fornece Cálcio e Magnésio equilibrados', 'Elevado PRNT 80% de rápida ação', 'Neutraliza acidez e alumínio tóxico'],
-    images: ['/images/products/calcario-dolomitico.jpg'],
-    variants: [
-      { id: '219197698349', size: '2KG', price: 16.99, originalPrice: 24.00, stock: 573, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '219197698350', size: '5KG', price: 24.99, originalPrice: 29.00, stock: 573, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
-      { id: '219197698347', size: '10KG', price: 32.99, originalPrice: 39.00, stock: 128, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
-      { id: '219197698348', size: '20KG', price: 52.99, originalPrice: 59.00, stock: 64, weight: 20000, dimensions: { height: 18, width: 35, length: 45 } },
-    ],
-  },
   {
     id: '58222500632',
     slug: 'superfosfato-simples-granulado-fosforo',

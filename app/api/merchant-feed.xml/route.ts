@@ -107,9 +107,14 @@ function formatWeightKg(rawWeight: number): string {
 }
 
 function getPriceBucketLabel(price: number): string {
-  if (price >= 129) return 'frete-gratis-129';
-  if (price >= 50) return 'faixa-50-128';
-  return 'ate-50';
+  if (price >= 129) return 'frete-gratis-br-129';
+  if (price >= 59.9) return 'frete-gratis-sp-59';
+  return 'ate-59';
+}
+
+function isProdutoExcluidoDoFeed(name: string, slug?: string | null): boolean {
+  const texto = `${name || ''} ${slug || ''}`.toLowerCase();
+  return texto.includes('calcario') || texto.includes('calcário');
 }
 
 export async function GET(req: NextRequest) {
@@ -145,7 +150,7 @@ export async function GET(req: NextRequest) {
     });
 
     catalog = dbProducts
-      .filter((p) => p.variants.length > 0)
+      .filter((p) => p.variants.length > 0 && !isProdutoExcluidoDoFeed(p.name, p.slug))
       .map((p) => ({
         id: p.id,
         name: p.name,
@@ -168,7 +173,9 @@ export async function GET(req: NextRequest) {
 
   // Fallback apenas se o banco estiver vazio ou indisponível
   if (catalog.length === 0) {
-    catalog = fallbackProducts.map((p) => ({
+    catalog = fallbackProducts
+      .filter((p) => !isProdutoExcluidoDoFeed(p.name, p.slug))
+      .map((p) => ({
       id: p.id,
       name: p.name,
       category: p.category,
@@ -204,7 +211,9 @@ export async function GET(req: NextRequest) {
       const origPrice = Number(v.originalPrice);
       const hasDiscount = Number.isFinite(origPrice) && origPrice > price;
       const availability = v.stock > 0 ? 'in_stock' : 'out_of_stock';
-      const title = `${prod.name} - ${v.size}`.replace(/\s+/g, ' ').trim().slice(0, 150);
+      const hasBrandInName = /bioflow/i.test(prod.name);
+      const brandedName = hasBrandInName ? prod.name : `${prod.name} BIOFLOW`;
+      const title = `${brandedName} - ${v.size}`.replace(/\s+/g, ' ').trim().slice(0, 150);
 
       const extraImagesXml = extraImages
         .map((url) => `      <g:additional_image_link>${escapeXml(url)}</g:additional_image_link>`)

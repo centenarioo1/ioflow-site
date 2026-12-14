@@ -65,12 +65,26 @@ export default function SiteHeader() {
       >
         <Truck size={16} className="truck-pulse" style={{ color: '#141812' }} />
         <span>
-          FRETE GRÁTIS ACIMA DE{' '}
+          FRETE GRÁTIS* SP{' '}
           <strong
             style={{
               color: '#f6f1e4',
               background: '#141812',
-              padding: '2px 8px',
+              padding: '2px 7px',
+              borderRadius: 4,
+              fontWeight: 900,
+              fontSize: 11.5,
+              border: '1px solid #f6f1e4',
+            }}
+          >
+            R$ 59,90
+          </strong>{' '}
+          | BRASIL{' '}
+          <strong
+            style={{
+              color: '#f6f1e4',
+              background: '#141812',
+              padding: '2px 7px',
               borderRadius: 4,
               fontWeight: 900,
               fontSize: 11.5,
@@ -78,8 +92,7 @@ export default function SiteHeader() {
             }}
           >
             R$ 129,00
-          </strong>{' '}
-          PARA TODO BRASIL!
+          </strong>
         </span>
         <Sparkles size={15} style={{ color: '#141812' }} />
       </div>
