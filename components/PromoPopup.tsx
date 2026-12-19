@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 
 const STORAGE_KEY = 'bioflow_promo_20_ganha_5_dia';
+const COUPON_CODE = 'PRESENTEORGANICO20';
 
 function getDataHojeLocal(): string {
   const agora = new Date();
@@ -53,6 +54,15 @@ export default function PromoPopup() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [aberto]);
 
+  const handleCupomClick = () => {
+    try {
+      window.navigator?.clipboard?.writeText(COUPON_CODE);
+    } catch {
+      // Ignora caso clipboard não esteja disponível
+    }
+    setAberto(false);
+  };
+
   if (!aberto) return null;
 
   return (
@@ -78,7 +88,7 @@ export default function PromoPopup() {
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: 200,
+          maxWidth: 300,
           maxHeight: '85vh',
           display: 'flex',
           flexDirection: 'column',
@@ -128,7 +138,7 @@ export default function PromoPopup() {
             style={{
               width: '100%',
               height: 'auto',
-              maxHeight: '40vh',
+              maxHeight: '45vh',
               display: 'block',
               objectFit: 'contain',
             }}
@@ -141,6 +151,7 @@ export default function PromoPopup() {
             backgroundColor: '#141812',
             borderTop: '2px solid #d4a843',
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 6,
@@ -149,14 +160,15 @@ export default function PromoPopup() {
         >
           <Link
             href="/produtos"
-            onClick={() => setAberto(false)}
+            onClick={handleCupomClick}
+            title="Copiar cupom e ver produtos"
             style={{
               flex: 1,
               textAlign: 'center',
               backgroundColor: '#22c55e',
               color: '#0d2410',
               fontWeight: 900,
-              fontSize: 10.5,
+              fontSize: 10,
               padding: '7px 8px',
               borderRadius: 6,
               textDecoration: 'none',
@@ -164,7 +176,7 @@ export default function PromoPopup() {
               whiteSpace: 'nowrap',
             }}
           >
-            VER 20L / 20KG →
+            Use o cupom : PRESENTEORGANICO20
           </Link>
 
           <button
@@ -175,7 +187,7 @@ export default function PromoPopup() {
               color: '#f6f1e4',
               border: '1px solid rgba(246, 241, 228, 0.35)',
               fontWeight: 700,
-              fontSize: 10.5,
+              fontSize: 10,
               padding: '7px 8px',
               borderRadius: 6,
               cursor: 'pointer',
