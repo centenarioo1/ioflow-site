@@ -49,23 +49,23 @@ export default function SiteHeader() {
           backgroundPosition: 'center',
           color: '#141812',
           textShadow: '0 1px 0 rgba(255,255,255,0.45)',
-          height: 38,
+          minHeight: 38,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          padding: '0 12px',
+          padding: '4px 12px',
           fontWeight: 900,
           fontSize: 12,
-          letterSpacing: '0.04em',
-          textTransform: 'uppercase',
+          letterSpacing: '0.03em',
           borderBottom: '2px solid #141812',
           userSelect: 'none',
+          textAlign: 'center',
         }}
       >
-        <Truck size={16} className="truck-pulse" style={{ color: '#141812' }} />
+        <Truck size={16} className="truck-pulse" style={{ color: '#141812', flexShrink: 0 }} />
         <span>
-          FRETE GRÁTIS* SP{' '}
+          Acima de{' '}
           <strong
             style={{
               color: '#f6f1e4',
@@ -75,11 +75,12 @@ export default function SiteHeader() {
               fontWeight: 900,
               fontSize: 11.5,
               border: '1px solid #f6f1e4',
+              whiteSpace: 'nowrap',
             }}
           >
-            R$ 59,90
+            R$ 59,00
           </strong>{' '}
-          | BRASIL{' '}
+          Frete grátis (SP) / Acima de{' '}
           <strong
             style={{
               color: '#f6f1e4',
@@ -89,12 +90,14 @@ export default function SiteHeader() {
               fontWeight: 900,
               fontSize: 11.5,
               border: '1px solid #f6f1e4',
+              whiteSpace: 'nowrap',
             }}
           >
             R$ 129,00
-          </strong>
+          </strong>{' '}
+          Brasil TODO!
         </span>
-        <Sparkles size={15} style={{ color: '#141812' }} />
+        <Sparkles size={15} style={{ color: '#141812', flexShrink: 0 }} />
       </div>
 
       {/* NAVBAR PRINCIPAL - TINTA ESCURA & TRAÇO DE GRAVURA */}
@@ -485,9 +488,11 @@ export default function SiteHeader() {
           .hidden-mobile { display: none !important; }
           .show-mobile { display: flex !important; }
           .top-frete-bar {
-            font-size: 10px !important;
-            height: 34px !important;
-            padding: 0 8px !important;
+            font-size: 10.5px !important;
+            min-height: 34px !important;
+            height: auto !important;
+            padding: 5px 8px !important;
+            line-height: 1.35 !important;
           }
         }
       `}</style>
