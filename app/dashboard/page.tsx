@@ -608,18 +608,24 @@ function DashboardContent() {
                               const nomeProd = it.nome || it.name || it.title || 'Produto';
                               const varProd = it.variacao || it.size || '';
                               const precoVal = Number(it.preco ?? it.price ?? it.unit_price ?? 0);
+                              const ehBrinde = precoVal === 0 && (String(varProd).toUpperCase().includes('BRINDE') || String(it.id || '').startsWith('brinde-') || String(nomeProd).startsWith('+'));
                               return (
-                                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#374151', padding: '2px 0' }}>
-                                  <span>{it.quantity || 1}x {nomeProd} {varProd ? `(${varProd})` : ''}</span>
-                                  <span style={{ fontWeight: 700 }}>{fmt(precoVal * (it.quantity || 1))}</span>
+                                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: ehBrinde ? '#15803d' : '#374151', fontWeight: ehBrinde ? 800 : 400, padding: '2px 0' }}>
+                                  <span>{ehBrinde ? '🎁 ' : ''}{it.quantity || 1}x {nomeProd} {varProd ? `(${varProd})` : ''}</span>
+                                  <span style={{ fontWeight: 700 }}>{ehBrinde ? 'GRÁTIS' : fmt(precoVal * (it.quantity || 1))}</span>
                                 </div>
                               );
                             })}
                           </div>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: '#4b5563', flexWrap: 'wrap', gap: 10 }}>
-                            <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                               <span>Total: <strong style={{ color: '#15803d', fontSize: 13.5 }}>{fmt(order.total)}</strong></span>
+                              {order.cupom && (
+                                <span style={{ background: '#f0fdf4', border: '1px solid #86efac', color: '#15803d', fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999 }}>
+                                  🏷️ Cupom: {order.cupom}{order.desconto > 0 ? ` (-${fmt(order.desconto)})` : ' (Brinde)'}
+                                </span>
+                              )}
                             </div>
                             {order.trackingCode ? (
                               <span style={{ color: '#1e40af', fontWeight: 700 }}>📦 Rastreio: {order.trackingCode}</span>

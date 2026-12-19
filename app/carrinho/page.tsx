@@ -25,7 +25,7 @@ import {
   User,
 } from 'lucide-react';
 import { calcularSubsidioFrete, getPisoFreteGratis, temFreteGratisPorValor } from '@/lib/frete';
-import { CUPOM_BRINDE, BRINDES_OPCOES, litrosTotais, litrosDeBrinde } from '@/lib/promocoes';
+import { CUPOM_BRINDE, calcularBrindesProgressivos } from '@/lib/promocoes';
 
 const fmt = (v?: number | null) => {
   if (v === undefined || v === null || isNaN(v)) return 'R$ 0,00';
@@ -49,9 +49,6 @@ export default function CarrinhoPage() {
   const [estado, setEstado] = useState('');
   const [complemento, setComplemento] = useState('');
   const [observacoes, setObservacoes] = useState('');
-
-  // Brinde Escolhido
-  const [brindeEscolhido, setBrindeEscolhido] = useState<string>('brinde-substrato-rico');
 
   // Cupom
   const [cupomInput, setCupomInput] = useState('');
@@ -221,10 +218,10 @@ export default function CarrinhoPage() {
 
   const total = Math.max(0, subtotalLiquido + valorFrete);
 
-  // CÁLCULO DINÂMICO DE LITROS (alinhado com lib/promocoes.ts)
-  const totalLitrosSubstrato = litrosTotais(items);
-  const litrosBrindeTotal = litrosDeBrinde(totalLitrosSubstrato);
-  const temDireitoABrinde = cupomAplicado?.codigo?.trim().toUpperCase() === CUPOM_BRINDE;
+  // CÁLCULO DINÂMICO PROGRESSIVO POR PRODUTO (alinhado com lib/promocoes.ts)
+  const { brindes: brindesProgressivos, grupos: gruposPromocao } = calcularBrindesProgressivos(items);
+  const temCupomBrindeAtivo = cupomAplicado?.codigo?.trim().toUpperCase() === CUPOM_BRINDE;
+  const temDireitoABrinde = temCupomBrindeAtivo;
 
   const handleCalcularFrete = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -382,19 +379,19 @@ export default function CarrinhoPage() {
         image: it.imagem || it.image || '',
       }));
 
-      if (temDireitoABrinde) {
-        const brindeObj =
-          BRINDES_OPCOES.find((b) => b.id === brindeEscolhido) || BRINDES_OPCOES[0];
-        mappedItemsPayload.push({
-          id: `${brindeObj.id}-${litrosBrindeTotal}l`,
-          productId: brindeObj.id,
-          variantId: `${brindeObj.id}-${litrosBrindeTotal}l`,
-          name: `+${litrosBrindeTotal}L ${brindeObj.nomeBase}`,
-          price: 0,
-          quantity: 1,
-          size: `+${litrosBrindeTotal} LITROS BRINDE`,
-          image: '/products/substrato.jpg',
-        });
+      if (temDireitoABrinde && brindesProgressivos.length > 0) {
+        for (const brinde of brindesProgressivos) {
+          mappedItemsPayload.push({
+            id: `brinde-${brinde.productId}-${brinde.unidade.toLowerCase()}-${brinde.brindeQuantidade}`,
+            productId: brinde.productId,
+            variantId: `brinde-${brinde.productId}-${brinde.unidade.toLowerCase()}-${brinde.brindeQuantidade}`,
+            name: `+${brinde.brindeQuantidade}${brinde.unidade} ${brinde.nomeBase}`,
+            price: 0,
+            quantity: 1,
+            size: `+${brinde.brindeQuantidade}${brinde.unidade} BRINDE`,
+            image: brinde.image || '/products/substrato.jpg',
+          });
+        }
       }
 
       const basePayload = {
@@ -729,7 +726,7 @@ export default function CarrinhoPage() {
                     gap: 8,
                   }}
                 >
-                  <ShoppingBag size={18} color="#15803d" /> Itens no Carrinho ({items.length})
+                  <ShoppingBag size={18} color="#15803d" /> Itens no Carrinho ({items.length + (temDireitoABrinde ? brindesProgressivos.length : 0)})
                 </h2>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -828,75 +825,145 @@ export default function CarrinhoPage() {
                       </div>
                     );
                   })}
+
+                  {temDireitoABrinde &&
+                    brindesProgressivos.map((b) => (
+                      <div
+                        key={`cart-brinde-${b.productId}-${b.unidade}`}
+                        style={{
+                          display: 'flex',
+                          gap: 12,
+                          alignItems: 'center',
+                          background: '#f0fdf4',
+                          border: '1.5px dashed #16a34a',
+                          borderRadius: 12,
+                          padding: '10px 12px',
+                        }}
+                      >
+                        <img
+                          src={b.image || '/products/substrato.jpg'}
+                          alt={`Brinde ${b.nomeBase}`}
+                          style={{
+                            width: 60,
+                            height: 60,
+                            objectFit: 'cover',
+                            borderRadius: 10,
+                            background: '#ffffff',
+                            border: '1px solid #86efac',
+                          }}
+                        />
+                        <div style={{ flex: 1 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <span
+                              style={{
+                                background: '#16a34a',
+                                color: '#ffffff',
+                                fontSize: 10,
+                                fontWeight: 900,
+                                padding: '2px 7px',
+                                borderRadius: 999,
+                              }}
+                            >
+                              BRINDE CUPOM
+                            </span>
+                            <h3 style={{ fontSize: 13, fontWeight: 900, color: '#15803d', margin: 0 }}>
+                              +{b.brindeQuantidade}{b.unidade} {b.nomeBase}
+                            </h3>
+                          </div>
+                          <p style={{ fontSize: 11, color: '#166534', margin: '3px 0 0' }}>
+                            Incluso automaticamente pelo cupom <strong>{CUPOM_BRINDE}</strong> ({b.totalComprado}{b.unidade} no carrinho).
+                          </p>
+                        </div>
+                        <span style={{ fontSize: 13.5, fontWeight: 900, color: '#15803d' }}>
+                          GRÁTIS
+                        </span>
+                      </div>
+                    ))}
                 </div>
               </div>
 
               {temDireitoABrinde && (
                 <div
                   style={{
-                    background: '#f0fdf4',
-                    border: '1.5px dashed #16a34a',
+                    background: brindesProgressivos.length > 0 ? '#f0fdf4' : '#fffbeb',
+                    border:
+                      brindesProgressivos.length > 0
+                        ? '1.5px dashed #16a34a'
+                        : '1.5px dashed #d97706',
                     borderRadius: 14,
                     padding: 14,
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                    <Gift size={18} color="#16a34a" />
-                    <h3 style={{ fontSize: 13.5, fontWeight: 900, color: '#15803d', margin: 0 }}>
-                      Cupom BIOMAIS5 Ativo! Você ganhou +{litrosBrindeTotal}L de Substrato Grátis!
+                    <Gift
+                      size={18}
+                      color={brindesProgressivos.length > 0 ? '#16a34a' : '#d97706'}
+                    />
+                    <h3
+                      style={{
+                        fontSize: 13.5,
+                        fontWeight: 900,
+                        color: brindesProgressivos.length > 0 ? '#15803d' : '#92400e',
+                        margin: 0,
+                      }}
+                    >
+                      {brindesProgressivos.length > 0
+                        ? `Cupom ${CUPOM_BRINDE} Ativo! Brindes Progressivos Liberados:`
+                        : `Cupom ${CUPOM_BRINDE} Ativo! Adicione 20L ou 20KG do mesmo produto para ganhar +5 grátis:`}
                     </h3>
                   </div>
-                  <p style={{ fontSize: 11.5, color: '#166534', margin: '0 0 10px' }}>
-                    Acúmulo de +5L a cada 20L no carrinho ({totalLitrosSubstrato}L detectados).
-                    Escolha 1 tipo para receber seus +{litrosBrindeTotal}L:
-                  </p>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {BRINDES_OPCOES.map((b) => (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => setBrindeEscolhido(b.id)}
-                        style={{
-                          background: brindeEscolhido === b.id ? '#ffffff' : 'transparent',
-                          border:
-                            brindeEscolhido === b.id
-                              ? '2px solid #15803d'
-                              : '1px solid #bbf7d0',
-                          borderRadius: 8,
-                          padding: '8px 10px',
-                          textAlign: 'left',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        <div>
-                          <div
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 800,
-                              color: brindeEscolhido === b.id ? '#15803d' : '#1f2937',
-                            }}
-                          >
-                            +{litrosBrindeTotal}L {b.nomeBase}
-                          </div>
-                          <div style={{ fontSize: 10.5, color: '#6b7280' }}>{b.descricao}</div>
-                        </div>
-                        <span
+                  {brindesProgressivos.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+                      {brindesProgressivos.map((b) => (
+                        <div
+                          key={`${b.productId}-${b.unidade}`}
                           style={{
-                            fontSize: 11,
-                            fontWeight: 800,
-                            color: brindeEscolhido === b.id ? '#15803d' : '#9ca3af',
+                            background: '#ffffff',
+                            border: '1.5px solid #16a34a',
+                            borderRadius: 8,
+                            padding: '8px 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 8,
                           }}
                         >
-                          {brindeEscolhido === b.id ? '✓ Selecionado' : 'Selecionar'}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                          <div>
+                            <div style={{ fontSize: 12.5, fontWeight: 900, color: '#15803d' }}>
+                              +{b.brindeQuantidade}{b.unidade} {b.nomeBase} (GRÁTIS)
+                            </div>
+                            <div style={{ fontSize: 11, color: '#166534' }}>
+                              Você acumulou {b.totalComprado}{b.unidade} — faltam {b.faltaParaProximo}{b.unidade} para ganhar mais +5{b.unidade}.
+                            </div>
+                          </div>
+                          <span style={{ fontSize: 11, fontWeight: 900, color: '#15803d' }}>
+                            ✓ Incluso
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: 11.5, color: '#92400e', margin: '4px 0 0' }}>
+                      A cada 20L ou 20KG somados do mesmo produto (mesmo em embalagens menores), você ganha +5L ou +5KG extras do mesmo produto.
+                    </p>
+                  )}
+
+                  {gruposPromocao.some((g) => g.brindeQuantidade === 0) && (
+                    <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {gruposPromocao
+                        .filter((g) => g.brindeQuantidade === 0)
+                        .map((g) => (
+                          <div
+                            key={`prog-${g.productId}-${g.unidade}`}
+                            style={{ fontSize: 11, color: '#78350f', fontWeight: 600 }}
+                          >
+                            • {g.nomeBase}: {g.totalComprado}{g.unidade} no carrinho (faltam{' '}
+                            <strong>{g.faltaParaProximo}{g.unidade}</strong> para ganhar +5{g.unidade})
+                          </div>
+                        ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1351,7 +1418,7 @@ export default function CarrinhoPage() {
                 <form onSubmit={handleAplicarCupom} style={{ display: 'flex', gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Digite seu cupom (Ex: BIOMAIS5 ou FRETEGRATIS)"
+                    placeholder="Digite seu cupom (Ex: PRESENTEORGANICO20 ou FRETEGRATIS)"
                     value={cupomInput}
                     onChange={(e) => setCupomInput(e.target.value)}
                     style={{
@@ -1387,10 +1454,19 @@ export default function CarrinhoPage() {
                   </p>
                 )}
                 {cupomAplicado && (
-                  <p style={{ fontSize: 12, color: '#15803d', marginTop: 8, fontWeight: 700 }}>
-                    ✓ Cupom {cupomAplicado.codigo} aplicado com sucesso!{' '}
-                    {cupomAplicado.freteGratis ? '(Frete Grátis Ativado)' : ''}
-                  </p>
+                  <div style={{ fontSize: 12, color: '#15803d', marginTop: 8, fontWeight: 700 }}>
+                    <p style={{ margin: 0 }}>
+                      ✓ Cupom {cupomAplicado.codigo} aplicado com sucesso!{' '}
+                      {cupomAplicado.freteGratis ? '(Frete Grátis Ativado)' : ''}
+                    </p>
+                    {temDireitoABrinde && (
+                      <p style={{ margin: '4px 0 0', fontSize: 11.5, color: brindesProgressivos.length > 0 ? '#15803d' : '#92400e' }}>
+                        {brindesProgressivos.length > 0
+                          ? `🎁 Brindes adicionados ao carrinho: ${brindesProgressivos.map((b) => `+${b.brindeQuantidade}${b.unidade} ${b.nomeBase}`).join(', ')}.`
+                          : '🎁 Adicione 20L ou 20KG do mesmo produto para liberar automaticamente +5L ou +5KG grátis.'}
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -1528,7 +1604,7 @@ export default function CarrinhoPage() {
                       <span>{fmt(subtotal)}</span>
                     </div>
 
-                    {valorDesconto > 0 && (
+                    {(valorDesconto > 0 || temDireitoABrinde) && (
                       <div
                         style={{
                           display: 'flex',
@@ -1537,10 +1613,17 @@ export default function CarrinhoPage() {
                           color: '#15803d',
                           fontWeight: 700,
                           marginBottom: 6,
+                          gap: 8,
                         }}
                       >
-                        <span>Desconto Cupom ({cupomAplicado?.codigo}):</span>
-                        <span>- {fmt(valorDesconto)}</span>
+                        <span>Cupom ({cupomAplicado?.codigo}):</span>
+                        <span>
+                          {valorDesconto > 0
+                            ? `- ${fmt(valorDesconto)}`
+                            : brindesProgressivos.length > 0
+                            ? brindesProgressivos.map((b) => `+${b.brindeQuantidade}${b.unidade} Grátis`).join(', ')
+                            : 'Brinde ativo (mín. 20L/20KG)'}
+                        </span>
                       </div>
                     )}
 

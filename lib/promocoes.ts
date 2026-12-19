@@ -1,45 +1,142 @@
 // lib/promocoes.ts
-// Regras do brinde BIOMAIS5 (+5L a cada 20L). Usado no carrinho E no servidor,
-// para o cliente e o servidor sempre chegarem ao mesmo resultado.
+export const CUPOM_BRINDE = 'PRESENTEORGANICO20';
 
-export const CUPOM_BRINDE = 'BIOMAIS5';
-export const LITROS_PARA_BRINDE = 20;
-export const LITROS_DE_BRINDE = 5;
+export type UnidadeMedida = 'L' | 'KG';
 
+export interface BrindeProgressivo {
+  productId: string;
+  nomeBase: string;
+  unidade: UnidadeMedida;
+  totalComprado: number;
+  brindeQuantidade: number;
+  faltaParaProximo: number;
+  image: string;
+}
+
+export interface ResultadoBrindes {
+  brindes: BrindeProgressivo[];
+  grupos: BrindeProgressivo[];
+}
+
+export function parseMedidaItem(sizeText?: string): { unidade: UnidadeMedida; quantidade: number } | null {
+  if (!sizeText) return null;
+  const normalized = String(sizeText).trim().toLowerCase().replace(',', '.');
+
+  // Mililitros (ex: 500ml, 250 ml) -> converte para L
+  const matchMl = normalized.match(/(\d+(?:\.\d+)?)\s*ml\b/);
+  if (matchMl) {
+    const val = parseFloat(matchMl[1]);
+    return Number.isFinite(val) && val > 0 ? { unidade: 'L', quantidade: val / 1000 } : null;
+  }
+
+  // Litros (ex: 5L, 10L, 20L, 1L, 10 litros)
+  const matchL = normalized.match(/(\d+(?:\.\d+)?)\s*(?:l|lt|lts|litro|litros)\b/);
+  if (matchL) {
+    const val = parseFloat(matchL[1]);
+    return Number.isFinite(val) && val > 0 ? { unidade: 'L', quantidade: val } : null;
+  }
+
+  // Quilogramas (ex: 5KG, 10KG, 20KG, 2kg)
+  const matchKg = normalized.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo|kilos|quilo|quilos)\b/);
+  if (matchKg) {
+    const val = parseFloat(matchKg[1]);
+    return Number.isFinite(val) && val > 0 ? { unidade: 'KG', quantidade: val } : null;
+  }
+
+  // Gramas (ex: 500g, 250g) -> converte para KG
+  const matchG = normalized.match(/(\d+(?:\.\d+)?)\s*(?:g|gr|grama|gramas)\b/);
+  if (matchG) {
+    const val = parseFloat(matchG[1]);
+    return Number.isFinite(val) && val > 0 ? { unidade: 'KG', quantidade: val / 1000 } : null;
+  }
+
+  return null;
+}
+
+export function calcularBrindesProgressivos(items: any[]): ResultadoBrindes {
+  const map = new Map<
+    string,
+    {
+      productId: string;
+      nomeBase: string;
+      unidade: UnidadeMedida;
+      totalComprado: number;
+      image: string;
+    }
+  >();
+
+  for (const item of items || []) {
+    const idStr = String(item?.id || '');
+    if (idStr.startsWith('brinde-')) continue;
+
+    const sizeText = String(item?.variacao || item?.size || '');
+    const parsed = parseMedidaItem(sizeText);
+    if (!parsed) continue;
+
+    const qty = Math.max(1, Number(item?.quantity || 1));
+    const nomeBase = String(item?.nome || item?.name || 'Produto BIOFLOW').trim();
+    const rawProdId = String(item?.productId || item?.produtoId || '').trim();
+    const chaveProduto = rawProdId || nomeBase.toLowerCase();
+    const groupKey = `${chaveProduto}__${parsed.unidade}`;
+
+    const image = String(item?.imagem || item?.image || item?.picture_url || '/products/substrato.jpg');
+
+    const existente = map.get(groupKey);
+    if (existente) {
+      existente.totalComprado = Number((existente.totalComprado + parsed.quantidade * qty).toFixed(4));
+    } else {
+      map.set(groupKey, {
+        productId: chaveProduto,
+        nomeBase,
+        unidade: parsed.unidade,
+        totalComprado: Number((parsed.quantidade * qty).toFixed(4)),
+        image,
+      });
+    }
+  }
+
+  const grupos: BrindeProgressivo[] = [];
+  const brindes: BrindeProgressivo[] = [];
+
+  for (const entry of map.values()) {
+    const blocos = Math.floor((entry.totalComprado + 1e-9) / 20);
+    const brindeQuantidade = blocos * 5;
+    const resto = Number((entry.totalComprado % 20).toFixed(2));
+    const faltaParaProximo = resto === 0 ? 20 : Number((20 - resto).toFixed(2));
+
+    const registro: BrindeProgressivo = {
+      productId: entry.productId,
+      nomeBase: entry.nomeBase,
+      unidade: entry.unidade,
+      totalComprado: Number(entry.totalComprado.toFixed(2)),
+      brindeQuantidade,
+      faltaParaProximo,
+      image: entry.image,
+    };
+
+    grupos.push(registro);
+    if (brindeQuantidade > 0) {
+      brindes.push(registro);
+    }
+  }
+
+  return { brindes, grupos };
+}
+
+// Compatibilidade legada (caso algum componente antigo ainda importe)
 export const BRINDES_OPCOES = [
-  { id: 'brinde-substrato-rico', nomeBase: 'Substrato Rico Bioflow', descricao: 'Nutrição completa e aeração ideal' },
-  { id: 'brinde-super-solo', nomeBase: 'Super Solo Vivo Bioflow', descricao: 'Orgânico pronto e super ativado' },
-  { id: 'brinde-coco-perlita', nomeBase: 'Fibra de Coco & Perlita', descricao: 'Drenagem máxima e leveza' },
+  {
+    id: 'brinde-substrato-rico',
+    nomeBase: 'Substrato Rico BIOFLOW',
+    descricao: 'Brinde proporcional do mesmo produto comprado a cada 20L ou 20kg',
+  },
 ];
 
-type ItemComVolume = {
-  variacao?: string;
-  size?: string;
-  nome?: string;
-  name?: string;
-};
-
-// Litros de UMA unidade do item (ex.: "20L" -> 20). Só conta volumes em litros:
-// "500ML" não vira 500 nem 50 litros.
-export function litrosDoItem(item: ItemComVolume): number {
-  const sizeStr = String(item.variacao || item.size || '').toUpperCase().trim();
-  const nameStr = String(item.nome || item.name || '').toUpperCase();
-  const padrao = /(\d+)\s*(?:LITROS?|LTS?|L)\b/;
-
-  const match = sizeStr.match(padrao) || nameStr.match(padrao);
-  if (match) return parseInt(match[1], 10);
-
-  // Variação escrita só com o número (ex.: "20")
-  if (/^\d+$/.test(sizeStr)) return parseInt(sizeStr, 10);
-
-  return 0;
+export function litrosTotais(items: any[]): number {
+  const { grupos } = calcularBrindesProgressivos(items);
+  return grupos.reduce((acc, g) => acc + g.totalComprado, 0);
 }
 
-export function litrosTotais(items: (ItemComVolume & { quantity?: number })[]): number {
-  return items.reduce((acc, it) => acc + litrosDoItem(it) * Number(it.quantity || 1), 0);
-}
-
-// A cada 20L completos no carrinho, +5L de brinde.
-export function litrosDeBrinde(totalLitros: number): number {
-  return Math.floor(totalLitros / LITROS_PARA_BRINDE) * LITROS_DE_BRINDE;
+export function litrosDeBrinde(total: number): number {
+  return Math.floor((total + 1e-9) / 20) * 5;
 }

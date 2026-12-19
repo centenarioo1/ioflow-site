@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { products, produtos } from '@/lib/products';
 import { temFreteGratisPorValor } from '@/lib/frete';
-import { CUPOM_BRINDE, BRINDES_OPCOES, litrosTotais, litrosDeBrinde } from '@/lib/promocoes';
+import { CUPOM_BRINDE, calcularBrindesProgressivos } from '@/lib/promocoes';
 import { enviarEmailPedidoCriado, enviarEmailAdminNovoPedido } from '@/lib/email';
 
 export async function POST(req: Request) {
@@ -52,7 +52,6 @@ export async function POST(req: Request) {
 
     // Separa itens de brinde enviados pelo front (recalculados no servidor) dos itens pagos
     const clientPaidItems = items.filter((it: any) => !String(it.id || '').startsWith('brinde-'));
-    const clientGiftItem = items.find((it: any) => String(it.id || '').startsWith('brinde-'));
 
     if (clientPaidItems.length === 0) {
       return NextResponse.json({ error: 'Nenhum produto válido no carrinho.' }, { status: 400 });
@@ -220,30 +219,31 @@ export async function POST(req: Request) {
       }
     }
 
-    // Adiciona o brinde oficial recalculado no servidor se o cupom BIOMAIS5 foi validado
+    // Adiciona os brindes progressivos oficiais recalculados no servidor se o cupom PRESENTEORGANICO20 foi validado
     if (cupomCodigoValidado === CUPOM_BRINDE) {
-      const totalLitros = litrosTotais(validatedItems);
-      const litrosBrinde = litrosDeBrinde(totalLitros);
-      const escolhaId = String(clientGiftItem?.id || '');
-      const brindeObj =
-        BRINDES_OPCOES.find((b) => escolhaId.startsWith(b.id)) || BRINDES_OPCOES[0];
+      const { brindes } = calcularBrindesProgressivos(validatedItems);
+      for (const brinde of brindes) {
+        const imgBrinde = brinde.image?.startsWith('http')
+          ? brinde.image
+          : `${siteUrl}${brinde.image?.startsWith('/') ? '' : '/'}${brinde.image || 'products/substrato.jpg'}`;
 
-      validatedItems.push({
-        id: `${brindeObj.id}-${litrosBrinde}l`,
-        productId: brindeObj.id,
-        nome: `+${litrosBrinde}L ${brindeObj.nomeBase}`,
-        name: `+${litrosBrinde}L ${brindeObj.nomeBase}`,
-        title: `+${litrosBrinde}L ${brindeObj.nomeBase} (BRINDE)`,
-        variacao: `+${litrosBrinde} LITROS BRINDE`,
-        size: `+${litrosBrinde} LITROS BRINDE`,
-        preco: 0,
-        price: 0,
-        unit_price: 0,
-        description: `Brinde promocional cupom ${CUPOM_BRINDE}`,
-        quantity: 1,
-        currency_id: 'BRL',
-        picture_url: `${siteUrl}/products/substrato.jpg`,
-      });
+        validatedItems.push({
+          id: `brinde-${brinde.productId}-${brinde.unidade.toLowerCase()}-${brinde.brindeQuantidade}`,
+          productId: brinde.productId,
+          nome: `+${brinde.brindeQuantidade}${brinde.unidade} ${brinde.nomeBase}`,
+          name: `+${brinde.brindeQuantidade}${brinde.unidade} ${brinde.nomeBase}`,
+          title: `+${brinde.brindeQuantidade}${brinde.unidade} ${brinde.nomeBase} (BRINDE)`,
+          variacao: `+${brinde.brindeQuantidade}${brinde.unidade} BRINDE`,
+          size: `+${brinde.brindeQuantidade}${brinde.unidade} BRINDE`,
+          preco: 0,
+          price: 0,
+          unit_price: 0,
+          description: `Brinde progressivo cupom ${CUPOM_BRINDE}`,
+          quantity: 1,
+          currency_id: 'BRL',
+          picture_url: imgBrinde,
+        });
+      }
     }
 
     // 3. REVALIDAÇÃO ESTRITA DE FRETE NO SERVIDOR (lib/frete.ts — regra híbrida SP / Brasil + teto R$ 25)
