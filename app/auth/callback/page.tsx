@@ -68,11 +68,21 @@ function CallbackContent() {
           role: apiData.user.role,
         }));
 
-        const redirect = searchParams.get('redirect') || '/dashboard';
+        let redirect = searchParams.get('redirect') || '/dashboard';
+        if (redirect === '/dashboard') {
+          try {
+            if (localStorage.getItem('bioflow_pending_checkout')) {
+              redirect = '/carrinho?checkout=auto';
+            }
+          } catch {}
+        }
         router.push(redirect);
       } catch (err: any) {
         console.error('❌ Erro no Callback OAuth:', err);
         setErro(err.message || 'Erro ao autenticar com o Google.');
+        setTimeout(() => {
+          router.push('/login');
+        }, 3000);
       }
     };
 

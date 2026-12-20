@@ -110,11 +110,6 @@ export async function enviarEmailAtivacaoConta(dados: DadosEmailAtivacao) {
               </a>
             </div>
 
-            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; text-align: center;">
-              <p style="margin: 0; color: #166534; font-size: 13px; font-weight: 700;">
-                🎁 Após ativar, ganhe 15% OFF na sua 1ª compra com o cupom: <strong>BIOFLOW15</strong>
-              </p>
-            </div>
 
             <p style="color: #9ca3af; font-size: 12px; margin-top: 24px; text-align: center;">
               Se você não solicitou este cadastro, por favor desconsidere este e-mail.
@@ -171,13 +166,6 @@ export async function enviarEmailBoasVindas(dados: DadosEmailBoasVindas) {
               Sua conta na <strong>Bioflow Produtos Orgânicos</strong> foi ativada com sucesso. Você já pode acessar a loja e aproveitar nossos adubos, fertilizantes e substratos.
             </p>
 
-            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px; margin: 24px 0; text-align: center;">
-              <p style="margin: 0 0 6px; color: #166534; font-weight: 800; font-size: 15px;">💚 Seu Cupom de 15% OFF de Boas-Vindas:</p>
-              <div style="display: inline-block; background-color: #ffffff; border: 2px dashed #16a34a; padding: 8px 20px; border-radius: 8px; color: #15803d; font-weight: 900; font-size: 18px; letter-spacing: 1px; margin-top: 4px;">
-                BIOFLOW15
-              </div>
-              <p style="margin: 8px 0 0; color: #15803d; font-size: 12.5px;">Alique o cupom no carrinho na sua primeira compra!</p>
-            </div>
 
             <div style="text-align: center; margin-top: 30px;">
               <a href="https://biofloworganicos.com.br/produtos" style="background-color: #15803d; color: #ffffff; padding: 13px 28px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 14px; display: inline-block;">

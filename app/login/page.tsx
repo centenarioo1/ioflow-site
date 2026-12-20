@@ -10,7 +10,20 @@ import { supabase } from '@/lib/supabase';
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get('redirect') || '/dashboard';
+  const rawRedirect = searchParams.get('redirect');
+  const [redirectTarget, setRedirectTarget] = useState(rawRedirect || '/dashboard');
+
+  useEffect(() => {
+    if (rawRedirect) {
+      setRedirectTarget(rawRedirect);
+      return;
+    }
+    try {
+      if (localStorage.getItem('bioflow_pending_checkout')) {
+        setRedirectTarget('/carrinho?checkout=auto');
+      }
+    } catch {}
+  }, [rawRedirect]);
 
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -127,7 +140,7 @@ function LoginContent() {
           redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(redirectTarget)}`,
           queryParams: {
             access_type: 'offline',
-            prompt: 'consent',
+            prompt: 'select_account consent',
           }
         },
       });
@@ -240,7 +253,14 @@ function LoginContent() {
 
         <div style={{ textAlign: 'center', marginTop: 24, fontSize: 13 }}>
           <span style={{ color: '#6b7280' }}>Novo por aqui? </span>
-          <Link href="/cadastro" style={{ color: '#15803d', fontWeight: 700, textDecoration: 'none' }}>
+          <Link
+            href={
+              redirectTarget && redirectTarget !== '/dashboard'
+                ? `/cadastro?redirect=${encodeURIComponent(redirectTarget)}`
+                : '/cadastro'
+            }
+            style={{ color: '#15803d', fontWeight: 700, textDecoration: 'none' }}
+          >
             Criar conta
           </Link>
         </div>
