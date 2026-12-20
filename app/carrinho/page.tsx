@@ -217,22 +217,6 @@ export default function CarrinhoPage() {
     return () => clearInterval(interval);
   }, [pixResultado, pixAprovado, router]);
 
-  if (!isMounted) {
-    return (
-      <div
-        style={{
-          minHeight: '100vh',
-          background: '#f7f4ee',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Loader2 size={40} className="animate-spin" color="#15803d" />
-      </div>
-    );
-  }
-
   // CÁLCULO DE VALORES
   const subtotal = items.reduce(
     (acc, it) => acc + (it.preco || (it as any).price || 0) * it.quantity,
@@ -651,6 +635,22 @@ export default function CarrinhoPage() {
       setTimeout(() => setCopiadoPix(false), 3000);
     }
   };
+
+  if (!isMounted) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          background: '#f7f4ee',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Loader2 size={40} className="animate-spin" color="#15803d" />
+      </div>
+    );
+  }
 
   if (items.length === 0 && !pixResultado) {
     return (
