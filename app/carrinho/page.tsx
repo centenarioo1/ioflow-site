@@ -742,52 +742,43 @@ export default function CarrinhoPage() {
           <span
             style={{
               fontSize: 12,
-              fontWeight: 700,
-              color: '#166534',
-              background: '#dcfce7',
-              padding: '5px 10px',
-              borderRadius: 999,
+              fontWeight: 600,
+              color: '#4b5563',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
             }}
           >
-            <ShieldCheck size={14} /> Checkout Seguro
+            <ShieldCheck size={14} color="#374151" /> Compra segura
           </span>
         </div>
 
-        <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14, color: '#0d2410' }}>
-          Meu Carrinho & Checkout
+        <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 12, color: '#111827' }}>
+          Carrinho
         </h1>
 
         <div
           style={{
-            background: possuiFreteGratis || isFreteSelecionadoGratis ? '#dcfce7' : '#fef3c7',
-            border:
-              possuiFreteGratis || isFreteSelecionadoGratis
-                ? '1px solid #86efac'
-                : '1px solid #fde68a',
-            color: possuiFreteGratis || isFreteSelecionadoGratis ? '#166534' : '#92400e',
-            padding: '12px 18px',
-            borderRadius: 12,
+            background: '#ffffff',
+            border: '1px solid #e5e7eb',
+            color: '#111827',
+            padding: '10px 14px',
+            borderRadius: 10,
             fontSize: 13,
-            fontWeight: 800,
-            marginBottom: 20,
+            fontWeight: 600,
+            marginBottom: 18,
             display: 'flex',
             alignItems: 'center',
             gap: 8,
           }}
         >
-          <Truck size={18} />
+          <Truck size={16} color="#374151" />
           {possuiFreteGratis || isFreteSelecionadoGratis ? (
-            <span>
-              Parabéns! Seu pedido ganhou <strong>FRETE GRÁTIS</strong>!
-            </span>
+            <span>Frete grátis liberado</span>
           ) : (
             <span>
-              Faltam <strong>{fmt(Math.max(0, pisoFreteAtual - subtotalLiquido))}</strong> para você ganhar{' '}
-              <strong>FRETE GRÁTIS</strong>
-              {ufEfetiva.toUpperCase() === 'SP' ? ' (Estado de SP)' : ''}!
+              Faltam <strong>{fmt(Math.max(0, pisoFreteAtual - subtotalLiquido))}</strong> para frete grátis
+              {ufEfetiva.toUpperCase() === 'SP' ? ' (SP)' : ''}
             </span>
           )}
         </div>
@@ -912,15 +903,15 @@ export default function CarrinhoPage() {
                 <h2
                   style={{
                     fontSize: 15,
-                    fontWeight: 900,
-                    color: '#0d2410',
-                    marginBottom: 16,
+                    fontWeight: 800,
+                    color: '#111827',
+                    marginBottom: 14,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  <ShoppingBag size={18} color="#15803d" /> Itens no Carrinho ({items.length + (temDireitoABrinde ? brindesProgressivos.length : 0)})
+                  <ShoppingBag size={17} color="#374151" /> Itens ({items.length + (temDireitoABrinde ? brindesProgressivos.length : 0)})
                 </h2>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -956,8 +947,8 @@ export default function CarrinhoPage() {
                           <h3 style={{ fontSize: 14, fontWeight: 700, color: '#111827', margin: 0 }}>
                             {item.nome || item.name}
                           </h3>
-                          <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0 6px' }}>
-                            Embalagem / Variação: <strong>{itemSize}</strong>
+                          <p style={{ fontSize: 12, color: '#6b7280', margin: '2px 0 6px' }}>
+                            {itemSize}
                           </p>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <div
@@ -1013,7 +1004,7 @@ export default function CarrinhoPage() {
                             </button>
                           </div>
                         </div>
-                        <span style={{ fontSize: 13.5, fontWeight: 900, color: '#15803d' }}>
+                        <span style={{ fontSize: 14, fontWeight: 800, color: '#111827' }}>
                           R$ {(itemPrice * item.quantity).toFixed(2).replace('.', ',')}
                         </span>
                       </div>
@@ -1047,29 +1038,15 @@ export default function CarrinhoPage() {
                           }}
                         />
                         <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <span
-                              style={{
-                                background: '#16a34a',
-                                color: '#ffffff',
-                                fontSize: 10,
-                                fontWeight: 900,
-                                padding: '2px 7px',
-                                borderRadius: 999,
-                              }}
-                            >
-                              BRINDE CUPOM
-                            </span>
-                            <h3 style={{ fontSize: 13, fontWeight: 900, color: '#15803d', margin: 0 }}>
-                              +{b.brindeQuantidade}{b.unidade} {b.nomeBase}
-                            </h3>
-                          </div>
-                          <p style={{ fontSize: 11, color: '#166534', margin: '3px 0 0' }}>
-                            Incluso automaticamente pelo cupom <strong>{CUPOM_BRINDE}</strong> ({b.totalComprado}{b.unidade} no carrinho).
+                          <h3 style={{ fontSize: 13, fontWeight: 700, color: '#111827', margin: 0 }}>
+                            +{b.brindeQuantidade}{b.unidade} {b.nomeBase} (Brinde)
+                          </h3>
+                          <p style={{ fontSize: 11.5, color: '#4b5563', margin: '2px 0 0' }}>
+                            Cupom {CUPOM_BRINDE}
                           </p>
                         </div>
-                        <span style={{ fontSize: 13.5, fontWeight: 900, color: '#15803d' }}>
-                          GRÁTIS
+                        <span style={{ fontSize: 13, fontWeight: 800, color: '#111827' }}>
+                          Grátis
                         </span>
                       </div>
                     ))}
@@ -1172,16 +1149,16 @@ export default function CarrinhoPage() {
               >
                 <h3
                   style={{
-                    fontSize: 14,
-                    fontWeight: 900,
+                    fontSize: 15,
+                    fontWeight: 800,
                     marginBottom: 10,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
-                    color: '#0d2410',
+                    color: '#111827',
                   }}
                 >
-                  <Truck size={16} color="#15803d" /> Opções de Entrega
+                  <Truck size={16} color="#374151" /> Entrega
                 </h3>
                 <form onSubmit={handleCalcularFrete} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                   <input
@@ -1262,8 +1239,8 @@ export default function CarrinhoPage() {
                           />
                           <div>
                             <span style={{ fontWeight: 700, color: '#111827' }}>{opcao.nome}</span>
-                            <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0 0' }}>
-                              Prazo: {opcao.prazo} dias úteis
+                            <p style={{ fontSize: 11.5, color: '#6b7280', margin: '2px 0 0' }}>
+                              {opcao.prazo} dias úteis
                             </p>
                           </div>
                         </div>
@@ -1271,7 +1248,7 @@ export default function CarrinhoPage() {
                           const sub = getSubsidioOpcao(opcao);
                           if (sub.ehGratisTotal) {
                             return (
-                              <span style={{ fontWeight: 800, color: '#15803d' }}>Grátis</span>
+                              <span style={{ fontWeight: 800, color: '#111827' }}>Grátis</span>
                             );
                           }
                           if (sub.descontoAplicado > 0) {
@@ -1280,31 +1257,21 @@ export default function CarrinhoPage() {
                                 <span
                                   style={{
                                     display: 'block',
-                                    fontSize: 10.5,
+                                    fontSize: 11,
                                     color: '#6b7280',
                                     textDecoration: 'line-through',
                                   }}
                                 >
                                   {fmt(opcao.valor)}
                                 </span>
-                                <span style={{ fontWeight: 800, color: '#15803d' }}>
+                                <span style={{ fontWeight: 800, color: '#111827' }}>
                                   {fmt(sub.valorFinal)}
-                                </span>
-                                <span
-                                  style={{
-                                    display: 'block',
-                                    fontSize: 10,
-                                    fontWeight: 700,
-                                    color: '#15803d',
-                                  }}
-                                >
-                                  Subsídio -{fmt(sub.descontoAplicado)}
                                 </span>
                               </div>
                             );
                           }
                           return (
-                            <span style={{ fontWeight: 800, color: '#15803d' }}>
+                            <span style={{ fontWeight: 800, color: '#111827' }}>
                               {fmt(opcao.valor)}
                             </span>
                           );
@@ -1327,24 +1294,24 @@ export default function CarrinhoPage() {
                 <h2
                   style={{
                     fontSize: 15,
-                    fontWeight: 900,
-                    color: '#0d2410',
-                    marginBottom: 16,
+                    fontWeight: 800,
+                    color: '#111827',
+                    marginBottom: 14,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  <User size={18} color="#15803d" /> Dados para Nota / Envio
+                  <User size={17} color="#374151" /> Seus dados
                 </h2>
 
                 {authChecked && isLogged && userData.email && (
                   <div
                     style={{
-                      background: '#f0fdf4',
-                      border: '1px solid #bbf7d0',
+                      background: '#f9fafb',
+                      border: '1px solid #e5e7eb',
                       borderRadius: 10,
-                      padding: '10px 12px',
+                      padding: '9px 12px',
                       marginBottom: 14,
                       display: 'flex',
                       alignItems: 'center',
@@ -1353,21 +1320,20 @@ export default function CarrinhoPage() {
                       flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{ fontSize: 12.5, color: '#166534', lineHeight: 1.4 }}>
-                      Comprando como: <strong>{userData.nome || 'Cliente'}</strong>{' '}
-                      <span style={{ color: '#15803d', fontWeight: 700 }}>({userData.email})</span>
+                    <div style={{ fontSize: 12.5, color: '#111827', lineHeight: 1.4 }}>
+                      <strong>{userData.nome || 'Cliente'}</strong> · <span style={{ color: '#4b5563' }}>{userData.email}</span>
                     </div>
                     <button
                       type="button"
                       onClick={handleTrocarConta}
                       style={{
                         background: 'white',
-                        color: '#15803d',
-                        border: '1px solid #86efac',
+                        color: '#374151',
+                        border: '1px solid #d1d5db',
                         borderRadius: 8,
-                        padding: '5px 10px',
+                        padding: '4px 10px',
                         fontSize: 11.5,
-                        fontWeight: 800,
+                        fontWeight: 700,
                         cursor: 'pointer',
                         whiteSpace: 'nowrap',
                       }}
@@ -1444,15 +1410,15 @@ export default function CarrinhoPage() {
                 <h2
                   style={{
                     fontSize: 15,
-                    fontWeight: 900,
-                    color: '#0d2410',
-                    marginBottom: 16,
+                    fontWeight: 800,
+                    color: '#111827',
+                    marginBottom: 14,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  <MapPin size={18} color="#15803d" /> Endereço Completo de Entrega
+                  <MapPin size={17} color="#374151" /> Endereço
                 </h2>
 
                 {rua && bairro && cidade && !editarEndereco && (
@@ -1478,9 +1444,9 @@ export default function CarrinhoPage() {
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#15803d',
+                        color: '#374151',
                         fontSize: 12,
-                        fontWeight: 800,
+                        fontWeight: 700,
                         cursor: 'pointer',
                         textDecoration: 'underline',
                         flexShrink: 0,
@@ -1555,18 +1521,18 @@ export default function CarrinhoPage() {
                       <button
                         type="button"
                         onClick={() => setMostrarComplemento(true)}
-                        style={{ background: 'none', border: 'none', padding: 0, color: '#15803d', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                        style={{ background: 'none', border: 'none', padding: 0, color: '#4b5563', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
                       >
-                        + Adicionar complemento (Apto, bloco)
+                        + Complemento
                       </button>
                     )}
                     {!mostrarObservacoes && !observacoes && (
                       <button
                         type="button"
                         onClick={() => setMostrarObservacoes(true)}
-                        style={{ background: 'none', border: 'none', padding: 0, color: '#4b5563', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                        style={{ background: 'none', border: 'none', padding: 0, color: '#4b5563', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
                       >
-                        + Adicionar observação de entrega
+                        + Observação
                       </button>
                     )}
                   </div>
@@ -1612,24 +1578,24 @@ export default function CarrinhoPage() {
                 }}
               >
                 {!mostrarCupom && !cupomAplicado ? (
-                  <button
-                    type="button"
-                    onClick={() => setMostrarCupom(true)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      color: '#15803d',
-                      fontSize: 13.5,
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Tag size={15} /> Tem um cupom de desconto?
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setMostrarCupom(true)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        color: '#374151',
+                        fontSize: 13,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Tag size={15} /> Adicionar cupom
+                    </button>
                 ) : (
                   <>
                 <h3
@@ -1716,15 +1682,15 @@ export default function CarrinhoPage() {
                 <h2
                   style={{
                     fontSize: 15,
-                    fontWeight: 900,
-                    color: '#0d2410',
-                    marginBottom: 16,
+                    fontWeight: 800,
+                    color: '#111827',
+                    marginBottom: 14,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  <Lock size={18} color="#15803d" /> Escolha o Pagamento
+                  <Lock size={17} color="#374151" /> Pagamento
                 </h2>
 
                 <div
@@ -1742,10 +1708,10 @@ export default function CarrinhoPage() {
                       padding: '12px 14px',
                       borderRadius: 12,
                       border:
-                        metodoPagamento === 'pix' ? '2px solid #15803d' : '1px solid #d1d5db',
-                      background: metodoPagamento === 'pix' ? '#f0fdf4' : 'white',
-                      color: metodoPagamento === 'pix' ? '#15803d' : '#4b5563',
-                      fontWeight: 800,
+                        metodoPagamento === 'pix' ? '2px solid #111827' : '1px solid #d1d5db',
+                      background: metodoPagamento === 'pix' ? '#f9fafb' : 'white',
+                      color: metodoPagamento === 'pix' ? '#111827' : '#4b5563',
+                      fontWeight: 700,
                       fontSize: 13,
                       cursor: 'pointer',
                       display: 'flex',
@@ -1754,7 +1720,7 @@ export default function CarrinhoPage() {
                       gap: 8,
                     }}
                   >
-                    <QrCode size={18} /> Pix (Instantâneo)
+                    <QrCode size={17} /> Pix
                   </button>
 
                   <button
@@ -1764,10 +1730,10 @@ export default function CarrinhoPage() {
                       padding: '12px 14px',
                       borderRadius: 12,
                       border:
-                        metodoPagamento === 'cartao' ? '2px solid #15803d' : '1px solid #d1d5db',
-                      background: metodoPagamento === 'cartao' ? '#f0fdf4' : 'white',
-                      color: metodoPagamento === 'cartao' ? '#15803d' : '#4b5563',
-                      fontWeight: 800,
+                        metodoPagamento === 'cartao' ? '2px solid #111827' : '1px solid #d1d5db',
+                      background: metodoPagamento === 'cartao' ? '#f9fafb' : 'white',
+                      color: metodoPagamento === 'cartao' ? '#111827' : '#4b5563',
+                      fontWeight: 700,
                       fontSize: 13,
                       cursor: 'pointer',
                       display: 'flex',
@@ -1776,45 +1742,16 @@ export default function CarrinhoPage() {
                       gap: 8,
                     }}
                   >
-                    <CreditCard size={18} /> Cartão de Crédito
+                    <CreditCard size={17} /> Cartão
                   </button>
                 </div>
 
                 <form onSubmit={handleFinalizarPedido}>
-                  {metodoPagamento === 'pix' ? (
-                    <div
-                      style={{
-                        background: '#f9fafb',
-                        border: '1px solid #e5e7eb',
-                        padding: 16,
-                        borderRadius: 12,
-                        marginBottom: 20,
-                        fontSize: 12.5,
-                        color: '#4b5563',
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      ⚡ O QR Code e a chave Pix serão gerados diretamente nesta tela para você pagar
-                      em segundos pelo app do seu banco.
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        background: '#f0fdf4',
-                        border: '1px solid #bbf7d0',
-                        padding: 16,
-                        borderRadius: 12,
-                        marginBottom: 20,
-                        fontSize: 12.5,
-                        color: '#166534',
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      💳 Ao clicar em finalizar, você será redirecionado para o ambiente 100%
-                      seguro do <strong>Mercado Pago</strong> para inserir os dados do cartão e
-                      escolher o parcelamento.
-                    </div>
-                  )}
+                  <p style={{ fontSize: 12.5, color: '#4b5563', margin: '0 0 16px' }}>
+                    {metodoPagamento === 'pix'
+                      ? 'QR Code gerado na tela após confirmar.'
+                      : 'Você será redirecionado ao Mercado Pago para pagar com cartão.'}
+                  </p>
 
                   <div
                     style={{
@@ -1842,8 +1779,8 @@ export default function CarrinhoPage() {
                           display: 'flex',
                           justifyContent: 'space-between',
                           fontSize: 13,
-                          color: '#15803d',
-                          fontWeight: 700,
+                          color: '#111827',
+                          fontWeight: 600,
                           marginBottom: 6,
                           gap: 8,
                         }}
@@ -1871,19 +1808,9 @@ export default function CarrinhoPage() {
                       <span>Frete ({freteSelecionado?.nome || 'A calcular'}):</span>
                       <span>
                         {isFreteSelecionadoGratis ? (
-                          <strong style={{ color: '#15803d' }}>
-                            Grátis{' '}
-                            {cupomAplicado?.freteGratis
-                              ? `(Cupom ${cupomAplicado?.codigo})`
-                              : `(Promoção ${ufEfetiva.toUpperCase() === 'SP' ? 'SP ' : ''}${fmt(pisoFreteAtual)})`}
-                          </strong>
+                          <strong style={{ color: '#111827' }}>Grátis</strong>
                         ) : subsidioSelecionado && subsidioSelecionado.descontoAplicado > 0 ? (
-                          <span style={{ textAlign: 'right' }}>
-                            <strong style={{ color: '#15803d' }}>{fmt(valorFrete)}</strong>{' '}
-                            <span style={{ fontSize: 11, color: '#15803d', fontWeight: 700 }}>
-                              (Desconto BioFlow -{fmt(subsidioSelecionado.descontoAplicado)})
-                            </span>
-                          </span>
+                          <strong style={{ color: '#111827' }}>{fmt(valorFrete)}</strong>
                         ) : valorFrete > 0 ? (
                           fmt(valorFrete)
                         ) : freteSelecionado ? (
@@ -1898,34 +1825,22 @@ export default function CarrinhoPage() {
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        fontSize: 17,
-                        fontWeight: 900,
-                        color: '#0d2410',
+                        fontSize: 18,
+                        fontWeight: 800,
+                        color: '#111827',
                         borderTop: '1px solid #e5e7eb',
                         paddingTop: 12,
                       }}
                     >
-                      <span>Total:</span>
-                      <span style={{ color: '#15803d' }}>{fmt(total)}</span>
+                      <span>Total</span>
+                      <span>{fmt(total)}</span>
                     </div>
                   </div>
 
                   {authChecked && !isLogged && (
-                    <div
-                      style={{
-                        background: '#eff6ff',
-                        border: '1px solid #bfdbfe',
-                        color: '#1e40af',
-                        padding: '10px 12px',
-                        borderRadius: 10,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        marginBottom: 12,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      Ao clicar em finalizar, você fará um cadastro rápido para acompanhar seu pedido no painel e voltará direto para o pagamento.
-                    </div>
+                    <p style={{ fontSize: 12, color: '#6b7280', margin: '0 0 12px' }}>
+                      Cadastro rápido na próxima etapa antes do pagamento.
+                    </p>
                   )}
 
                   <button
@@ -1954,7 +1869,7 @@ export default function CarrinhoPage() {
                       </>
                     ) : (
                       <>
-                        Finalizar Pedido com {metodoPagamento === 'pix' ? 'Pix' : 'Cartão'}
+                        Pagar com {metodoPagamento === 'pix' ? 'Pix' : 'Cartão'}
                       </>
                     )}
                   </button>
@@ -2010,11 +1925,11 @@ export default function CarrinhoPage() {
                 <Lock size={24} />
               </div>
 
-              <h3 style={{ fontSize: 19, fontWeight: 900, color: '#0d2410', margin: '0 0 8px' }}>
-                Identifique-se para concluir o pagamento
+              <h3 style={{ fontSize: 18, fontWeight: 800, color: '#111827', margin: '0 0 8px' }}>
+                Identifique-se para pagar
               </h3>
-              <p style={{ fontSize: 13.5, color: '#4b5563', lineHeight: 1.5, margin: '0 0 20px' }}>
-                Seus dados do carrinho e entrega já estão salvos. Crie sua conta ou entre com o Google para abrir o pagamento e acompanhar o pedido no seu painel.
+              <p style={{ fontSize: 13.5, color: '#4b5563', lineHeight: 1.45, margin: '0 0 18px' }}>
+                Entre ou crie sua conta para abrir o pagamento.
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
