@@ -94,10 +94,10 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
-        {/* Tag do Google (GTM-W45RBS88) */}
+        {/* Tag do Google (AW-18619028518) */}
         <script
           async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-W45RBS88"
+          src="https://www.googletagmanager.com/gtag/js?id=AW-18619028518"
         />
         <script
           dangerouslySetInnerHTML={{
@@ -105,6 +105,7 @@ export default function RootLayout({
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
+              gtag('config', 'AW-18619028518');
             `,
           }}
         />
