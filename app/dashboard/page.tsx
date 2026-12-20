@@ -203,10 +203,12 @@ function DashboardContent() {
   const statusParam = searchParams.get('status');
   const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
   const targetOrderForApproval =
-    statusParam === 'approved' && orders.length > 0
+    orders.length > 0
       ? pedidoParam
         ? orders.find((o) => o.id === pedidoParam || o.orderNumber === pedidoParam)
-        : orders[0]
+        : statusParam === 'approved'
+        ? orders[0]
+        : undefined
       : undefined;
   const isTargetOrderApproved = Boolean(
     targetOrderForApproval && APPROVED_ORDER_STATUSES.has(targetOrderForApproval.status)
@@ -331,9 +333,16 @@ function DashboardContent() {
     orders.forEach(order => {
       if (order.status === 'Pendente') {
         setPixData(prev => ({ ...prev, [order.id]: { qrCode: '', qrCodeBase64: '', loading: true } }));
-        fetch(`/api/mercadopago/payment-status/${order.id}`)
+        fetch(`/api/mercadopago/payment-status/${order.id}`, { cache: 'no-store' })
           .then(res => res.json())
           .then(data => {
+            if (data.status === 'approved') {
+              setOrders(prev => prev.map(o => (o.id === order.id ? { ...o, status: 'Aprovado' } : o)));
+              if (!statusParam || pedidoParam === order.id || pedidoParam === order.orderNumber) {
+                router.replace(`/dashboard?pedido=${order.id}&status=approved`);
+              }
+              return;
+            }
             if (data.hasPix) {
               setPixData(prev => ({
                 ...prev,
@@ -348,7 +357,33 @@ function DashboardContent() {
           });
       }
     });
-  }, [orders]);
+  }, [orders, pedidoParam, statusParam, router]);
+
+  // 2b. Polling automático para pedidos Pendentes (atualiza sem precisar dar F5)
+  useEffect(() => {
+    const pendentes = orders.filter(o => o.status === 'Pendente');
+    if (pendentes.length === 0) return;
+
+    const interval = setInterval(async () => {
+      for (const order of pendentes) {
+        try {
+          const res = await fetch(`/api/mercadopago/payment-status/${order.id}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data.status === 'approved') {
+            setOrders(prev => prev.map(o => (o.id === order.id ? { ...o, status: 'Aprovado' } : o)));
+            if (!statusParam || pedidoParam === order.id || pedidoParam === order.orderNumber) {
+              router.replace(`/dashboard?pedido=${order.id}&status=approved`);
+            }
+          }
+        } catch {
+          // ignora falha momentânea de rede
+        }
+      }
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [orders, pedidoParam, statusParam, router]);
 
   // 3. Atualizar Dados Pessoais
   const handleAtualizarDados = async (e: React.FormEvent) => {

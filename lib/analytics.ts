@@ -11,8 +11,29 @@ export const getSessionId = (): string => {
   return sid;
 };
 
+// Dispara evento no gtag / dataLayer para Google Ads (Remarketing / Funil)
+const pushGtagEvent = (eventName: string, params: Record<string, any>) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const w = window as any;
+    w.dataLayer = w.dataLayer || [];
+    const gtagFn =
+      typeof w.gtag === 'function'
+        ? w.gtag
+        : function (...args: any[]) {
+            w.dataLayer.push(args);
+          };
+    gtagFn('event', eventName, params);
+  } catch {
+    // ignora falha de tracking
+  }
+};
+
 // Envia o evento de rastreamento para a API sem bloquear a interface
-export const trackEvent = (type: 'VISIT' | 'PRODUCT_CLICK' | 'ADD_TO_CART', data?: { productId?: string; productName?: string }) => {
+export const trackEvent = (
+  type: 'VISIT' | 'PRODUCT_CLICK' | 'ADD_TO_CART',
+  data?: { productId?: string; productName?: string }
+) => {
   if (typeof window === 'undefined') return;
 
   const payload = {
@@ -21,6 +42,26 @@ export const trackEvent = (type: 'VISIT' | 'PRODUCT_CLICK' | 'ADD_TO_CART', data
     productName: data?.productName,
     sessionId: getSessionId(),
   };
+
+  if (type === 'PRODUCT_CLICK' && data?.productId) {
+    pushGtagEvent('view_item', {
+      items: [
+        {
+          item_id: String(data.productId),
+          item_name: String(data.productName || 'Produto BIOFLOW'),
+        },
+      ],
+    });
+  } else if (type === 'ADD_TO_CART' && data?.productId) {
+    pushGtagEvent('add_to_cart', {
+      items: [
+        {
+          item_id: String(data.productId),
+          item_name: String(data.productName || 'Produto BIOFLOW'),
+        },
+      ],
+    });
+  }
 
   try {
     if (navigator.sendBeacon) {
