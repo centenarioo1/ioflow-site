@@ -11,13 +11,36 @@ function AtivarContaContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const email = searchParams.get('email');
+  const redirectParam = searchParams.get('redirect');
 
   const [loading, setLoading] = useState(true);
+  const [hasPendingCheckout, setHasPendingCheckout] = useState(false);
   const [sucesso, setSucesso] = useState(false);
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
   const [reenviando, setReenviando] = useState(false);
   const [reenviadoMsg, setReenviadoMsg] = useState('');
+
+  useEffect(() => {
+    try {
+      setHasPendingCheckout(Boolean(localStorage.getItem('bioflow_pending_checkout')));
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!sucesso) return;
+    if (!hasPendingCheckout && !redirectParam) return;
+
+    const target = hasPendingCheckout
+      ? '/login?redirect=' + encodeURIComponent('/carrinho?checkout=auto')
+      : '/login?redirect=' + encodeURIComponent(redirectParam || '/dashboard');
+
+    const timer = setTimeout(() => {
+      router.push(target);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [sucesso, hasPendingCheckout, redirectParam, router]);
 
   useEffect(() => {
     if (!token && !email) {
@@ -103,12 +126,23 @@ function AtivarContaContent() {
               {mensagem}
             </p>
 
-            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: 16, marginBottom: 24, fontSize: 13, color: '#166534', fontWeight: 700 }}>
-              💚 Cupom de 15% OFF de Boas-Vindas liberado: <span style={{ color: '#15803d', fontWeight: 900 }}>BIOFLOW15</span>
-            </div>
+            {(hasPendingCheckout || redirectParam) && (
+              <p style={{ fontSize: 12.5, color: '#15803d', fontWeight: 700, marginBottom: 14 }}>
+                Redirecionando para o login para concluir sua compra...
+              </p>
+            )}
 
-            <Link href="/login" style={{ background: '#15803d', color: 'white', border: 'none', borderRadius: 12, padding: '14px 0', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 4px 12px rgba(21, 128, 61, 0.2)' }}>
-              Ir para o Login <ArrowRight size={16} />
+            <Link
+              href={
+                hasPendingCheckout
+                  ? '/login?redirect=' + encodeURIComponent('/carrinho?checkout=auto')
+                  : redirectParam
+                    ? '/login?redirect=' + encodeURIComponent(redirectParam)
+                    : '/login'
+              }
+              style={{ background: '#15803d', color: 'white', border: 'none', borderRadius: 12, padding: '14px 0', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 4px 12px rgba(21, 128, 61, 0.2)' }}
+            >
+              {hasPendingCheckout ? 'Entrar e Concluir Pagamento' : 'Ir para o Login'} <ArrowRight size={16} />
             </Link>
           </div>
         ) : (
