@@ -69,7 +69,7 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
         className="hatch-subtle"
         style={{
           width: '100%',
-          height: isNutriente ? 185 : 160,
+          height: isNutriente ? 155 : 140,
           backgroundColor: '#efe8d6',
           display: 'flex',
           flexDirection: 'column',
@@ -92,7 +92,7 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
         style={{
           position: 'relative',
           width: '100%',
-          height: 185,
+          height: 155,
           backgroundColor: '#faf6ec',
           padding: '10px',
           overflow: 'hidden',
@@ -115,7 +115,7 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: 160, overflow: 'hidden', background: '#e7dfd0' }}>
+    <div style={{ position: 'relative', width: '100%', height: 140, overflow: 'hidden', background: '#e7dfd0' }}>
       <Image
         src={src}
         alt={alt}
@@ -396,8 +396,8 @@ function ProdutoCard({ p }: { p: Product }) {
         <div style={{ padding: '12px 14px 4px' }}>
           <h3
             style={{
-              fontSize: 14.5,
-              fontWeight: 900,
+              fontSize: 15,
+              fontWeight: 800,
               color: '#141812',
               margin: '0 0 5px',
               lineHeight: 1.25,
@@ -414,9 +414,10 @@ function ProdutoCard({ p }: { p: Product }) {
           </h3>
           <p
             style={{
-              fontSize: 11.5,
+              fontSize: 13,
               color: '#44403c',
-              lineHeight: 1.4,
+              lineHeight: 1.45,
+              fontWeight: 400,
               margin: '0 0 4px',
               ...(expandido
                 ? { display: 'block', overflow: 'visible' }
@@ -490,10 +491,11 @@ function ProdutoCard({ p }: { p: Product }) {
                     } catch {}
                   }}
                   style={{
-                    padding: '3px 8px',
+                    minHeight: 34,
+                    padding: '5px 10px',
                     borderRadius: 6,
-                    fontSize: 10.5,
-                    fontWeight: 900,
+                    fontSize: 11.5,
+                    fontWeight: 700,
                     cursor: semEstoque ? 'not-allowed' : 'pointer',
                     border: '1.5px solid #141812',
                     boxShadow: ativo ? '2px 2px 0 #141812' : 'none',
@@ -527,7 +529,7 @@ function ProdutoCard({ p }: { p: Product }) {
               {selectedVariant?.size ? `Emb. ${selectedVariant.size}` : 'À vista'}
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 16, fontWeight: 900, color: '#141812' }}>
+              <span style={{ fontSize: 19, fontWeight: 800, color: '#141812' }}>
                 R$ {precoAtual.toFixed(2).replace('.', ',')}
               </span>
               {desconto > 0 && (
@@ -778,10 +780,10 @@ export default function HomePage() {
         .btn-ink-primary {
           background: #f59e0b;
           color: #141812;
-          font-weight: 900;
+          font-weight: 800;
           border-radius: 9px;
-          border: 2px solid #141812;
-          box-shadow: 4px 4px 0 #141812;
+          border: 1.5px solid #141812;
+          box-shadow: 3px 3px 0 #141812;
           transition: all 0.15s ease;
         }
         .btn-ink-primary:hover {
@@ -793,10 +795,10 @@ export default function HomePage() {
         .btn-ink-secondary {
           background: #f6f1e4;
           color: #141812;
-          font-weight: 900;
+          font-weight: 700;
           border-radius: 9px;
-          border: 2px solid #141812;
-          box-shadow: 4px 4px 0 #141812;
+          border: 1.5px solid #141812;
+          box-shadow: 2px 2px 0 #141812;
           transition: all 0.15s ease;
         }
         .btn-ink-secondary:hover {
@@ -809,13 +811,14 @@ export default function HomePage() {
           display: flex;
           align-items: center;
           gap: 5px;
+          min-height: 40px;
           padding: 8px 14px;
           border-radius: 8px;
-          border: 2px solid #141812;
-          box-shadow: 3px 3px 0 #141812;
+          border: 1.5px solid #141812;
+          box-shadow: 2px 2px 0 #141812;
           cursor: pointer;
-          font-weight: 900;
-          font-size: 11.5px;
+          font-weight: 800;
+          font-size: 13px;
           background: #f59e0b;
           color: #141812;
           transition: all 0.15s ease;
@@ -831,41 +834,39 @@ export default function HomePage() {
 
         .card-produto-ink {
           background: #fffdf7;
-          border-radius: 12px;
+          border-radius: 10px;
           overflow: hidden;
-          border: 2px solid #141812;
-          box-shadow: 4px 4px 0 #141812;
+          border: 1.5px solid #141812;
+          box-shadow: 2px 2px 0 #141812;
           transition: all 0.18s ease;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
         }
         .card-produto-ink:hover {
-          transform: translate(-2px, -2px);
-          box-shadow: 6px 6px 0 #141812;
+          transform: translate(-1px, -1px);
+          box-shadow: 4px 4px 0 #141812;
         }
 
         .fase-badge-ink {
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 0.05em;
+          font-size: 9.5px;
+          font-weight: 800;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
           padding: 3px 8px;
-          border-radius: 6px;
+          border-radius: 5px;
           color: #141812;
-          border: 1.5px solid #141812;
-          box-shadow: 2px 2px 0 #141812;
+          border: 1px solid #141812;
         }
 
         .tag-componente-ink {
-          font-size: 11px;
-          font-weight: 800;
+          font-size: 12px;
+          font-weight: 600;
           background: #f6f1e4;
           color: #141812;
           padding: 5px 11px;
-          border-radius: 7px;
-          border: 1.5px solid #141812;
-          box-shadow: 2px 2px 0 #141812;
+          border-radius: 6px;
+          border: 1px solid #141812;
         }
 
         .selo-ink {
@@ -873,37 +874,35 @@ export default function HomePage() {
           align-items: center;
           gap: 7px;
           background: #65c928;
-          border: 2px solid #141812;
-          box-shadow: 3px 3px 0 #141812;
+          border: 1px solid #141812;
           color: #141812;
           font-size: 10.5px;
-          font-weight: 900;
-          letter-spacing: 0.06em;
+          font-weight: 800;
+          letter-spacing: 0.05em;
           text-transform: uppercase;
-          padding: 5px 12px;
-          border-radius: 7px;
+          padding: 4px 10px;
+          border-radius: 6px;
         }
 
         .section-pill-ink {
           display: inline-block;
           font-size: 10.5px;
-          font-weight: 900;
-          letter-spacing: 0.08em;
+          font-weight: 800;
+          letter-spacing: 0.06em;
           text-transform: uppercase;
           color: #141812;
           background: #f59e0b;
-          border: 1.5px solid #141812;
-          box-shadow: 2px 2px 0 #141812;
+          border: 1px solid #141812;
           padding: 3px 10px;
-          border-radius: 6px;
-          margin-bottom: 10px;
+          border-radius: 5px;
+          margin-bottom: 8px;
         }
 
         .compare-card-ink {
-          border-radius: 12px;
-          padding: 18px 20px;
-          border: 2px solid #141812;
-          box-shadow: 4px 4px 0 #141812;
+          border-radius: 10px;
+          padding: 16px 18px;
+          border: 1.5px solid #141812;
+          box-shadow: 2px 2px 0 #141812;
         }
 
         .review-card-item {
@@ -939,8 +938,8 @@ export default function HomePage() {
       <section
         className="paper-bg"
         style={{
-          padding: '44px 18px 42px',
-          marginTop: 104,
+          padding: '28px 18px 32px',
+          marginTop: 84,
           borderBottom: '2px solid #141812',
         }}
       >
@@ -963,9 +962,9 @@ export default function HomePage() {
 
             <h1
               style={{
-                fontSize: 'clamp(28px, 4.2vw, 46px)',
-                fontWeight: 900,
-                lineHeight: 1.08,
+                fontSize: 'clamp(24px, 3vw, 32px)',
+                fontWeight: 800,
+                lineHeight: 1.15,
                 color: '#141812',
                 margin: '0 0 8px',
                 letterSpacing: '-0.03em',
@@ -979,11 +978,12 @@ export default function HomePage() {
 
             <p
               style={{
-                fontSize: 14.5,
-                color: '#3f3b32',
+                fontSize: 15.5,
+                color: '#292524',
                 lineHeight: 1.55,
-                margin: '12px 0 18px',
-                fontWeight: 600,
+                margin: '10px 0 16px',
+                fontWeight: 400,
+                maxWidth: 520,
               }}
             >
               Biologia ativa com EM1 integrado e minerais biodisponíveis. Substratos com aeração calibrada e linha líquida balanceada para cada fase.
@@ -1083,10 +1083,10 @@ export default function HomePage() {
           <div
             style={{
               background: '#fffdf7',
-              border: '2.5px solid #141812',
-              boxShadow: '7px 7px 0 #141812',
-              borderRadius: 14,
-              padding: 10,
+              border: '1.5px solid #141812',
+              boxShadow: '4px 4px 0 #141812',
+              borderRadius: 12,
+              padding: 8,
               position: 'relative',
             }}
           >
@@ -1175,7 +1175,7 @@ export default function HomePage() {
             )}
             <div>
               <div className="section-pill-ink">Diferencial Tecnológico</div>
-              <h2 style={{ fontSize: 'clamp(22px, 3.5vw, 32px)', fontWeight: 900, color: '#141812', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
+              <h2 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', fontWeight: 800, color: '#141812', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
                 Organomineral vs. Alternativas Comuns
               </h2>
               <p style={{ color: '#44403c', maxWidth: 480, margin: '0 auto', lineHeight: 1.5, fontSize: 13, fontWeight: 600 }}>
@@ -1281,7 +1281,7 @@ export default function HomePage() {
         <div style={{ maxWidth: 1080, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 28 }}>
             <div className="section-pill-ink" style={{ background: '#65c928' }}>Fertirrigação & Estimulantes</div>
-            <h2 style={{ fontSize: 'clamp(22px, 3.5vw, 32px)', fontWeight: 900, color: '#141812', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
+            <h2 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', fontWeight: 800, color: '#141812', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
               Linha Líquida por Fase
             </h2>
             <p style={{ color: '#44403c', maxWidth: 460, margin: '0 auto', lineHeight: 1.5, fontSize: 13, fontWeight: 600 }}>
@@ -1289,7 +1289,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 18 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: 16 }}>
             {nutrientes.map((p) => (
               <ProdutoCard key={p.id} p={p} />
             ))}
@@ -1399,7 +1399,7 @@ export default function HomePage() {
         <div style={{ maxWidth: 1080, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 18 }}>
             <div className="section-pill-ink" style={{ background: '#38bdf8' }}>Física do Solo & Substratos</div>
-            <h2 style={{ fontSize: 'clamp(22px, 3.5vw, 32px)', fontWeight: 900, color: '#141812', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
+            <h2 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', fontWeight: 800, color: '#141812', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
               Substratos, Condicionadores & Adubos
             </h2>
             <p style={{ color: '#44403c', maxWidth: 480, margin: '0 auto', lineHeight: 1.5, fontSize: 13, fontWeight: 600 }}>
@@ -1426,7 +1426,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 18 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: 16 }}>
             {solos.concat(emendas).map((p) => (
               <ProdutoCard key={p.id} p={p} />
             ))}
@@ -1440,12 +1440,12 @@ export default function HomePage() {
                     <Gem size={12} /> Correção & Nutrição Mineral
                   </span>
                 </div>
-                <h2 style={{ fontSize: 'clamp(20px, 3.2vw, 28px)', fontWeight: 900, color: '#141812', margin: 0, letterSpacing: '-0.02em' }}>
+                <h2 style={{ fontSize: 'clamp(19px, 2.3vw, 22px)', fontWeight: 800, color: '#141812', margin: 0, letterSpacing: '-0.02em' }}>
                   Insumos Minerais & Granulados
                 </h2>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 18 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: 16 }}>
                 {minerais.map((p) => (
                   <ProdutoCard key={p.id} p={p} />
                 ))}
@@ -1503,7 +1503,7 @@ export default function HomePage() {
         <div style={{ maxWidth: 1060, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 26 }}>
             <div className="section-pill-ink">Depoimentos Reais</div>
-            <h2 style={{ fontSize: 'clamp(22px, 3.5vw, 32px)', fontWeight: 900, color: '#f6f1e4', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
+            <h2 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', fontWeight: 800, color: '#f6f1e4', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
               Resultados no Cultivo
             </h2>
             <p style={{ color: 'rgba(246,241,228,0.78)', fontSize: 13, margin: '0 auto', maxWidth: 440, fontWeight: 500 }}>
@@ -1594,7 +1594,7 @@ export default function HomePage() {
         <div style={{ maxWidth: 680, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
             <div className="section-pill-ink" style={{ background: '#65c928' }}>Dúvidas</div>
-            <h2 style={{ fontSize: 'clamp(22px, 3.5vw, 30px)', fontWeight: 900, color: '#141812', margin: 0, letterSpacing: '-0.02em' }}>
+            <h2 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', fontWeight: 800, color: '#141812', margin: 0, letterSpacing: '-0.02em' }}>
               Perguntas Frequentes
             </h2>
           </div>
@@ -1628,7 +1628,7 @@ export default function HomePage() {
                       textAlign: 'left',
                     }}
                   >
-                    <span style={{ fontWeight: 900, color: '#141812', paddingRight: 10, fontSize: 13.5 }}>
+                    <span style={{ fontWeight: 700, color: '#141812', paddingRight: 10, fontSize: 15 }}>
                       {item.pergunta}
                     </span>
                     <ChevronDown
@@ -1645,12 +1645,12 @@ export default function HomePage() {
                   {isOpen && (
                     <div
                       style={{
-                        padding: '10px 16px 14px',
-                        fontSize: 12.5,
-                        color: '#3f3b32',
-                        lineHeight: 1.55,
-                        borderTop: '1.5px dashed #141812',
-                        fontWeight: 600,
+                        padding: '12px 16px 14px',
+                        fontSize: 15,
+                        color: '#292524',
+                        lineHeight: 1.6,
+                        borderTop: '1px dashed #141812',
+                        fontWeight: 400,
                       }}
                     >
                       {item.resposta}

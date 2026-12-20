@@ -110,9 +110,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       <div
         style={{
           background: '#fffdf7',
-          border: '2.5px solid #141812',
-          boxShadow: '6px 6px 0 #141812',
-          borderRadius: 14,
+          border: '1.5px solid #141812',
+          boxShadow: '3px 3px 0 #141812',
+          borderRadius: 12,
           overflow: 'hidden',
           position: 'relative',
         }}
@@ -195,10 +195,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       <div
         style={{
           background: '#fffdf7',
-          border: '2.5px solid #141812',
-          boxShadow: '6px 6px 0 #141812',
-          borderRadius: 14,
-          padding: 26,
+          border: '1.5px solid #141812',
+          boxShadow: '3px 3px 0 #141812',
+          borderRadius: 12,
+          padding: 22,
         }}
       >
         <div style={{ marginBottom: 14 }}>
@@ -215,8 +215,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </span>
           <h1
             style={{
-              fontSize: 'clamp(22px, 3vw, 30px)',
-              fontWeight: 900,
+              fontSize: 'clamp(22px, 2.6vw, 28px)',
+              fontWeight: 800,
               color: '#141812',
               margin: '6px 0 10px',
               lineHeight: 1.15,
@@ -227,11 +227,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </h1>
           <p
             style={{
-              fontSize: 14,
-              color: '#44403c',
+              fontSize: 16,
+              color: '#292524',
               lineHeight: 1.6,
               margin: 0,
-              fontWeight: 500,
+              fontWeight: 400,
+              maxWidth: 540,
             }}
           >
             {product.descricao || product.description}
@@ -267,13 +268,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                       setQuantity(1);
                     }}
                     style={{
-                      padding: '8px 14px',
+                      minHeight: 44,
+                      padding: '10px 16px',
                       borderRadius: 8,
-                      fontSize: 12.5,
-                      fontWeight: 900,
+                      fontSize: 13.5,
+                      fontWeight: 700,
                       cursor: semEstoque ? 'not-allowed' : 'pointer',
-                      border: '2px solid #141812',
-                      boxShadow: ativo ? '3px 3px 0 #141812' : 'none',
+                      border: '1.5px solid #141812',
+                      boxShadow: ativo ? '2px 2px 0 #141812' : 'none',
                       background: ativo ? '#65c928' : semEstoque ? '#e7e5e4' : '#faf6ec',
                       color: semEstoque ? '#78716c' : '#141812',
                       textDecoration: semEstoque ? 'line-through' : 'none',
@@ -298,7 +300,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 30, fontWeight: 900, color: '#15803d' }}>
+            <span style={{ fontSize: 26, fontWeight: 800, color: '#15803d' }}>
               {fmt(precoAtual)}
             </span>
             {desconto > 0 && (
@@ -377,12 +379,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               minWidth: 160,
               padding: '12px 18px',
               borderRadius: 9,
-              border: '2px solid #141812',
-              boxShadow: '4px 4px 0 #141812',
+              minHeight: 46,
+              border: '1.5px solid #141812',
+              boxShadow: '3px 3px 0 #141812',
               background: !emEstoque ? '#d6d3d1' : adicionado ? '#65c928' : '#f59e0b',
               color: '#141812',
-              fontWeight: 900,
-              fontSize: 13.5,
+              fontWeight: 800,
+              fontSize: 15,
               cursor: emEstoque ? 'pointer' : 'not-allowed',
               display: 'inline-flex',
               alignItems: 'center',
@@ -412,12 +415,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 minWidth: 150,
                 padding: '12px 18px',
                 borderRadius: 9,
-                border: '2px solid #141812',
-                boxShadow: '4px 4px 0 #141812',
+                minHeight: 46,
+                border: '1.5px solid #141812',
+                boxShadow: '3px 3px 0 #141812',
                 background: '#15803d',
                 color: '#ffffff',
-                fontWeight: 900,
-                fontSize: 13.5,
+                fontWeight: 800,
+                fontSize: 15,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -449,9 +453,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <li
                   key={idx}
                   style={{
-                    fontSize: 13,
-                    color: '#3f3b32',
-                    fontWeight: 600,
+                    fontSize: 15,
+                    color: '#292524',
+                    fontWeight: 400,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,

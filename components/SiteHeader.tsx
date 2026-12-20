@@ -49,14 +49,14 @@ export default function SiteHeader() {
           backgroundPosition: 'center',
           color: '#141812',
           textShadow: '0 1px 0 rgba(255,255,255,0.45)',
-          minHeight: 38,
+          minHeight: 28,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          padding: '4px 12px',
-          fontWeight: 900,
-          fontSize: 12,
+          padding: '3px 10px',
+          fontWeight: 800,
+          fontSize: 11,
           letterSpacing: '0.03em',
           borderBottom: '2px solid #141812',
           userSelect: 'none',
@@ -103,14 +103,14 @@ export default function SiteHeader() {
       {/* NAVBAR PRINCIPAL - TINTA ESCURA & TRAÇO DE GRAVURA */}
       <header
         style={{
-          height: 66,
+          height: 56,
           backgroundColor: '#07150a',
           backgroundImage:
             "linear-gradient(180deg, rgba(7,21,10,0.48) 0%, rgba(7,21,10,0.68) 100%), url('/images/bg-menu-hachurado.png')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          borderBottom: '2.5px solid #141812',
-          boxShadow: '0 4px 0 rgba(20, 24, 18, 0.25)',
+          borderBottom: '2px solid #141812',
+          boxShadow: '0 2px 0 rgba(20, 24, 18, 0.18)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -149,7 +149,7 @@ export default function SiteHeader() {
             />
             <span
               style={{
-                fontSize: 22,
+                fontSize: 19,
                 fontWeight: 900,
                 letterSpacing: '-0.03em',
                 color: '#f6f1e4',
@@ -325,14 +325,14 @@ export default function SiteHeader() {
                 textDecoration: 'none',
                 color: '#141812',
                 fontSize: 12.5,
-                fontWeight: 900,
+                fontWeight: 800,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 5,
                 background: '#f59e0b',
-                padding: '6px 12px',
+                padding: '5px 11px',
                 borderRadius: 7,
-                border: '2px solid #141812',
+                border: '1.5px solid #141812',
                 boxShadow: '2px 2px 0 #000000',
               }}
             >
@@ -349,10 +349,10 @@ export default function SiteHeader() {
                 textDecoration: 'none',
                 background: '#65c928',
                 color: '#141812',
-                padding: '7px 14px',
+                padding: '6px 12px',
                 borderRadius: 8,
-                border: '2px solid #141812',
-                boxShadow: '3px 3px 0 #000000',
+                border: '1.5px solid #141812',
+                boxShadow: '2px 2px 0 #000000',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
@@ -388,7 +388,7 @@ export default function SiteHeader() {
           <div
             style={{
               position: 'absolute',
-              top: 104,
+              top: 84,
               left: 0,
               right: 0,
               background: '#f6f1e4',
@@ -489,9 +489,9 @@ export default function SiteHeader() {
           .show-mobile { display: flex !important; }
           .top-frete-bar {
             font-size: 10.5px !important;
-            min-height: 34px !important;
+            min-height: 28px !important;
             height: auto !important;
-            padding: 5px 8px !important;
+            padding: 3px 8px !important;
             line-height: 1.35 !important;
           }
         }

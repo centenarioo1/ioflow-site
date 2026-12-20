@@ -38,6 +38,9 @@ export default function CarrinhoPage() {
 
   const [isMounted, setIsMounted] = useState(false);
   const [isLogged, setIsLogged] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [autoCheckoutTriggered, setAutoCheckoutTriggered] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [userData, setUserData] = useState({ id: '', nome: '', email: '', cpf: '', telefone: '' });
 
   // Endereço
@@ -49,6 +52,10 @@ export default function CarrinhoPage() {
   const [estado, setEstado] = useState('');
   const [complemento, setComplemento] = useState('');
   const [observacoes, setObservacoes] = useState('');
+  const [mostrarCupom, setMostrarCupom] = useState(false);
+  const [mostrarComplemento, setMostrarComplemento] = useState(false);
+  const [mostrarObservacoes, setMostrarObservacoes] = useState(false);
+  const [editarEndereco, setEditarEndereco] = useState(false);
 
   // Cupom
   const [cupomInput, setCupomInput] = useState('');
@@ -89,18 +96,14 @@ export default function CarrinhoPage() {
   useEffect(() => {
     setIsMounted(true);
 
+    let savedCpf = '';
+    let savedTelefone = '';
     const session = localStorage.getItem('user_session');
     if (session) {
       try {
         const u = JSON.parse(session);
-        setIsLogged(true);
-        setUserData({
-          id: u.id || '',
-          nome: u.nome || u.name || '',
-          email: u.email || '',
-          cpf: u.cpf || '',
-          telefone: u.telefone || '',
-        });
+        savedCpf = u.cpf || '';
+        savedTelefone = u.telefone || '';
       } catch (e) {
         console.warn('Erro ao ler sessão local:', e);
       }
@@ -121,6 +124,71 @@ export default function CarrinhoPage() {
         console.warn('Erro ao ler endereço salvo:', e);
       }
     }
+
+    // Restaura estado pendente de checkout (caso tenha vindo do cadastro/login)
+    const pendingRaw = localStorage.getItem('bioflow_pending_checkout');
+    if (pendingRaw) {
+      try {
+        const p = JSON.parse(pendingRaw);
+        if (p.cpf) savedCpf = p.cpf;
+        if (p.telefone) savedTelefone = p.telefone;
+        if (p.cep) setCep(p.cep);
+        if (p.rua) setRua(p.rua);
+        if (p.numero) setNumero(p.numero);
+        if (p.complemento !== undefined) setComplemento(p.complemento);
+        if (p.bairro) setBairro(p.bairro);
+        if (p.cidade) setCidade(p.cidade);
+        if (p.estado) setEstado(p.estado);
+        if (p.metodoPagamento) setMetodoPagamento(p.metodoPagamento);
+        if (p.observacoes !== undefined) setObservacoes(p.observacoes);
+        if (p.cupomAplicado) setCupomAplicado(p.cupomAplicado);
+        if (p.freteOpcoes && Array.isArray(p.freteOpcoes)) setFreteOpcoes(p.freteOpcoes);
+        if (p.freteSelecionado) setFreteSelecionado(p.freteSelecionado);
+      } catch (e) {
+        console.warn('Erro ao restaurar checkout pendente:', e);
+      }
+    }
+
+    // Verifica sessão real no servidor (cookie HTTP-only) em vez de confiar apenas no localStorage
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (data?.success && data?.user?.id) {
+          setIsLogged(true);
+          const merged = {
+            id: data.user.id,
+            nome: data.user.nome || data.user.name || '',
+            email: data.user.email || '',
+            cpf: savedCpf || data.user.cpf || '',
+            telefone: savedTelefone || data.user.telefone || '',
+          };
+          setUserData(merged);
+          try {
+            localStorage.setItem(
+              'user_session',
+              JSON.stringify({ ...merged, role: data.user.role })
+            );
+          } catch {}
+        } else {
+          setIsLogged(false);
+          localStorage.removeItem('user_session');
+          setUserData((prev) => ({
+            ...prev,
+            id: '',
+            cpf: savedCpf || prev.cpf,
+            telefone: savedTelefone || prev.telefone,
+          }));
+        }
+      })
+      .catch(() => {
+        setIsLogged(false);
+      })
+      .finally(() => {
+        setAuthChecked(true);
+      });
   }, []);
 
   // Polling automático para confirmar Pix na hora e redirecionar para o dashboard
@@ -173,9 +241,17 @@ export default function CarrinhoPage() {
   const valorDesconto = cupomAplicado ? cupomAplicado.desconto : 0;
   const subtotalLiquido = Math.max(0, subtotal - valorDesconto);
 
+  // Infere 'SP' automaticamente pela faixa oficial de CEP de todo o estado (01000-000 a 19999-999)
+  const cepNumerico = cep.replace(/\D/g, '');
+  const ehCepDeSP =
+    cepNumerico.length >= 2 &&
+    Number(cepNumerico.slice(0, 2)) >= 1 &&
+    Number(cepNumerico.slice(0, 2)) <= 19;
+  const ufEfetiva = estado?.trim() ? estado : ehCepDeSP ? 'SP' : '';
+
   // REGRA HÍBRIDA DE FRETE (SP: R$ 59,90 | Brasil: R$ 129,00 | Teto de subsídio: R$ 25,00)
-  const freteGratisPorValor = temFreteGratisPorValor(subtotalLiquido, estado);
-  const pisoFreteAtual = getPisoFreteGratis(estado);
+  const freteGratisPorValor = temFreteGratisPorValor(subtotalLiquido, ufEfetiva);
+  const pisoFreteAtual = getPisoFreteGratis(ufEfetiva);
   const possuiFreteGratis = freteGratisPorValor || !!cupomAplicado?.freteGratis;
 
   const getSubsidioOpcao = (opcao: { id: string; valor: number }) => {
@@ -195,7 +271,7 @@ export default function CarrinhoPage() {
     return calcularSubsidioFrete({
       subtotalLiquido,
       valorFreteOriginal: opcao.valor,
-      uf: estado,
+      uf: ufEfetiva,
       cupomFreteGratis: !!cupomAplicado?.freteGratis,
     });
   };
@@ -318,14 +394,54 @@ export default function CarrinhoPage() {
     }
   };
 
-  const handleFinalizarPedido = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErroCheckout('');
-
-    if (!isLogged) {
-      router.push('/login?redirect=/carrinho');
-      return;
+  const handleTrocarConta = async () => {
+    try {
+      localStorage.setItem(
+        'user_address',
+        JSON.stringify({ cep, rua, numero, bairro, cidade, estado, complemento })
+      );
+      localStorage.setItem(
+        'bioflow_pending_checkout',
+        JSON.stringify({
+          cpf: userData.cpf,
+          telefone: userData.telefone,
+          cep,
+          rua,
+          numero,
+          complemento,
+          bairro,
+          cidade,
+          estado,
+          metodoPagamento,
+          observacoes,
+          cupomAplicado,
+          freteOpcoes,
+          freteSelecionado,
+          autoSubmit: false,
+          savedAt: Date.now(),
+        })
+      );
+    } catch {
+      // ignora erro de storage
     }
+
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // ignora falha de rede
+    }
+
+    try {
+      localStorage.removeItem('user_session');
+    } catch {}
+
+    setIsLogged(false);
+    setUserData((prev) => ({ ...prev, id: '', nome: '', email: '' }));
+    setShowAuthModal(true);
+  };
+
+  const executarCheckout = async () => {
+    setErroCheckout('');
 
     const cpfLimpo = userData.cpf.replace(/\D/g, '');
     const telLimpo = userData.telefone.replace(/\D/g, '');
@@ -345,6 +461,40 @@ export default function CarrinhoPage() {
 
     if (!freteSelecionado && !possuiFreteGratis) {
       setErroCheckout('Por favor, clique em "Calcular" no CEP para selecionar o frete antes de continuar.');
+      return;
+    }
+
+    if (!isLogged || !userData.id) {
+      try {
+        localStorage.setItem(
+          'user_address',
+          JSON.stringify({ cep, rua, numero, bairro, cidade, estado, complemento })
+        );
+        localStorage.setItem(
+          'bioflow_pending_checkout',
+          JSON.stringify({
+            cpf: userData.cpf,
+            telefone: userData.telefone,
+            cep,
+            rua,
+            numero,
+            complemento,
+            bairro,
+            cidade,
+            estado,
+            metodoPagamento,
+            observacoes,
+            cupomAplicado,
+            freteOpcoes,
+            freteSelecionado,
+            autoSubmit: true,
+            savedAt: Date.now(),
+          })
+        );
+      } catch {
+        // ignora erro de storage
+      }
+      setShowAuthModal(true);
       return;
     }
 
@@ -469,6 +619,31 @@ export default function CarrinhoPage() {
     }
   };
 
+  const handleFinalizarPedido = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executarCheckout();
+  };
+
+  // Se o cliente acabou de finalizar o cadastro/ativação/login e voltou para /carrinho?checkout=auto,
+  // abre o pagamento automaticamente com o pedido já vinculado à conta dele.
+  useEffect(() => {
+    if (!authChecked || !isLogged || !userData.id || autoCheckoutTriggered) return;
+    if (items.length === 0 || pixResultado) return;
+
+    const pendingRaw = localStorage.getItem('bioflow_pending_checkout');
+    if (!pendingRaw) return;
+
+    try {
+      const pending = JSON.parse(pendingRaw);
+      if (!pending?.autoSubmit) return;
+      localStorage.removeItem('bioflow_pending_checkout');
+      setAutoCheckoutTriggered(true);
+      executarCheckout();
+    } catch {
+      localStorage.removeItem('bioflow_pending_checkout');
+    }
+  }, [authChecked, isLogged, userData.id, items.length, pixResultado, autoCheckoutTriggered]);
+
   const copiarChavePix = () => {
     if (pixResultado?.qrCode) {
       navigator.clipboard.writeText(pixResultado.qrCode);
@@ -520,7 +695,7 @@ export default function CarrinhoPage() {
         background: '#f7f4ee',
         color: '#111827',
         fontFamily: "'Inter', sans-serif",
-        padding: '30px 20px 80px',
+        padding: '18px 16px 60px',
       }}
     >
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
@@ -529,41 +704,59 @@ export default function CarrinhoPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: 24,
+            gap: 12,
+            flexWrap: 'wrap',
+            paddingBottom: 12,
+            marginBottom: 16,
+            borderBottom: '1px solid #e7e2d6',
           }}
         >
-          <Link
-            href="/produtos"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              color: '#15803d',
-              fontWeight: 800,
-              fontSize: 13,
-              textDecoration: 'none',
-            }}
-          >
-            <ArrowLeft size={16} /> Voltar às Compras
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Link
+              href="/"
+              style={{
+                textDecoration: 'none',
+                fontSize: 18,
+                fontWeight: 900,
+                color: '#0d2410',
+                letterSpacing: '-0.03em',
+              }}
+            >
+              BIOFLOW<span style={{ color: '#f59e0b' }}>.</span>
+            </Link>
+            <Link
+              href="/produtos"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                color: '#15803d',
+                fontWeight: 700,
+                fontSize: 13,
+                textDecoration: 'none',
+              }}
+            >
+              <ArrowLeft size={15} /> Voltar às Compras
+            </Link>
+          </div>
           <span
             style={{
               fontSize: 12,
-              fontWeight: 800,
+              fontWeight: 700,
               color: '#166534',
               background: '#dcfce7',
-              padding: '6px 12px',
+              padding: '5px 10px',
               borderRadius: 999,
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 5,
             }}
           >
-            <ShieldCheck size={15} /> Ambiente e Checkout 100% Seguros
+            <ShieldCheck size={14} /> Checkout Seguro
           </span>
         </div>
 
-        <h1 style={{ fontSize: 24, fontWeight: 900, marginBottom: 24, color: '#0d2410' }}>
+        <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 14, color: '#0d2410' }}>
           Meu Carrinho & Checkout
         </h1>
 
@@ -592,8 +785,9 @@ export default function CarrinhoPage() {
             </span>
           ) : (
             <span>
-              Faltam <strong>{fmt(Math.max(0, 129.0 - subtotalLiquido))}</strong> para você ganhar{' '}
-              <strong>FRETE GRÁTIS</strong>!
+              Faltam <strong>{fmt(Math.max(0, pisoFreteAtual - subtotalLiquido))}</strong> para você ganhar{' '}
+              <strong>FRETE GRÁTIS</strong>
+              {ufEfetiva.toUpperCase() === 'SP' ? ' (Estado de SP)' : ''}!
             </span>
           )}
         </div>
@@ -700,8 +894,8 @@ export default function CarrinhoPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: 24,
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: 16,
               alignItems: 'start',
             }}
           >
@@ -710,9 +904,9 @@ export default function CarrinhoPage() {
               <div
                 style={{
                   background: 'white',
-                  borderRadius: 20,
+                  borderRadius: 14,
                   border: '1px solid #e7e2d6',
-                  padding: 20,
+                  padding: 16,
                 }}
               >
                 <h2
@@ -750,8 +944,8 @@ export default function CarrinhoPage() {
                           src={itemImg}
                           alt={item.nome || item.name}
                           style={{
-                            width: 60,
-                            height: 60,
+                            width: 48,
+                            height: 48,
                             objectFit: 'cover',
                             borderRadius: 10,
                             background: '#f9fafb',
@@ -759,7 +953,7 @@ export default function CarrinhoPage() {
                           }}
                         />
                         <div style={{ flex: 1 }}>
-                          <h3 style={{ fontSize: 13, fontWeight: 800, color: '#111827', margin: 0 }}>
+                          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#111827', margin: 0 }}>
                             {item.nome || item.name}
                           </h3>
                           <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0 6px' }}>
@@ -972,8 +1166,8 @@ export default function CarrinhoPage() {
                 style={{
                   background: 'white',
                   border: '1px solid #e7e2d6',
-                  borderRadius: 20,
-                  padding: 20,
+                  borderRadius: 14,
+                  padding: 16,
                 }}
               >
                 <h3
@@ -987,7 +1181,8 @@ export default function CarrinhoPage() {
                     color: '#0d2410',
                   }}
                 >
-                  <Truck size={16} color="#15803d" /> Opções de Entrega
+                  <Truck size={16} color="#15803d" /> Opções de Entrega (Melhor Envio - 4 Mais
+                  Baratas)
                 </h3>
                 <form onSubmit={handleCalcularFrete} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                   <input
@@ -1125,9 +1320,9 @@ export default function CarrinhoPage() {
               <div
                 style={{
                   background: 'white',
-                  borderRadius: 20,
+                  borderRadius: 14,
                   border: '1px solid #e7e2d6',
-                  padding: 20,
+                  padding: 16,
                 }}
               >
                 <h2
@@ -1143,6 +1338,45 @@ export default function CarrinhoPage() {
                 >
                   <User size={18} color="#15803d" /> Dados para Nota / Envio
                 </h2>
+
+                {authChecked && isLogged && userData.email && (
+                  <div
+                    style={{
+                      background: '#f0fdf4',
+                      border: '1px solid #bbf7d0',
+                      borderRadius: 10,
+                      padding: '10px 12px',
+                      marginBottom: 14,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div style={{ fontSize: 12.5, color: '#166534', lineHeight: 1.4 }}>
+                      Comprando como: <strong>{userData.nome || 'Cliente'}</strong>{' '}
+                      <span style={{ color: '#15803d', fontWeight: 700 }}>({userData.email})</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleTrocarConta}
+                      style={{
+                        background: 'white',
+                        color: '#15803d',
+                        border: '1px solid #86efac',
+                        borderRadius: 8,
+                        padding: '5px 10px',
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      Trocar conta
+                    </button>
+                  </div>
+                )}
 
                 <div
                   style={{
@@ -1222,189 +1456,187 @@ export default function CarrinhoPage() {
                   <MapPin size={18} color="#15803d" /> Endereço Completo de Entrega
                 </h2>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div style={{ gridColumn: 'span 2' }}>
-                    <label
+                {rua && bairro && cidade && !editarEndereco && (
+                  <div
+                    style={{
+                      background: '#f9fafb',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: 10,
+                      padding: '10px 12px',
+                      marginBottom: 12,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                    }}
+                  >
+                    <span style={{ fontSize: 13, color: '#111827', fontWeight: 600 }}>
+                      {rua} — {bairro}, {cidade}/{estado}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setEditarEndereco(true)}
                       style={{
-                        fontSize: 11.5,
+                        background: 'none',
+                        border: 'none',
+                        color: '#15803d',
+                        fontSize: 12,
                         fontWeight: 800,
-                        color: '#4b5563',
-                        display: 'block',
-                        marginBottom: 4,
+                        cursor: 'pointer',
+                        textDecoration: 'underline',
+                        flexShrink: 0,
                       }}
                     >
-                      Rua / Avenida *
-                    </label>
-                    <input
-                      type="text"
-                      value={rua}
-                      onChange={(e) => setRua(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #d1d5db',
-                        fontSize: 13,
-                      }}
-                      required
-                    />
+                      Alterar
+                    </button>
                   </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  {(!rua || !bairro || !cidade || editarEndereco) && (
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
+                        Rua / Avenida *
+                      </label>
+                      <input
+                        type="text"
+                        value={rua}
+                        onChange={(e) => setRua(e.target.value)}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                        required
+                      />
+                    </div>
+                  )}
 
                   <div>
-                    <label
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 800,
-                        color: '#4b5563',
-                        display: 'block',
-                        marginBottom: 4,
-                      }}
-                    >
+                    <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
                       Número *
                     </label>
                     <input
                       type="text"
                       value={numero}
                       onChange={(e) => setNumero(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #d1d5db',
-                        fontSize: 13,
-                      }}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
                       required
                     />
                   </div>
 
-                  <div>
-                    <label
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 800,
-                        color: '#4b5563',
-                        display: 'block',
-                        marginBottom: 4,
-                      }}
-                    >
-                      Complemento
-                    </label>
-                    <input
-                      type="text"
-                      value={complemento}
-                      onChange={(e) => setComplemento(e.target.value)}
-                      placeholder="Ex: Apto 12"
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #d1d5db',
-                        fontSize: 13,
-                      }}
-                    />
+                  {(!rua || !bairro || !cidade || editarEndereco) && (
+                    <>
+                      <div>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
+                          Bairro *
+                        </label>
+                        <input
+                          type="text"
+                          value={bairro}
+                          onChange={(e) => setBairro(e.target.value)}
+                          style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                          required
+                        />
+                      </div>
+
+                      <div style={{ gridColumn: 'span 2' }}>
+                        <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
+                          Cidade / UF *
+                        </label>
+                        <input
+                          type="text"
+                          value={cidade ? `${cidade}/${estado}` : ''}
+                          onChange={(e) => setCidade(e.target.value)}
+                          style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                          required
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  <div style={{ gridColumn: 'span 2', display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 2 }}>
+                    {!mostrarComplemento && !complemento && (
+                      <button
+                        type="button"
+                        onClick={() => setMostrarComplemento(true)}
+                        style={{ background: 'none', border: 'none', padding: 0, color: '#15803d', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                      >
+                        + Adicionar complemento (Apto, bloco)
+                      </button>
+                    )}
+                    {!mostrarObservacoes && !observacoes && (
+                      <button
+                        type="button"
+                        onClick={() => setMostrarObservacoes(true)}
+                        style={{ background: 'none', border: 'none', padding: 0, color: '#4b5563', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                      >
+                        + Adicionar observação de entrega
+                      </button>
+                    )}
                   </div>
 
-                  <div>
-                    <label
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 800,
-                        color: '#4b5563',
-                        display: 'block',
-                        marginBottom: 4,
-                      }}
-                    >
-                      Bairro *
-                    </label>
-                    <input
-                      type="text"
-                      value={bairro}
-                      onChange={(e) => setBairro(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #d1d5db',
-                        fontSize: 13,
-                      }}
-                      required
-                    />
-                  </div>
+                  {(mostrarComplemento || complemento) && (
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
+                        Complemento
+                      </label>
+                      <input
+                        type="text"
+                        value={complemento}
+                        onChange={(e) => setComplemento(e.target.value)}
+                        placeholder="Ex: Apto 12"
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                      />
+                    </div>
+                  )}
 
-                  <div>
-                    <label
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 800,
-                        color: '#4b5563',
-                        display: 'block',
-                        marginBottom: 4,
-                      }}
-                    >
-                      Cidade / UF *
-                    </label>
-                    <input
-                      type="text"
-                      value={cidade ? `${cidade}/${estado}` : ''}
-                      onChange={(e) => setCidade(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #d1d5db',
-                        fontSize: 13,
-                      }}
-                      required
-                    />
-                  </div>
-
-                  <div style={{ gridColumn: 'span 2', marginTop: 4 }}>
-                    <label
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: 800,
-                        color: '#4b5563',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        marginBottom: 4,
-                      }}
-                    >
-                      <MessageSquare size={14} color="#15803d" /> Observações para Entrega / Pedido
-                      (Opcional)
-                    </label>
-                    <textarea
-                      value={observacoes}
-                      onChange={(e) => setObservacoes(e.target.value)}
-                      placeholder="Ex: Casa,Predio,Andar,etc..."
-                      style={{
-                        width: '100%',
-                        height: 60,
-                        padding: '8px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #d1d5db',
-                        fontSize: 12.5,
-                        fontFamily: 'inherit',
-                        resize: 'none',
-                      }}
-                    />
-                  </div>
+                  {(mostrarObservacoes || observacoes) && (
+                    <div style={{ gridColumn: 'span 2' }}>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+                        <MessageSquare size={14} color="#15803d" /> Observações para Entrega (Opcional)
+                      </label>
+                      <textarea
+                        value={observacoes}
+                        onChange={(e) => setObservacoes(e.target.value)}
+                        placeholder="Ex: Deixar com o porteiro..."
+                        style={{ width: '100%', height: 54, padding: '8px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13, fontFamily: 'inherit', resize: 'none' }}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Cupom */}
+              {/* Cupom (recolhido por padrão para evitar fuga de conversão) */}
               <div
                 style={{
                   background: 'white',
                   border: '1px solid #e7e2d6',
-                  borderRadius: 20,
-                  padding: 20,
+                  borderRadius: 14,
+                  padding: '12px 16px',
                 }}
               >
+                {!mostrarCupom && !cupomAplicado ? (
+                  <button
+                    type="button"
+                    onClick={() => setMostrarCupom(true)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      color: '#15803d',
+                      fontSize: 13.5,
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Tag size={15} /> Tem um cupom de desconto?
+                  </button>
+                ) : (
+                  <>
                 <h3
                   style={{
-                    fontSize: 14,
-                    fontWeight: 900,
+                    fontSize: 13.5,
+                    fontWeight: 800,
                     marginBottom: 10,
                     display: 'flex',
                     alignItems: 'center',
@@ -1412,12 +1644,12 @@ export default function CarrinhoPage() {
                     color: '#0d2410',
                   }}
                 >
-                  <Tag size={16} color="#15803d" /> Cupom de Desconto
+                  <Tag size={15} color="#15803d" /> Cupom de Desconto
                 </h3>
                 <form onSubmit={handleAplicarCupom} style={{ display: 'flex', gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Digite seu cupom:"
+                    placeholder="Digite seu cupom (Ex: PRESENTEORGANICO20 ou FRETEGRATIS)"
                     value={cupomInput}
                     onChange={(e) => setCupomInput(e.target.value)}
                     style={{
@@ -1467,6 +1699,8 @@ export default function CarrinhoPage() {
                     )}
                   </div>
                 )}
+                  </>
+                )}
               </div>
             </div>
 
@@ -1475,9 +1709,9 @@ export default function CarrinhoPage() {
               <div
                 style={{
                   background: 'white',
-                  borderRadius: 20,
+                  borderRadius: 14,
                   border: '1px solid #e7e2d6',
-                  padding: 20,
+                  padding: 16,
                 }}
               >
                 <h2
@@ -1642,7 +1876,7 @@ export default function CarrinhoPage() {
                             Grátis{' '}
                             {cupomAplicado?.freteGratis
                               ? `(Cupom ${cupomAplicado?.codigo})`
-                              : `(Promoção ${estado.toUpperCase() === 'SP' ? 'SP ' : ''}${fmt(pisoFreteAtual)})`}
+                              : `(Promoção ${ufEfetiva.toUpperCase() === 'SP' ? 'SP ' : ''}${fmt(pisoFreteAtual)})`}
                           </strong>
                         ) : subsidioSelecionado && subsidioSelecionado.descontoAplicado > 0 ? (
                           <span style={{ textAlign: 'right' }}>
@@ -1677,6 +1911,24 @@ export default function CarrinhoPage() {
                     </div>
                   </div>
 
+                  {authChecked && !isLogged && (
+                    <div
+                      style={{
+                        background: '#eff6ff',
+                        border: '1px solid #bfdbfe',
+                        color: '#1e40af',
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        marginBottom: 12,
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      Ao clicar em finalizar, você fará um cadastro rápido para acompanhar seu pedido no painel e voltará direto para o pagamento.
+                    </div>
+                  )}
+
                   <button
                     type="submit"
                     disabled={loadingCheckout}
@@ -1708,6 +1960,145 @@ export default function CarrinhoPage() {
                     )}
                   </button>
                 </form>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showAuthModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(13, 36, 16, 0.65)',
+              backdropFilter: 'blur(4px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+              zIndex: 1000,
+            }}
+            onClick={() => setShowAuthModal(false)}
+          >
+            <div
+              style={{
+                background: 'white',
+                borderRadius: 20,
+                border: '1px solid #e7e2d6',
+                padding: 28,
+                maxWidth: 440,
+                width: '100%',
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.25)',
+                textAlign: 'center',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 12,
+                  background: '#dcfce7',
+                  color: '#15803d',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 14px',
+                }}
+              >
+                <Lock size={24} />
+              </div>
+
+              <h3 style={{ fontSize: 19, fontWeight: 900, color: '#0d2410', margin: '0 0 8px' }}>
+                Identifique-se para concluir o pagamento
+              </h3>
+              <p style={{ fontSize: 13.5, color: '#4b5563', lineHeight: 1.5, margin: '0 0 20px' }}>
+                Seus dados do carrinho e entrega já estão salvos. Crie sua conta ou entre com o Google para abrir o pagamento e acompanhar o pedido no seu painel.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAuthModal(false);
+                    router.push('/cadastro?redirect=' + encodeURIComponent('/carrinho?checkout=auto'));
+                  }}
+                  style={{
+                    width: '100%',
+                    background: '#15803d',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 12,
+                    padding: '13px 16px',
+                    fontSize: 14,
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Criar minha conta (Cadastro rápido)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAuthModal(false);
+                    router.push('/login?redirect=' + encodeURIComponent('/carrinho?checkout=auto'));
+                  }}
+                  style={{
+                    width: '100%',
+                    background: 'white',
+                    color: '#111827',
+                    border: '1.5px solid #d1d5db',
+                    borderRadius: 12,
+                    padding: '12px 16px',
+                    fontSize: 14,
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 10,
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                    />
+                  </svg>
+                  Entrar com Google ou já tenho conta
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(false)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#6b7280',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    padding: '6px',
+                    marginTop: 4,
+                  }}
+                >
+                  Voltar ao carrinho
+                </button>
               </div>
             </div>
           </div>

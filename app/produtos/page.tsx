@@ -195,12 +195,13 @@ function CatalogoContent() {
               key={cat.id}
               onClick={() => setCategoriaAtiva(cat.id)}
               style={{
-                padding: '8px 18px',
+                minHeight: 40,
+                padding: '8px 16px',
                 borderRadius: 999,
                 border: 'none',
                 cursor: 'pointer',
                 fontWeight: 700,
-                fontSize: 13,
+                fontSize: 13.5,
                 background: categoriaAtiva === cat.id ? '#132e13' : '#ffffff',
                 color: categoriaAtiva === cat.id ? '#ffffff' : '#6b6355',
                 boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
@@ -220,7 +221,7 @@ function CatalogoContent() {
           <p style={{ fontSize: 13, color: '#9a8e78', margin: 0 }}>Tente buscar outro termo ou selecione todas as categorias.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: 16 }}>
           {produtosFiltrados.map((p) => {
             const variante = getVarianteAtiva(p);
             const variantKey = variante?.id || variante?.size || 'default';
@@ -273,7 +274,7 @@ function CatalogoContent() {
                         {p.nome}
                       </Link>
                     </h3>
-                    <p style={{ fontSize: 12, color: '#635b4d', lineHeight: 1.45, margin: 0, minHeight: 36, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    <p style={{ fontSize: 13.5, color: '#44403c', lineHeight: 1.45, margin: 0, minHeight: 36, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {p.descricaoCurta}
                     </p>
                   </div>
@@ -305,9 +306,10 @@ function CatalogoContent() {
                             }}
                             title={semEstoque ? 'Tamanho esgotado' : `Selecionar ${v.size}`}
                             style={{
-                              padding: '4px 10px',
+                              minHeight: 36,
+                              padding: '6px 11px',
                               borderRadius: 6,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 800,
                               cursor: semEstoque ? 'not-allowed' : 'pointer',
                               border: ativo ? '1.5px solid #15803d' : '1px solid #e5e0d3',
@@ -331,7 +333,7 @@ function CatalogoContent() {
                       {variante?.size ? `Embalagem ${variante.size}` : 'À vista'}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
-                      <span style={{ fontSize: 18, fontWeight: 900, color: '#132e13' }}>
+                      <span style={{ fontSize: 20, fontWeight: 800, color: '#132e13' }}>
                         R$ {(variante?.price || p.preco || 0).toFixed(2).replace('.', ',')}
                       </span>
                       {desconto > 0 && variante && (
@@ -349,12 +351,13 @@ function CatalogoContent() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
+                      minHeight: 40,
                       padding: '8px 14px',
-                      borderRadius: 10,
+                      borderRadius: 8,
                       border: 'none',
                       cursor: emEstoque ? 'pointer' : 'not-allowed',
                       fontWeight: 800,
-                      fontSize: 12,
+                      fontSize: 13.5,
                       background: !emEstoque ? '#e5e7eb' : isAdded ? '#22c55e' : '#d4a843',
                       color: !emEstoque ? '#9ca3af' : isAdded ? '#ffffff' : '#132e13',
                       transition: 'all 0.2s',
@@ -378,16 +381,16 @@ function CatalogoContent() {
 
 export default function ProdutosPage() {
   return (
-    <div style={{ fontFamily: "'Inter', sans-serif", background: '#f7f3ed', minHeight: '100vh', paddingTop: 102 }}>
+    <div style={{ fontFamily: "'Inter', sans-serif", background: '#f7f3ed', minHeight: '100vh', paddingTop: 84 }}>
       <SiteHeader />
       <CartDrawer />
 
       {/* HERO */}
-      <div style={{ background: 'linear-gradient(135deg, #07150a 0%, #0d2410 100%)', color: 'white', padding: '60px 20px 40px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: 'clamp(26px, 4vw, 36px)', fontWeight: 900, margin: '0 0 8px' }}>
+      <div style={{ background: 'linear-gradient(135deg, #07150a 0%, #0d2410 100%)', color: 'white', padding: '32px 20px 26px', textAlign: 'center' }}>
+        <h1 style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 800, margin: '0 0 8px' }}>
           Catálogo Oficial BIOFLOW®
         </h1>
-        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
+        <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.8)', margin: 0 }}>
           Nutrientes líquidos, substratos aerados e adubos orgânicos fracionados.
         </p>
       </div>
