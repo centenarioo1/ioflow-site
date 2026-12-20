@@ -108,8 +108,8 @@ function formatWeightKg(rawWeight: number): string {
 
 function getPriceBucketLabel(price: number): string {
   if (price >= 129) return 'frete-gratis-br-129';
-  if (price >= 59.9) return 'frete-gratis-sp-59';
-  return 'ate-59';
+  if (price >= 52) return 'frete-gratis-sp-52';
+  return 'ate-52';
 }
 
 function isProdutoExcluidoDoFeed(name: string, slug?: string | null): boolean {

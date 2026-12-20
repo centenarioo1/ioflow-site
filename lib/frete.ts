@@ -1,6 +1,6 @@
 // lib/frete.ts
 
-export const FRETE_GRATIS_MINIMO_SP = 59.9;
+export const FRETE_GRATIS_MINIMO_SP = 52.0;
 export const FRETE_GRATIS_MINIMO_BRASIL = 129.0;
 export const FRETE_SUBSIDIO_TETO_SP = 25.0;
 export const FRETE_SUBSIDIO_TETO_BRASIL = 25.0;

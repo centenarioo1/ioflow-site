@@ -317,7 +317,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             )}
           </div>
           <p style={{ fontSize: 12, color: '#44403c', margin: '4px 0 0', fontWeight: 700 }}>
-            Embalagem {selectedVariant?.size || 'Padrão'} • Frete grátis* (até R$ 25): SP R$ 59,90 | Brasil R$ 129,00
+            Embalagem {selectedVariant?.size || 'Padrão'} • Frete grátis* (até R$ 25): SP R$ 52,00 | Brasil R$ 129,00
           </p>
         </div>
 

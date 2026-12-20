@@ -78,7 +78,7 @@ export default function SiteHeader() {
               whiteSpace: 'nowrap',
             }}
           >
-            R$ 59,00
+            R$ 52,00
           </strong>{' '}
           Frete grátis (SP) / Acima de{' '}
           <strong
