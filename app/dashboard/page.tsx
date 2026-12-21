@@ -203,6 +203,7 @@ function DashboardContent() {
   }, [router]);
 
   const statusParam = searchParams.get('status') || searchParams.get('collection_status');
+  const paymentIdParam = searchParams.get('payment_id') || searchParams.get('collection_id');
   const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
   const targetOrderForApproval =
     orders.length > 0
@@ -346,7 +347,7 @@ function DashboardContent() {
     orders.forEach(order => {
       if (order.status === 'Pendente') {
         setPixData(prev => ({ ...prev, [order.id]: { qrCode: '', qrCodeBase64: '', loading: true } }));
-        fetch(`/api/mercadopago/payment-status/${order.id}`, { cache: 'no-store' })
+        fetch(`/api/mercadopago/payment-status/${order.id}${paymentIdParam && (pedidoParam === order.id || pedidoParam === order.orderNumber) ? `?payment_id=${encodeURIComponent(paymentIdParam)}` : ''}`, { cache: 'no-store' })
           .then(res => res.json())
           .then(data => {
             if (data.status === 'approved') {
@@ -370,7 +371,7 @@ function DashboardContent() {
           });
       }
     });
-  }, [orders, pedidoParam, statusParam, router]);
+  }, [orders, pedidoParam, statusParam, paymentIdParam, router]);
 
   // 2b. Polling automático para pedidos Pendentes (atualiza sem precisar dar F5)
   useEffect(() => {
@@ -380,7 +381,7 @@ function DashboardContent() {
     const interval = setInterval(async () => {
       for (const order of pendentes) {
         try {
-          const res = await fetch(`/api/mercadopago/payment-status/${order.id}`, { cache: 'no-store' });
+          const res = await fetch(`/api/mercadopago/payment-status/${order.id}${paymentIdParam && (pedidoParam === order.id || pedidoParam === order.orderNumber) ? `?payment_id=${encodeURIComponent(paymentIdParam)}` : ''}`, { cache: 'no-store' });
           if (!res.ok) continue;
           const data = await res.json();
           if (data.status === 'approved') {
@@ -396,7 +397,7 @@ function DashboardContent() {
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [orders, pedidoParam, statusParam, router]);
+  }, [orders, pedidoParam, statusParam, paymentIdParam, router]);
 
   // 3. Atualizar Dados Pessoais
   const handleAtualizarDados = async (e: React.FormEvent) => {

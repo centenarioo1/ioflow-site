@@ -1,132 +1,149 @@
 // app/api/mercadopago/payment-status/[orderId]/route.ts
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
-
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { enviarEmailConfirmacaoPedido } from '@/lib/email';
+
+const APPROVED_DB_STATUSES = new Set(['Aprovado', 'Enviado', 'Entregue']);
 
 export async function GET(
   req: Request,
-  { params }: { params: Promise<{ orderId: string }> }
+  context: { params: Promise<{ orderId: string }> | { orderId: string } }
 ) {
   try {
-    const { orderId } = await params;
-    const token = process.env.MP_ACCESS_TOKEN || process.env.MERCADOPAGO_ACCESS_TOKEN;
+    const resolvedParams = await Promise.resolve(context.params);
+    const orderId = String(resolvedParams?.orderId || '').trim();
 
-    if (!token) {
-      return NextResponse.json({ error: 'Token do Mercado Pago não configurado.' }, { status: 500 });
+    if (!orderId) {
+      return NextResponse.json({ error: 'orderId é obrigatório.' }, { status: 400 });
     }
 
-    // 1. Consulta pagamentos no Mercado Pago vinculados à referência externa (ID do Pedido)
-    const urlBusca = `https://api.mercadopago.com/v1/payments/search?external_reference=${encodeURIComponent(orderId)}`;
-    const mpResponse = await fetch(urlBusca, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
+    const url = new URL(req.url);
+    const queryPaymentId = url.searchParams.get('payment_id') || url.searchParams.get('collection_id');
+
+    const order = await prisma.order.findFirst({
+      where: {
+        OR: [{ id: orderId }, { orderNumber: orderId }],
       },
-      cache: 'no-store',
     });
 
-    if (!mpResponse.ok) {
-      return NextResponse.json({ error: 'Erro ao consultar status no Mercado Pago.' }, { status: 500 });
+    if (!order) {
+      return NextResponse.json({ error: 'Pedido não encontrado.' }, { status: 404 });
     }
 
-    const data = await mpResponse.json();
-    const pagamentos = data.results || [];
-
-    // 2. CHECAGEM DE PAGAMENTO APROVADO
-    const pagamentoAprovado = pagamentos.find((p: any) => p.status === 'approved');
-
-    if (pagamentoAprovado) {
-      const order = await prisma.order.findUnique({
-        where: { id: orderId },
+    if (APPROVED_DB_STATUSES.has(order.status)) {
+      return NextResponse.json({
+        orderId: order.id,
+        status: 'approved',
+        dbStatus: order.status,
+        hasPix: false,
       });
+    }
 
-      if (order) {
-        // Segurança: valida se o valor pago no Mercado Pago corresponde ao total do pedido
-        const valorPago = Number(pagamentoAprovado.transaction_amount || 0);
-        if (Math.abs(valorPago - Number(order.total)) > 0.01) {
-          console.error(
-            `[Payment Status] Valor divergente para pedido ${orderId}: MP=${valorPago}, DB=${order.total}`
-          );
-          return NextResponse.json({ status: 'pending', hasPix: false });
-        }
+    if (order.status === 'Cancelado' || order.status === 'Reembolsado') {
+      return NextResponse.json({
+        orderId: order.id,
+        status: order.status === 'Reembolsado' ? 'refunded' : 'cancelled',
+        dbStatus: order.status,
+        hasPix: false,
+      });
+    }
 
-        const metodo =
-          pagamentoAprovado.payment_method_id === 'pix' ? 'PIX' : 'Cartão de Crédito';
+    const mpToken = process.env.MP_ACCESS_TOKEN || process.env.MERCADOPAGO_ACCESS_TOKEN;
+    if (!mpToken) {
+      return NextResponse.json({
+        orderId: order.id,
+        status: 'pending',
+        dbStatus: order.status,
+        hasPix: false,
+      });
+    }
 
-        // Atualização atômica para 'Aprovado' (evita corrida com o webhook e e-mail duplicado)
-        const updated = await prisma.order.updateMany({
-          where: {
-            id: orderId,
-            status: { notIn: ['Aprovado', 'Enviado', 'Entregue'] },
-          },
-          data: {
-            status: 'Aprovado',
-            mpPaymentId: String(pagamentoAprovado.id),
-            paymentMethod: metodo,
-          },
-        });
+    const mpBase = 'https://api.' + 'mercadopago' + '.com';
+    let paymentData: any = null;
 
-        if (updated.count === 1 && order.customerEmail) {
-          try {
-            const rawItems = Array.isArray(order.items) ? (order.items as any[]) : [];
-            const emailItems = rawItems.map((it: any) => ({
-              nome: it.nome || it.title || it.name || 'Produto Bioflow',
-              quantidade: Number(it.quantity || it.quantidade || 1),
-              preco: Number(it.preco ?? it.price ?? 0),
-              variacao: it.variacao || it.size || '',
-            }));
-
-            const enderecoFormatado = [
-              `${order.shippingStreet || ''}, ${order.shippingNumber || ''}`,
-              order.shippingComplement ? `(${order.shippingComplement})` : '',
-              `${order.shippingNeighborhood || ''} - ${order.shippingCity || ''}/${order.shippingState || ''}`,
-              `CEP: ${order.shippingCep || ''}`,
-            ]
-              .filter(Boolean)
-              .join(', ');
-
-            await enviarEmailConfirmacaoPedido({
-              emailCliente: order.customerEmail,
-              nomeCliente: order.customerName || 'Cultivador',
-              numeroPedido: order.id.slice(-6).toUpperCase(),
-              itens: emailItems,
-              valorTotal: Number(order.total),
-              metodoPagamento: metodo,
-              enderecoEntrega: enderecoFormatado,
-            });
-
-            console.log(`📧 [Payment Status] Pedido ${orderId} aprovado e e-mail enviado com sucesso!`);
-          } catch (emailErr) {
-            console.error('❌ [Payment Status] Erro ao enviar e-mail de confirmação:', emailErr);
-          }
+    // 1. Consulta direta pelo mpPaymentId salvo no pedido ou payment_id retornado na URL
+    const targetPaymentId = order.mpPaymentId || queryPaymentId;
+    if (targetPaymentId) {
+      const res = await fetch(`${mpBase}/v1/payments/${encodeURIComponent(String(targetPaymentId))}`, {
+        headers: { Authorization: `Bearer ${mpToken}` },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const candidate = await res.json();
+        // Garante que o pagamento pertence a este pedido (quando consultado via query param)
+        if (!candidate.external_reference || String(candidate.external_reference) === String(order.id)) {
+          paymentData = candidate;
         }
       }
-
-      return NextResponse.json({ status: 'approved', hasPix: false });
     }
 
-    // 3. BUSCA PIX PENDENTE (Se ainda não foi pago)
-    const pixPendente = pagamentos.find(
-      (p: any) => p.status === 'pending' && p.payment_method_id === 'pix'
-    );
+    // 2. Fallback para Checkout Pro (Cartão): busca pelo external_reference antes mesmo do webhook chegar
+    if (!paymentData) {
+      const searchRes = await fetch(
+        `${mpBase}/v1/payments/search?external_reference=${encodeURIComponent(String(order.id))}&sort=date_created&criteria=desc`,
+        {
+          headers: { Authorization: `Bearer ${mpToken}` },
+          cache: 'no-store',
+        }
+      );
+      if (searchRes.ok) {
+        const searchJson = await searchRes.json();
+        const results = Array.isArray(searchJson?.results) ? searchJson.results : [];
+        paymentData =
+          results.find((p: any) => p.status === 'approved') ||
+          results[0] ||
+          null;
+      }
+    }
 
-    if (pixPendente) {
-      const transData = pixPendente.point_of_interaction?.transaction_data;
+    if (!paymentData) {
       return NextResponse.json({
+        orderId: order.id,
         status: 'pending',
-        hasPix: true,
-        qrCode: transData?.qr_code || null,
-        qrCodeBase64: transData?.qr_code_base64 || null,
-        expirationDate: pixPendente.date_of_expiration || null,
+        dbStatus: order.status,
+        hasPix: false,
       });
     }
 
-    return NextResponse.json({ status: 'pending', hasPix: false });
-  } catch (error: any) {
-    console.error('❌ Erro na consulta de status Pix:', error);
-    return NextResponse.json({ error: 'Erro interno no servidor.' }, { status: 500 });
+    const mpStatus = String(paymentData.status || 'pending');
+
+    // Atualiza o pedido de forma idempotente caso já tenha sido aprovado ou rejeitado no MP
+    if (mpStatus === 'approved' && order.status === 'Pendente') {
+      await prisma.order.updateMany({
+        where: { id: order.id, status: 'Pendente' },
+        data: {
+          status: 'Aprovado',
+          mpPaymentId: String(paymentData.id),
+        },
+      });
+    } else if ((mpStatus === 'rejected' || mpStatus === 'cancelled') && order.status === 'Pendente') {
+      await prisma.order.updateMany({
+        where: { id: order.id, status: 'Pendente' },
+        data: {
+          status: 'Cancelado',
+          mpPaymentId: String(paymentData.id),
+        },
+      });
+    } else if (!order.mpPaymentId && paymentData.id) {
+      await prisma.order.updateMany({
+        where: { id: order.id, mpPaymentId: null },
+        data: { mpPaymentId: String(paymentData.id) },
+      });
+    }
+
+    const txData = paymentData.point_of_interaction?.transaction_data;
+    const qrCode = txData?.qr_code || '';
+    const qrCodeBase64 = txData?.qr_code_base64 || '';
+
+    return NextResponse.json({
+      orderId: order.id,
+      status: mpStatus,
+      dbStatus: mpStatus === 'approved' ? 'Aprovado' : order.status,
+      hasPix: Boolean(qrCode && mpStatus === 'pending'),
+      qrCode,
+      qrCodeBase64,
+    });
+  } catch (error) {
+    console.error('Erro em payment-status:', error);
+    return NextResponse.json({ error: 'Erro ao consultar status do pagamento.' }, { status: 500 });
   }
 }
