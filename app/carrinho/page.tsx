@@ -90,6 +90,16 @@ export default function CarrinhoPage() {
     qrCode: string;
     qrCodeBase64: string;
     orderId: string;
+    valorTotal?: number;
+    valorFrete?: number;
+    cupom?: string;
+    items?: Array<{
+      item_id: string;
+      item_name: string;
+      item_variant?: string;
+      price: number;
+      quantity: number;
+    }>;
   } | null>(null);
   const [copiadoPix, setCopiadoPix] = useState(false);
   const [pixAprovado, setPixAprovado] = useState(false);
@@ -206,6 +216,65 @@ export default function CarrinhoPage() {
         if (data.status === 'approved') {
           setPixAprovado(true);
           clearInterval(interval);
+
+          try {
+            const txId = String(pixResultado.orderId);
+            const storageKey = `bioflow_purchase_tracked_${txId}`;
+            const alreadyTracked =
+              typeof window !== 'undefined' && Boolean(localStorage.getItem(storageKey));
+
+            if (!alreadyTracked) {
+              if (typeof window !== 'undefined') localStorage.setItem(storageKey, '1');
+              const orderValue = Number(pixResultado.valorTotal || 0);
+              const shippingValue = Number(pixResultado.valorFrete || 0);
+              const trackedItems = pixResultado.items || [];
+
+              const w = window as any;
+              w.dataLayer = w.dataLayer || [];
+              w.dataLayer.push({ ecommerce: null });
+              w.dataLayer.push({
+                event: 'purchase',
+                ecommerce: {
+                  transaction_id: txId,
+                  value: orderValue,
+                  shipping: shippingValue,
+                  currency: 'BRL',
+                  coupon: pixResultado.cupom || undefined,
+                  items: trackedItems,
+                },
+              });
+
+              const gtagFn =
+                typeof w.gtag === 'function'
+                  ? w.gtag
+                  : function (...args: any[]) {
+                      w.dataLayer.push(args);
+                    };
+
+              if (userData.email) {
+                gtagFn('set', 'user_data', {
+                  email: userData.email.trim().toLowerCase(),
+                });
+              }
+
+              gtagFn('event', 'purchase', {
+                transaction_id: txId,
+                value: orderValue,
+                shipping: shippingValue,
+                currency: 'BRL',
+                coupon: pixResultado.cupom || undefined,
+                items: trackedItems,
+              });
+
+              gtagFn('event', 'conversion', {
+                send_to: 'AW-18619028518/OejkCMfE7McdEKaon65F',
+                value: orderValue,
+                currency: 'BRL',
+                transaction_id: txId,
+              });
+            }
+          } catch {}
+
           setTimeout(() => {
             router.push(`/dashboard?pedido=${pixResultado.orderId}&status=approved`);
           }, 1500);
@@ -620,6 +689,16 @@ export default function CarrinhoPage() {
           qrCode: data.pix.qrCode,
           qrCodeBase64: data.pix.qrCodeBase64,
           orderId: data.orderId,
+          valorTotal: Number(total || 0),
+          valorFrete: Number(valorFrete || 0),
+          cupom: cupomAplicado?.codigo || undefined,
+          items: mappedItemsPayload.map((it) => ({
+            item_id: String(it.productId || it.id),
+            item_name: String(it.name || 'Produto BIOFLOW'),
+            item_variant: it.size ? String(it.size) : undefined,
+            price: Number(it.price || 0),
+            quantity: Number(it.quantity || 1),
+          })),
         });
       } else {
         router.push(`/dashboard?pedido=${data.orderId}&status=${data.status || 'pending'}`);
@@ -649,6 +728,9 @@ export default function CarrinhoPage() {
     try {
       const pending = JSON.parse(pendingRaw);
       if (!pending?.autoSubmit) return;
+      const lockRaw = localStorage.getItem('bioflow_auto_checkout_lock');
+      if (lockRaw && Date.now() - Number(lockRaw) < 15000) return;
+      localStorage.setItem('bioflow_auto_checkout_lock', String(Date.now()));
       localStorage.removeItem('bioflow_pending_checkout');
       setAutoCheckoutTriggered(true);
       executarCheckout();
@@ -789,37 +871,40 @@ export default function CarrinhoPage() {
           Meu Carrinho & Checkout
         </h1>
 
-        <div
-          style={{
-            background: possuiFreteGratis || isFreteSelecionadoGratis ? '#dcfce7' : '#fef3c7',
-            border:
-              possuiFreteGratis || isFreteSelecionadoGratis
-                ? '1px solid #86efac'
-                : '1px solid #fde68a',
-            color: possuiFreteGratis || isFreteSelecionadoGratis ? '#166534' : '#92400e',
-            padding: '12px 18px',
-            borderRadius: 12,
-            fontSize: 13,
-            fontWeight: 800,
-            marginBottom: 20,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-          }}
-        >
-          <Truck size={18} />
-          {possuiFreteGratis || isFreteSelecionadoGratis ? (
-            <span>
-              Parabéns! Seu pedido ganhou <strong>FRETE GRÁTIS</strong>!
-            </span>
-          ) : (
-            <span>
-              Faltam <strong>{fmt(Math.max(0, pisoFreteAtual - subtotalLiquido))}</strong> para você ganhar{' '}
-              <strong>FRETE GRÁTIS</strong>
-              {ufEfetiva.toUpperCase() === 'SP' ? ' (Estado de SP)' : ''}!
-            </span>
-          )}
-        </div>
+        {/* Barra de Frete Grátis (oculta após gerar Pix para não exibir valor zerado) */}
+        {!pixResultado && (
+          <div
+            style={{
+              background: possuiFreteGratis || isFreteSelecionadoGratis ? '#dcfce7' : '#fef3c7',
+              border:
+                possuiFreteGratis || isFreteSelecionadoGratis
+                  ? '1px solid #86efac'
+                  : '1px solid #fde68a',
+              color: possuiFreteGratis || isFreteSelecionadoGratis ? '#166534' : '#92400e',
+              padding: '12px 18px',
+              borderRadius: 12,
+              fontSize: 13,
+              fontWeight: 800,
+              marginBottom: 20,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <Truck size={18} />
+            {possuiFreteGratis || isFreteSelecionadoGratis ? (
+              <span>
+                Parabéns! Seu pedido ganhou <strong>FRETE GRÁTIS</strong>!
+              </span>
+            ) : (
+              <span>
+                Faltam <strong>{fmt(Math.max(0, pisoFreteAtual - subtotalLiquido))}</strong> para você ganhar{' '}
+                <strong>FRETE GRÁTIS</strong>
+                {ufEfetiva.toUpperCase() === 'SP' ? ' (Estado de SP)' : ''}!
+              </span>
+            )}
+          </div>
+        )}
 
         {erroCheckout && (
           <div

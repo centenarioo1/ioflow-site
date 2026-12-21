@@ -57,6 +57,91 @@ function CadastroContent() {
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState(false);
   const [emailCadastrado, setEmailCadastrado] = useState('');
+  const [autoEntrando, setAutoEntrando] = useState(false);
+
+
+  // Sincronização em 1 aba: ao clicar no link de ativação no e-mail (que abre outra aba),
+  // esta aba recebe o sinal, faz o login automático e segue direto para o destino (ex: Pix).
+  useEffect(() => {
+    if (!sucesso || !emailCadastrado) return;
+
+    let jaExecutou = false;
+
+    const entrarAutomaticamente = async () => {
+      if (jaExecutou) return;
+      jaExecutou = true;
+      setAutoEntrando(true);
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailCadastrado, password: senha }),
+        });
+        const data = await res.json();
+        if (res.ok && data.user) {
+          localStorage.setItem(
+            'user_session',
+            JSON.stringify({
+              id: data.user.id,
+              nome: data.user.nome || data.user.name,
+              email: data.user.email,
+              role: data.user.role || 'USER',
+              telefone: data.user.phone || telefone.trim() || '',
+              cpf: data.user.cpf || cpf.replace(/\D/g, '') || '',
+            })
+          );
+          router.push(redirectTarget || '/dashboard');
+          return;
+        }
+      } catch {
+        // fallback para tela de login se falhar
+      }
+      setAutoEntrando(false);
+      router.push(
+        redirectTarget && redirectTarget !== '/dashboard'
+          ? `/login?redirect=${encodeURIComponent(redirectTarget)}`
+          : '/login'
+      );
+    };
+
+    let bc: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel('bioflow_auth');
+        bc.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg) return;
+          if (msg.type === 'PING_WAITING') {
+            bc?.postMessage({ type: 'TAB_WAITING', email: emailCadastrado });
+          } else if (msg.type === 'ACCOUNT_ACTIVATED') {
+            if (!msg.email || msg.email.toLowerCase() === emailCadastrado.toLowerCase()) {
+              bc?.postMessage({ type: 'TAB_WAITING', email: emailCadastrado });
+              entrarAutomaticamente();
+            }
+          }
+        };
+      }
+    } catch {}
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'bioflow_account_activated' && e.newValue) {
+        try {
+          const payload = JSON.parse(e.newValue);
+          if (!payload.email || payload.email.toLowerCase() === emailCadastrado.toLowerCase()) {
+            entrarAutomaticamente();
+          }
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      try {
+        bc?.close();
+      } catch {}
+    };
+  }, [sucesso, emailCadastrado, senha, telefone, cpf, redirectTarget, router]);
 
   const handleCadastro = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,7 +229,9 @@ function CadastroContent() {
             </p>
 
             <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: 14, fontSize: 12.5, color: '#166534', fontWeight: 700, marginBottom: 24 }}>
-              📌 Acesse sua caixa de entrada (e verifique a pasta de SPAM) e clique no link de ativação para liberar seu login.
+              {autoEntrando
+                ? '✅ Conta ativada! Entrando automaticamente e voltando para o seu pagamento...'
+                : '📌 Acesse sua caixa de entrada (e verifique a pasta de SPAM) e clique no link de ativação. Assim que você clicar, esta aba continuará automaticamente.'}
             </div>
 
             <Link 

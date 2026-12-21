@@ -20,6 +20,7 @@ function AtivarContaContent() {
   const [erro, setErro] = useState('');
   const [reenviando, setReenviando] = useState(false);
   const [reenviadoMsg, setReenviadoMsg] = useState('');
+  const [outraAbaAtiva, setOutraAbaAtiva] = useState(false);
 
   useEffect(() => {
     try {
@@ -29,18 +30,50 @@ function AtivarContaContent() {
 
   useEffect(() => {
     if (!sucesso) return;
-    if (!hasPendingCheckout && !redirectParam) return;
 
-    const target = hasPendingCheckout
-      ? '/login?redirect=' + encodeURIComponent('/carrinho?checkout=auto')
-      : '/login?redirect=' + encodeURIComponent(redirectParam || '/dashboard');
+    let abaRespondeu = false;
+    let bc: BroadcastChannel | null = null;
+
+    try {
+      localStorage.setItem(
+        'bioflow_account_activated',
+        JSON.stringify({ email: email || '', ts: Date.now() })
+      );
+    } catch {}
+
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel('bioflow_auth');
+        bc.onmessage = (ev) => {
+          if (ev.data?.type === 'TAB_WAITING') {
+            abaRespondeu = true;
+            setOutraAbaAtiva(true);
+            try {
+              window.close();
+            } catch {}
+          }
+        };
+        bc.postMessage({ type: 'ACCOUNT_ACTIVATED', email: email || '' });
+      }
+    } catch {}
 
     const timer = setTimeout(() => {
-      router.push(target);
-    }, 1500);
+      if (abaRespondeu) return;
+      if (!hasPendingCheckout && !redirectParam) return;
 
-    return () => clearTimeout(timer);
-  }, [sucesso, hasPendingCheckout, redirectParam, router]);
+      const target = hasPendingCheckout
+        ? '/login?redirect=' + encodeURIComponent('/carrinho?checkout=auto')
+        : '/login?redirect=' + encodeURIComponent(redirectParam || '/dashboard');
+      router.push(target);
+    }, 1200);
+
+    return () => {
+      clearTimeout(timer);
+      try {
+        bc?.close();
+      } catch {}
+    };
+  }, [sucesso, email, hasPendingCheckout, redirectParam, router]);
 
   useEffect(() => {
     if (!token && !email) {
@@ -126,10 +159,16 @@ function AtivarContaContent() {
               {mensagem}
             </p>
 
-            {(hasPendingCheckout || redirectParam) && (
+            {outraAbaAtiva ? (
               <p style={{ fontSize: 12.5, color: '#15803d', fontWeight: 700, marginBottom: 14 }}>
-                Redirecionando para o login para concluir sua compra...
+                Sua aba original já está avançando para o pagamento! Você pode fechar esta aba.
               </p>
+            ) : (
+              (hasPendingCheckout || redirectParam) && (
+                <p style={{ fontSize: 12.5, color: '#15803d', fontWeight: 700, marginBottom: 14 }}>
+                  Redirecionando para o login para concluir sua compra...
+                </p>
+              )
             )}
 
             <Link
