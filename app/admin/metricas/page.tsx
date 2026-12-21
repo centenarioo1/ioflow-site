@@ -193,6 +193,8 @@ export default function AdminAnalyticsPage() {
   const [busca, setBusca] = useState('');
   const [filtroEvento, setFiltroEvento] = useState<string>('ALL_ACTIONS');
   const [atualizadoEm, setAtualizadoEm] = useState<string>('');
+  const [zerando, setZerando] = useState(false);
+  const [avisoZerar, setAvisoZerar] = useState<string>('');
 
   const carregarMetricas = async (p: 'hoje' | 'semana' | 'mes') => {
     setLoading(true);
@@ -231,6 +233,31 @@ export default function AdminAnalyticsPage() {
       setAcessoNegado(true);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const zerarMetricasDia = async () => {
+    const confirmado = window.confirm(
+      'Tem certeza que deseja zerar as métricas de navegação de HOJE (a partir de 00h em Brasília)?\n\nVisitas, cliques em produtos, carrinhos, fretes e checkouts de hoje serão apagados. Os pedidos reais NÃO são apagados.'
+    );
+    if (!confirmado) return;
+
+    setZerando(true);
+    setAvisoZerar('');
+    try {
+      const res = await fetch('/api/admin/analytics', { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setAvisoZerar(`Métricas de hoje zeradas com sucesso (${data.removidos ?? 0} eventos removidos).`);
+        await carregarMetricas(periodo);
+      } else {
+        setAvisoZerar(data.error || 'Não foi possível zerar as métricas do dia.');
+      }
+    } catch (err) {
+      console.error('Erro ao zerar métricas do dia:', err);
+      setAvisoZerar('Erro de conexão ao tentar zerar as métricas do dia.');
+    } finally {
+      setZerando(false);
     }
   };
 
