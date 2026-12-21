@@ -113,7 +113,6 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
-          orderNumber: true,
           customerName: true,
           status: true,
           total: true,
@@ -425,7 +424,7 @@ export async function GET(req: NextRequest) {
 
     const ultimosPedidos = pedidos.slice(0, 30).map((p) => ({
       id: p.id,
-      orderNumber: p.orderNumber || p.id.slice(-8),
+      orderNumber: p.id.slice(-8).toUpperCase(),
       cliente: p.customerName,
       status: p.status,
       metodo: p.paymentMethod || 'PIX',
