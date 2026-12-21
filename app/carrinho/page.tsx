@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/useCartStore';
+import { trackEvent } from '@/lib/analytics';
 import {
   ShoppingBag,
   Trash2,
@@ -295,6 +296,10 @@ export default function CarrinhoPage() {
       return;
     }
 
+    try {
+      trackEvent('CALCULATE_SHIPPING');
+    } catch {}
+
     setCalculandoFrete(true);
 
     try {
@@ -537,6 +542,7 @@ export default function CarrinhoPage() {
             : function (...args: any[]) {
                 w.dataLayer.push(args);
               };
+        trackEvent('BEGIN_CHECKOUT');
         gtagFn('event', 'begin_checkout', {
           currency: 'BRL',
           value: Number(total || 0),
