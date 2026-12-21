@@ -6,10 +6,10 @@ const APPROVED_DB_STATUSES = new Set(['Aprovado', 'Enviado', 'Entregue']);
 
 export async function GET(
   req: Request,
-  context: { params: Promise<{ orderId: string }> | { orderId: string } }
+  context: { params: Promise<{ orderId: string }> }
 ) {
   try {
-    const resolvedParams = await Promise.resolve(context.params);
+    const resolvedParams = await context.params;
     const orderId = String(resolvedParams?.orderId || '').trim();
 
     if (!orderId) {
