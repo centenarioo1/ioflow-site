@@ -253,10 +253,11 @@ function CadastroContent() {
                 <User size={16} color="#9ca3af" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                 <input 
                   type="text" 
+                  autoComplete="name"
                   placeholder="Ex: João da Silva"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  style={{ width: '100%', padding: '10px 10px 10px 38px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 10px 10px 38px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 16, outline: 'none' }}
                   required
                 />
               </div>
@@ -268,26 +269,29 @@ function CadastroContent() {
                 <Mail size={16} color="#9ca3af" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                 <input 
                   type="email" 
+                  autoComplete="email"
                   placeholder="Ex: joao@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  style={{ width: '100%', padding: '10px 10px 10px 38px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 10px 10px 38px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 16, outline: 'none' }}
                   required
                 />
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 12 }}>
               <div>
                 <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Celular / WhatsApp</label>
                 <div style={{ position: 'relative' }}>
                   <Phone size={14} color="#9ca3af" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                   <input 
-                    type="text" 
+                    type="tel" 
+                    inputMode="tel"
+                    autoComplete="tel"
                     placeholder="(11) 99999-9999"
                     value={telefone}
                     onChange={(e) => setTelefone(e.target.value)}
-                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 16, outline: 'none' }}
                   />
                 </div>
               </div>
@@ -297,26 +301,28 @@ function CadastroContent() {
                   <CreditCard size={14} color="#9ca3af" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                   <input 
                     type="text" 
+                    inputMode="numeric"
                     placeholder="000.000.000-00"
                     value={cpf}
                     onChange={(e) => setCpf(e.target.value)}
-                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 16, outline: 'none' }}
                   />
                 </div>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 12 }}>
               <div>
                 <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Senha *</label>
                 <div style={{ position: 'relative' }}>
                   <Lock size={14} color="#9ca3af" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                   <input 
                     type="password" 
+                    autoComplete="new-password"
                     placeholder="Mín. 6 dígitos"
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
-                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 16, outline: 'none' }}
                     required
                   />
                 </div>
@@ -327,10 +333,11 @@ function CadastroContent() {
                   <Lock size={14} color="#9ca3af" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                   <input 
                     type="password" 
+                    autoComplete="new-password"
                     placeholder="Repita a senha"
                     value={confirmarSenha}
                     onChange={(e) => setConfirmarSenha(e.target.value)}
-                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 13, outline: 'none' }}
+                    style={{ width: '100%', padding: '10px 10px 10px 34px', borderRadius: 10, border: '1px solid #d1d5db', fontSize: 16, outline: 'none' }}
                     required
                   />
                 </div>

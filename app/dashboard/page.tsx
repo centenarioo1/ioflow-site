@@ -569,7 +569,7 @@ function DashboardContent() {
         )}
 
         {/* Layout de Abas */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 24, alignItems: 'start' }} className="lg:grid-cols-[240px_1fr]">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-start">
           
           {/* Menu de Abas */}
           <nav style={{ background: 'white', borderRadius: 20, border: '1px solid #e7e2d6', padding: '14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -843,22 +843,22 @@ function DashboardContent() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Nome Completo *</label>
-                    <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Endereço de E-mail *</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 12 }}>
                     <div>
                       <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Telefone / WhatsApp</label>
-                      <input type="text" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(11) 99999-9999" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
+                      <input type="tel" inputMode="tel" autoComplete="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(11) 99999-9999" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} />
                     </div>
                     <div>
                       <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>CPF (Faturamento)</label>
-                      <input type="text" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
+                      <input type="text" inputMode="numeric" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} />
                     </div>
                   </div>
 
@@ -876,43 +876,43 @@ function DashboardContent() {
                   <MapPin size={18} color="#15803d" /> Endereço de Entrega Padrão
                 </h2>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                  <div style={{ gridColumn: 'span 2' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 14 }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>CEP *</label>
-                    <input type="text" value={cep} onChange={(e) => buscarEnderecoPorCep(e.target.value)} placeholder="Ex: 16603-268" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" inputMode="numeric" autoComplete="postal-code" value={cep} onChange={(e) => buscarEnderecoPorCep(e.target.value)} placeholder="Ex: 16603-268" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
-                  <div style={{ gridColumn: 'span 2' }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Rua / Avenida *</label>
-                    <input type="text" value={rua} onChange={(e) => setRua(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" value={rua} onChange={(e) => setRua(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Número *</label>
-                    <input type="text" value={numero} onChange={(e) => setNumero(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" inputMode="numeric" value={numero} onChange={(e) => setNumero(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Complemento (Opcional)</label>
-                    <input type="text" value={complemento} onChange={(e) => setComplemento(e.target.value)} placeholder="Ex: Bloco B Apto 10" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} />
+                    <input type="text" value={complemento} onChange={(e) => setComplemento(e.target.value)} placeholder="Ex: Bloco B Apto 10" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Bairro *</label>
-                    <input type="text" value={bairro} onChange={(e) => setBairro(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" value={bairro} onChange={(e) => setBairro(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Cidade *</label>
-                    <input type="text" value={cidade} onChange={(e) => setCidade(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" value={cidade} onChange={(e) => setCidade(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
-                  <div style={{ gridColumn: 'span 2' }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Estado / UF *</label>
-                    <input type="text" value={estado} onChange={(e) => setEstado(e.target.value)} placeholder="Ex: SP" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" value={estado} onChange={(e) => setEstado(e.target.value)} placeholder="Ex: SP" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
-                  <div style={{ gridColumn: 'span 2' }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <button type="submit" style={{ background: '#15803d', color: 'white', border: 'none', borderRadius: 10, padding: '12px 20px', fontSize: 13, fontWeight: 800, cursor: 'pointer', marginTop: 10 }}>
                       Salvar Endereço de Entrega
                     </button>
@@ -934,12 +934,12 @@ function DashboardContent() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Código ou Número do Pedido *</label>
-                    <input type="text" value={pedidoTrocaId} onChange={(e) => setPedidoTrocaId(e.target.value)} placeholder="Ex: BF-87113535" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="text" value={pedidoTrocaId} onChange={(e) => setPedidoTrocaId(e.target.value)} placeholder="Ex: BF-87113535" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Escreva os detalhes ou motivos *</label>
-                    <textarea rows={3} value={motivoTroca} onChange={(e) => setMotivoTroca(e.target.value)} placeholder="Ex: Recebi o frasco Bio-Green vazado ou desejo devolver o substrato lacrado por arrependimento..." style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13, resize: 'vertical' }} required />
+                    <textarea rows={3} value={motivoTroca} onChange={(e) => setMotivoTroca(e.target.value)} placeholder="Ex: Recebi o frasco Bio-Green vazado ou desejo devolver o substrato lacrado por arrependimento..." style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16, resize: 'vertical' }} required />
                   </div>
 
                   <button type="submit" style={{ background: '#0d2410', color: 'white', border: 'none', borderRadius: 10, padding: '12px 20px', fontSize: 13, fontWeight: 800, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'start' }}>
@@ -959,12 +959,12 @@ function DashboardContent() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Senha Atual *</label>
-                    <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} placeholder="Digite sua senha atual" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} placeholder="Digite sua senha atual" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 6 }}>Nova Senha (Mín. 6 dígitos) *</label>
-                    <input type="password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} placeholder="Escolha a nova senha" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }} required />
+                    <input type="password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} placeholder="Escolha a nova senha" style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }} required />
                   </div>
 
                   <button type="submit" disabled={salvando} style={{ background: '#15803d', color: 'white', border: 'none', borderRadius: 10, padding: '12px 20px', fontSize: 13, fontWeight: 800, cursor: 'pointer', marginTop: 10 }}>

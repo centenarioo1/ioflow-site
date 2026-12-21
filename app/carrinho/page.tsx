@@ -1014,7 +1014,7 @@ export default function CarrinhoPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: 16,
               alignItems: 'start',
             }}
@@ -1306,15 +1306,18 @@ export default function CarrinhoPage() {
                 <form onSubmit={handleCalcularFrete} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
                     placeholder="Digite seu CEP"
                     value={cep}
                     onChange={(e) => setCep(e.target.value)}
                     style={{
                       flex: 1,
+                      minWidth: 0,
                       padding: '10px 12px',
                       borderRadius: 8,
                       border: '1px solid #d1d5db',
-                      fontSize: 13,
+                      fontSize: 16,
                       outline: 'none',
                     }}
                   />
@@ -1500,7 +1503,7 @@ export default function CarrinhoPage() {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
                     gap: 12,
                     marginBottom: 20,
                   }}
@@ -1519,6 +1522,7 @@ export default function CarrinhoPage() {
                     </label>
                     <input
                       type="text"
+                      inputMode="numeric"
                       value={userData.cpf}
                       onChange={(e) => setUserData({ ...userData, cpf: e.target.value })}
                       placeholder="000.000.000-00"
@@ -1527,7 +1531,7 @@ export default function CarrinhoPage() {
                         padding: '9px 12px',
                         borderRadius: 8,
                         border: '1px solid #d1d5db',
-                        fontSize: 13,
+                        fontSize: 16,
                       }}
                       required
                     />
@@ -1545,7 +1549,9 @@ export default function CarrinhoPage() {
                       Telefone / WhatsApp *
                     </label>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={userData.telefone}
                       onChange={(e) => setUserData({ ...userData, telefone: e.target.value })}
                       placeholder="(11) 99999-9999"
@@ -1554,7 +1560,7 @@ export default function CarrinhoPage() {
                         padding: '9px 12px',
                         borderRadius: 8,
                         border: '1px solid #d1d5db',
-                        fontSize: 13,
+                        fontSize: 16,
                       }}
                       required
                     />
@@ -1611,17 +1617,18 @@ export default function CarrinhoPage() {
                   </div>
                 )}
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 10 }}>
                   {(!rua || !bairro || !cidade || editarEndereco) && (
-                    <div style={{ gridColumn: 'span 2' }}>
+                    <div style={{ gridColumn: '1 / -1' }}>
                       <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
                         Rua / Avenida *
                       </label>
                       <input
                         type="text"
+                        autoComplete="street-address"
                         value={rua}
                         onChange={(e) => setRua(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }}
                         required
                       />
                     </div>
@@ -1633,9 +1640,10 @@ export default function CarrinhoPage() {
                     </label>
                     <input
                       type="text"
+                      inputMode="numeric"
                       value={numero}
                       onChange={(e) => setNumero(e.target.value)}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }}
                       required
                     />
                   </div>
@@ -1650,12 +1658,12 @@ export default function CarrinhoPage() {
                           type="text"
                           value={bairro}
                           onChange={(e) => setBairro(e.target.value)}
-                          style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                          style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }}
                           required
                         />
                       </div>
 
-                      <div style={{ gridColumn: 'span 2' }}>
+                      <div style={{ gridColumn: '1 / -1' }}>
                         <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
                           Cidade / UF *
                         </label>
@@ -1663,14 +1671,14 @@ export default function CarrinhoPage() {
                           type="text"
                           value={cidade ? `${cidade}/${estado}` : ''}
                           onChange={(e) => setCidade(e.target.value)}
-                          style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                          style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }}
                           required
                         />
                       </div>
                     </>
                   )}
 
-                  <div style={{ gridColumn: 'span 2', display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 2 }}>
+                  <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 2 }}>
                     {!mostrarComplemento && !complemento && (
                       <button
                         type="button"
@@ -1692,7 +1700,7 @@ export default function CarrinhoPage() {
                   </div>
 
                   {(mostrarComplemento || complemento) && (
-                    <div style={{ gridColumn: 'span 2' }}>
+                    <div style={{ gridColumn: '1 / -1' }}>
                       <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'block', marginBottom: 4 }}>
                         Complemento
                       </label>
@@ -1701,13 +1709,13 @@ export default function CarrinhoPage() {
                         value={complemento}
                         onChange={(e) => setComplemento(e.target.value)}
                         placeholder="Ex: Apto 12"
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 14 }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16 }}
                       />
                     </div>
                   )}
 
                   {(mostrarObservacoes || observacoes) && (
-                    <div style={{ gridColumn: 'span 2' }}>
+                    <div style={{ gridColumn: '1 / -1' }}>
                       <label style={{ fontSize: 12, fontWeight: 700, color: '#4b5563', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                         <MessageSquare size={14} color="#15803d" /> Observações para Entrega (Opcional)
                       </label>
@@ -1715,7 +1723,7 @@ export default function CarrinhoPage() {
                         value={observacoes}
                         onChange={(e) => setObservacoes(e.target.value)}
                         placeholder="Ex: Deixar com o porteiro..."
-                        style={{ width: '100%', height: 54, padding: '8px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13, fontFamily: 'inherit', resize: 'none' }}
+                        style={{ width: '100%', height: 54, padding: '8px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 16, fontFamily: 'inherit', resize: 'none' }}
                       />
                     </div>
                   )}
@@ -1773,10 +1781,11 @@ export default function CarrinhoPage() {
                     onChange={(e) => setCupomInput(e.target.value)}
                     style={{
                       flex: 1,
+                      minWidth: 0,
                       padding: '10px 12px',
                       borderRadius: 8,
                       border: '1px solid #d1d5db',
-                      fontSize: 13,
+                      fontSize: 16,
                       outline: 'none',
                       textTransform: 'uppercase',
                     }}
@@ -1850,7 +1859,7 @@ export default function CarrinhoPage() {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
                     gap: 10,
                     marginBottom: 20,
                   }}
