@@ -61,9 +61,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Composição nobre com húmus e perlita', 'Excelente capacidade de drenagem e aeração', 'Pronto para o plantio'],
     images: ['/images/products/substrato-rico.jpg'],
     variants: [
-      { id: '219187113534', size: '5L', price: 17.50, originalPrice: 21.00, stock: 446, weight: 1300, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '219187113535', size: '10L', price: 29.50, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '219187113536', size: '20L', price: 52.99, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 30, length: 50 } },
+      { id: '219187113534', size: '5L', price: 10.50, originalPrice: 21.00, stock: 446, weight: 1300, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '219187113535', size: '10L', price: 20.90, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '219187113536', size: '20L', price: 40.50, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 30, length: 50 } },
     ],
   },
   {
@@ -75,9 +75,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Nutrição orgânica de liberação lenta', 'Ideal para cultivo orgânico', 'Estrutura biológica viva'],
     images: ['/images/products/super-solo.jpg'],
     variants: [
-      { id: '129655730543', size: '5L', price: 17.50, originalPrice: 21.00, stock: 446, weight: 1300, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '129655730544', size: '10L', price: 29.50, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '129655730545', size: '20L', price: 53.50, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 30, length: 50 } },
+      { id: '129655730543', size: '5L', price: 10.50, originalPrice: 21.00, stock: 446, weight: 1300, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '129655730544', size: '10L', price: 20.90, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '129655730545', size: '20L', price: 40.90, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 30, length: 50 } },
     ],
   },
   {
@@ -89,8 +89,8 @@ const catalogoBase: ProductBase[] = [
     features: ['Leveza estrutural superior', 'Perfeita relação ar/água para as raízes', 'Ideal para vasos, ambientes internos e estufas'],
     images: ['/images/products/biomix.jpg'],
     variants: [
-      { id: '238802853732', size: '10L', price: 31.99, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '238802853733', size: '20L', price: 53.99, originalPrice: 64.20, stock: 446, weight: 4710, dimensions: { height: 20, width: 37, length: 50 } },
+      { id: '238802853732', size: '10L', price: 22.90, originalPrice: 35.40, stock: 573, weight: 2600, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '238802853733', size: '20L', price: 41.50, originalPrice: 64.20, stock: 446, weight: 4710, dimensions: { height: 20, width: 37, length: 50 } },
     ],
   },
   {
@@ -102,9 +102,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Substrato 100% inerte para controle total de fertirrigação', 'Baixa salinidade (EC baixo)', 'Excelente oxigenação radicular'],
     images: ['/images/products/fibra-perlita.jpg'],
     variants: [
-      { id: '159552993387', size: '5L', price: 18.50, originalPrice: 21.00, stock: 446, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '159552993384', size: '10L', price: 29.50, originalPrice: 35.40, stock: 573, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '159552993385', size: '20L', price: 53.50, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '159552993387', size: '5L', price: 11.50, originalPrice: 21.00, stock: 446, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '159552993384', size: '10L', price: 20.90, originalPrice: 35.40, stock: 573, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '159552993385', size: '20L', price: 40.90, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
@@ -116,10 +116,10 @@ const catalogoBase: ProductBase[] = [
     features: ['Ideal para germinação e estaquia', 'Estéril e com excelente relação água/oxigênio', 'Fácil transplante sem estresse radicular'],
     images: ['/images/products/plug-enraizador.jpg'],
     variants: [
-      { id: '238818802911', size: '20un', price: 29.90, originalPrice: 39.00, stock: 54, weight: 300, dimensions: { height: 8, width: 15, length: 20 } },
-      { id: '238818802908', size: '40un', price: 49.90, originalPrice: 69.00, stock: 33, weight: 500, dimensions: { height: 10, width: 20, length: 25 } },
-      { id: '238818802909', size: '60un', price: 69.90, originalPrice: 89.00, stock: 25, weight: 700, dimensions: { height: 12, width: 22, length: 28 } },
-      { id: '238818802910', size: '80un', price: 86.50, originalPrice: 99.00, stock: 12, weight: 900, dimensions: { height: 14, width: 25, length: 30 } },
+      { id: '238818802911', size: '20un', price: 20.90, originalPrice: 39.00, stock: 54, weight: 300, dimensions: { height: 8, width: 15, length: 20 } },
+      { id: '238818802908', size: '40un', price: 37.90, originalPrice: 69.00, stock: 33, weight: 500, dimensions: { height: 10, width: 20, length: 25 } },
+      { id: '238818802909', size: '60un', price: 54.90, originalPrice: 89.00, stock: 25, weight: 700, dimensions: { height: 12, width: 22, length: 28 } },
+      { id: '238818802910', size: '80un', price: 68.50, originalPrice: 99.00, stock: 12, weight: 900, dimensions: { height: 14, width: 25, length: 30 } },
     ],
   },
   // ==========================================
@@ -134,9 +134,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Livre de taninos agressivos e sais', 'Alta retenção aerada', 'Durabilidade estrutural alta'],
     images: ['/images/products/chips-coco.jpg'],
     variants: [
-      { id: '159796192765', size: '5L', price: 17.50, originalPrice: 21.00, stock: 446, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '159796192766', size: '10L', price: 29.50, originalPrice: 35.40, stock: 446, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '159796192767', size: '20L', price: 53.50, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '159796192765', size: '5L', price: 10.50, originalPrice: 21.00, stock: 446, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '159796192766', size: '10L', price: 20.90, originalPrice: 35.40, stock: 446, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '159796192767', size: '20L', price: 40.90, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
@@ -148,9 +148,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Inerte de pH neutro', 'Drenagem superior e aeração', 'Livre de sementes e patógenos'],
     images: ['/images/products/perlita.jpg'],
     variants: [
-      { id: '199186920053', size: '5L', price: 27.50, originalPrice: 33.00, stock: 446, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '199186920054', size: '10L', price: 49.50, originalPrice: 59.40, stock: 90, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '129655658497', size: '20L', price: 92.90, originalPrice: 111.48, stock: 573, weight: 3000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '199186920053', size: '5L', price: 18.90, originalPrice: 33.00, stock: 446, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '199186920054', size: '10L', price: 37.50, originalPrice: 59.40, stock: 90, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '129655658497', size: '20L', price: 73.90, originalPrice: 111.48, stock: 573, weight: 3000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
@@ -162,9 +162,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Fibra limpa e lavada', 'pH estável', 'Alta retenção de umidade aerada'],
     images: ['/images/products/fibra-coco.jpg'],
     variants: [
-      { id: '199186998969', size: '5L', price: 17.50, originalPrice: 21.00, stock: 573, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '189619365173', size: '10L', price: 29.50, originalPrice: 35.40, stock: 446, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '189619365174', size: '20L', price: 53.50, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '199186998969', size: '5L', price: 10.50, originalPrice: 21.00, stock: 573, weight: 1000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '189619365173', size: '10L', price: 20.90, originalPrice: 35.40, stock: 446, weight: 2000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '189619365174', size: '20L', price: 40.90, originalPrice: 64.20, stock: 573, weight: 4000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
@@ -176,9 +176,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Rica em silício orgânico', 'Evita compactação e excesso de umidade', 'Leve e estéril'],
     images: ['/images/products/casca-arroz.jpg'],
     variants: [
-      { id: '199186987056', size: '10L', price: 16.50, originalPrice: 19.08, stock: 446, weight: 1000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '149790922409', size: '20L', price: 26.50, originalPrice: 31.80, stock: 100, weight: 2000, dimensions: { height: 15, width: 35, length: 45 } },
-      { id: '189187594669', size: '50L', price: 58.50, originalPrice: 71.20, stock: 100, weight: 4000, dimensions: { height: 30, width: 40, length: 50 } },
+      { id: '199186987056', size: '10L', price: 9.90, originalPrice: 19.08, stock: 446, weight: 1000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '149790922409', size: '20L', price: 18.50, originalPrice: 31.80, stock: 100, weight: 2000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '189187594669', size: '50L', price: 44.90, originalPrice: 71.20, stock: 100, weight: 4000, dimensions: { height: 30, width: 40, length: 50 } },
     ],
   },
   {
@@ -190,9 +190,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Granulometria selecionada e polida', 'Reduz evaporação e ervas daninhas', 'Acabamento natural para vasos e jardins'],
     images: ['/images/products/casca-pinus.jpg'],
     variants: [
-      { id: '179733733990', size: '5L', price: 18.50, originalPrice: 23.00, stock: 443, weight: 1200, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '179733733991', size: '10L', price: 29.90, originalPrice: 34.00, stock: 221, weight: 2400, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '179733733992', size: '20L', price: 49.90, originalPrice: 65.00, stock: 132, weight: 4500, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '179733733990', size: '5L', price: 11.50, originalPrice: 23.00, stock: 443, weight: 1200, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '179733733991', size: '10L', price: 20.90, originalPrice: 34.00, stock: 221, weight: 2400, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '179733733992', size: '20L', price: 37.90, originalPrice: 65.00, stock: 132, weight: 4500, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   // ==========================================
@@ -207,9 +207,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Fonte nobre de Nitrogênio vegetal', 'Lenta liberação sem queimar', 'Melhora a estrutura do solo'],
     images: ['/images/products/torta-mamona.jpg'],
     variants: [
-      { id: '228815614848', size: '5KG', price: 29.50, originalPrice: 35.40, stock: 446, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '228815614849', size: '10KG', price: 52.90, originalPrice: 63.49, stock: 573, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '228815614850', size: '20KG', price: 94.50, originalPrice: 120.60, stock: 573, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '228815614848', size: '5KG', price: 20.90, originalPrice: 35.40, stock: 446, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '228815614849', size: '10KG', price: 40.50, originalPrice: 63.49, stock: 573, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '228815614850', size: '20KG', price: 75.50, originalPrice: 120.60, stock: 573, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
@@ -221,10 +221,10 @@ const catalogoBase: ProductBase[] = [
     features: ['100% puro e sem cheiro', 'Inóculo biológico para solos e vasos', 'Seguro: não queima as raízes das plantas'],
     images: ['/images/products/humus-minhoca.jpg'],
     variants: [
-      { id: '199187589658', size: '2KG', price: 12.99, originalPrice: 15.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '238802856194', size: '5KG', price: 15.99, originalPrice: 19.90, stock: 446, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '229439358068', size: '10KG', price: 24.99, originalPrice: 29.90, stock: 87, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '179414529814', size: '20KG', price: 40.99, originalPrice: 48.90, stock: 41, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '199187589658', size: '2KG', price: 6.90, originalPrice: 15.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
+      { id: '238802856194', size: '5KG', price: 9.50, originalPrice: 19.90, stock: 446, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '229439358068', size: '10KG', price: 16.90, originalPrice: 29.90, stock: 87, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '179414529814', size: '20KG', price: 30.50, originalPrice: 48.90, stock: 41, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   {
@@ -236,9 +236,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Compostado e livre de odores fortes', 'Liberação equilibrada de nutrientes', 'Ideal para hortaliças, flores e frutíferas'],
     images: ['/images/products/esterco-galinha.jpg'],
     variants: [
-      { id: '238802917544', size: '5KG', price: 18.72, originalPrice: 18.72, stock: 105, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
-      { id: '139655648369', size: '10KG', price: 32.16, originalPrice: 32.16, stock: 52, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
-      { id: '238802917545', size: '20KG', price: 58.08, originalPrice: 58.08, stock: 23, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
+      { id: '238802917544', size: '5KG', price: 11.90, originalPrice: 18.72, stock: 105, weight: 5000, dimensions: { height: 8, width: 25, length: 35 } },
+      { id: '139655648369', size: '10KG', price: 22.90, originalPrice: 32.16, stock: 52, weight: 10000, dimensions: { height: 12, width: 30, length: 40 } },
+      { id: '238802917545', size: '20KG', price: 44.90, originalPrice: 58.08, stock: 23, weight: 20000, dimensions: { height: 15, width: 35, length: 45 } },
     ],
   },
   // ==========================================
@@ -253,7 +253,7 @@ const catalogoBase: ProductBase[] = [
     features: ['Bioestimulante 100% natural de algas marinhas', 'Induz o enraizamento rápido e vigoroso', 'Aumenta a resistência contra estresses'],
     images: ['/images/products/biostart.jpg'],
     variants: [
-      { id: '228801785804', size: '1L', price: 26.50, originalPrice: 30.00, stock: 35, weight: 1000, dimensions: { height: 15, width: 8, length: 8 } },
+      { id: '228801785804', size: '1L', price: 18.50, originalPrice: 30.00, stock: 35, weight: 1000, dimensions: { height: 15, width: 8, length: 8 } },
     ],
   },
   {
@@ -265,7 +265,7 @@ const catalogoBase: ProductBase[] = [
     features: ['Rico em Nitrogênio e Aminoácidos', 'Folhagem verde intensa e forte', 'Rápida absorção foliar'],
     images: ['/images/products/biogreen.jpg'],
     variants: [
-      { id: '199186722729', size: '1L', price: 26.50, originalPrice: 31.80, stock: 52, weight: 1400, dimensions: { height: 15, width: 10, length: 10 } },
+      { id: '199186722729', size: '1L', price: 18.50, originalPrice: 31.80, stock: 52, weight: 1400, dimensions: { height: 15, width: 10, length: 10 } },
     ],
   },
   {
@@ -277,7 +277,7 @@ const catalogoBase: ProductBase[] = [
     features: ['Potássio de rápida assimilação', 'Floração abundante e frutos mais cheios', 'Realça o perfume das flores e a doçura dos frutos'],
     images: ['/images/products/biopotassium.jpg'],
     variants: [
-      { id: '219619165965', size: '1L', price: 26.50, originalPrice: 31.80, stock: 549, weight: 1200, dimensions: { height: 15, width: 10, length: 10 } },
+      { id: '219619165965', size: '1L', price: 18.50, originalPrice: 31.80, stock: 549, weight: 1200, dimensions: { height: 15, width: 10, length: 10 } },
     ],
   },
   {
@@ -289,7 +289,7 @@ const catalogoBase: ProductBase[] = [
     features: ['Fonte de carbono orgânico e açúcares', 'Alimenta os microrganismos do solo', '100% natural'],
     images: ['/images/products/melaco.jpg'],
     variants: [
-      { id: '119872865375', size: '1L', price: 37.50, originalPrice: 45.00, stock: 446, weight: 1000, dimensions: { height: 20, width: 10, length: 10 } },
+      { id: '119872865375', size: '1L', price: 27.50, originalPrice: 45.00, stock: 446, weight: 1000, dimensions: { height: 20, width: 10, length: 10 } },
     ],
   },
   {
@@ -301,7 +301,7 @@ const catalogoBase: ProductBase[] = [
     features: ['Consórcio de micro-organismos eficientes', 'Acelera decomposição e enraizamento', 'Restaura a saúde do solo'],
     images: ['/images/products/bio-em1.jpg'],
     variants: [
-      { id: '239439356487', size: '1L', price: 26.50, originalPrice: 31.80, stock: 549, weight: 1000, dimensions: { height: 15, width: 8, length: 8 } },
+      { id: '239439356487', size: '1L', price: 18.50, originalPrice: 31.80, stock: 549, weight: 1000, dimensions: { height: 15, width: 8, length: 8 } },
     ],
   },
   {
@@ -313,8 +313,8 @@ const catalogoBase: ProductBase[] = [
     features: ['Alta concentração de substâncias húmicas', 'Aumenta a CTC do solo e absorção de NPK', 'Estimula o enraizamento profundo'],
     images: ['/images/products/ribumin-lx.jpg'],
     variants: [
-      { id: '219629581923', size: '1L', price: 52.90, originalPrice: 80.00, stock: 64, weight: 1200, dimensions: { height: 22, width: 10, length: 10 } },
-      { id: '219629581921', size: '5L', price: 162.90, originalPrice: 176.00, stock: 47, weight: 5500, dimensions: { height: 30, width: 18, length: 18 } },
+      { id: '219629581923', size: '1L', price: 40.50, originalPrice: 80.00, stock: 64, weight: 1200, dimensions: { height: 22, width: 10, length: 10 } },
+      { id: '219629581921', size: '5L', price: 132.90, originalPrice: 176.00, stock: 47, weight: 5500, dimensions: { height: 30, width: 18, length: 18 } },
     ],
   },
   // ==========================================
@@ -329,9 +329,9 @@ const catalogoBase: ProductBase[] = [
     features: ['Fósforo de rápida disponibilidade', 'Contém Cálcio e Enxofre na fórmula', 'Estimula floração intensa e raízes fortes'],
     images: ['/images/products/superfosfato-simples.jpg'],
     variants: [
-      { id: '189196836656', size: '2KG', price: 24.50, originalPrice: 31.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '189196836657', size: '5KG', price: 39.99, originalPrice: 45.00, stock: 446, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
-      { id: '189196836658', size: '10KG', price: 85.50, originalPrice: 99.00, stock: 573, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
+      { id: '189196836656', size: '2KG', price: 16.50, originalPrice: 31.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
+      { id: '189196836657', size: '5KG', price: 29.50, originalPrice: 45.00, stock: 446, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
+      { id: '189196836658', size: '10KG', price: 67.90, originalPrice: 99.00, stock: 573, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
     ],
   },
   {
@@ -343,10 +343,10 @@ const catalogoBase: ProductBase[] = [
     features: ['Alta concentração de Potássio (K2O)', 'Melhora qualidade, peso e sabor dos frutos', 'Granulometria uniforme de fácil aplicação'],
     images: ['/images/products/cloreto-potassio.jpg'],
     variants: [
-      { id: '238818509728', size: '500g', price: 24.50, originalPrice: 40.00, stock: 423, weight: 500, dimensions: { height: 6, width: 15, length: 22 } },
-      { id: '238818509729', size: '2KG', price: 39.90, originalPrice: 49.00, stock: 253, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '238818509730', size: '5KG', price: 64.50, originalPrice: 69.00, stock: 122, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
-      { id: '238818509731', size: '10KG', price: 85.50, originalPrice: 155.00, stock: 67, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
+      { id: '238818509728', size: '500g', price: 16.50, originalPrice: 40.00, stock: 423, weight: 500, dimensions: { height: 6, width: 15, length: 22 } },
+      { id: '238818509729', size: '2KG', price: 29.50, originalPrice: 49.00, stock: 253, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
+      { id: '238818509730', size: '5KG', price: 49.90, originalPrice: 69.00, stock: 122, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
+      { id: '238818509731', size: '10KG', price: 67.90, originalPrice: 155.00, stock: 67, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
     ],
   },
   {
@@ -358,10 +358,10 @@ const catalogoBase: ProductBase[] = [
     features: ['Alto teor de Nitrogênio e Potássio (20-05-20)', 'Ideal para crescimento e produção contínua', 'Fácil aplicação em cobertura'],
     images: ['/images/products/npk-20-05-20.jpg'],
     variants: [
-      { id: '179422290671', size: '500g', price: 24.50, originalPrice: 39.00, stock: 444, weight: 500, dimensions: { height: 6, width: 15, length: 22 } },
-      { id: '179422290672', size: '2KG', price: 39.90, originalPrice: 49.00, stock: 332, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '179422290673', size: '5KG', price: 64.50, originalPrice: 69.00, stock: 573, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
-      { id: '179422290674', size: '10KG', price: 85.50, originalPrice: 155.00, stock: 573, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
+      { id: '179422290671', size: '500g', price: 16.50, originalPrice: 39.00, stock: 444, weight: 500, dimensions: { height: 6, width: 15, length: 22 } },
+      { id: '179422290672', size: '2KG', price: 29.50, originalPrice: 49.00, stock: 332, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
+      { id: '179422290673', size: '5KG', price: 49.90, originalPrice: 69.00, stock: 573, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
+      { id: '179422290674', size: '10KG', price: 67.90, originalPrice: 155.00, stock: 573, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
     ],
   },
   {
@@ -373,10 +373,10 @@ const catalogoBase: ProductBase[] = [
     features: ['Rico em Fósforo (28%) para floração e raízes', 'Fortalece o pegamento de flores e frutos', 'Aplicação prática em vasos e canteiros'],
     images: ['/images/products/npk-08-28-16.jpg'],
     variants: [
-      { id: '129843662280', size: '500g', price: 29.90, originalPrice: 39.00, stock: 466, weight: 500, dimensions: { height: 6, width: 15, length: 22 } },
-      { id: '129843662277', size: '2KG', price: 39.90, originalPrice: 49.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
-      { id: '129843662278', size: '5KG', price: 64.50, originalPrice: 69.00, stock: 227, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
-      { id: '129843662279', size: '10KG', price: 116.50, originalPrice: 155.00, stock: 121, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
+      { id: '129843662280', size: '500g', price: 20.90, originalPrice: 39.00, stock: 466, weight: 500, dimensions: { height: 6, width: 15, length: 22 } },
+      { id: '129843662277', size: '2KG', price: 29.50, originalPrice: 49.00, stock: 446, weight: 2000, dimensions: { height: 8, width: 20, length: 30 } },
+      { id: '129843662278', size: '5KG', price: 49.90, originalPrice: 69.00, stock: 227, weight: 5000, dimensions: { height: 10, width: 25, length: 35 } },
+      { id: '129843662279', size: '10KG', price: 93.90, originalPrice: 155.00, stock: 121, weight: 10000, dimensions: { height: 14, width: 30, length: 40 } },
     ],
   },
 ];

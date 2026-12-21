@@ -182,7 +182,7 @@ function CatalogoContent() {
               borderRadius: 12,
               border: '1.5px solid #ece8e0',
               background: '#ffffff',
-              fontSize: 14,
+              fontSize: 16,
               outline: 'none',
             }}
           />
@@ -221,7 +221,7 @@ function CatalogoContent() {
           <p style={{ fontSize: 13, color: '#9a8e78', margin: 0 }}>Tente buscar outro termo ou selecione todas as categorias.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(198px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: 16 }}>
           {produtosFiltrados.map((p) => {
             const variante = getVarianteAtiva(p);
             const variantKey = variante?.id || variante?.size || 'default';
@@ -246,7 +246,7 @@ function CatalogoContent() {
                 }}
               >
                 <div>
-                  <Link href={`/produto/${p.id}`} style={{ height: 126, background: '#f0ece4', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', textDecoration: 'none' }}>
+                  <Link href={`/produto/${p.id}`} style={{ height: 160, background: '#f0ece4', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', textDecoration: 'none' }}>
                     {p.imagens?.at(0) && (
                       <Image
                         src={p.imagens.at(0) || ''}
@@ -268,13 +268,13 @@ function CatalogoContent() {
                     )}
                   </Link>
 
-                  <div style={{ padding: '10px 12px 6px' }}>
-                    <h3 style={{ fontSize: 14, fontWeight: 800, color: '#132e13', margin: '0 0 3px', lineHeight: 1.25 }}>
+                  <div style={{ padding: '14px 16px 8px' }}>
+                    <h3 style={{ fontSize: 15, fontWeight: 900, color: '#132e13', margin: '0 0 4px', lineHeight: 1.3 }}>
                       <Link href={`/produto/${p.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                         {p.nome}
                       </Link>
                     </h3>
-                    <p style={{ fontSize: 12, color: '#4b5563', lineHeight: 1.35, margin: 0, minHeight: 32, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    <p style={{ fontSize: 13.5, color: '#44403c', lineHeight: 1.45, margin: 0, minHeight: 36, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {p.descricaoCurta}
                     </p>
                   </div>
@@ -282,8 +282,11 @@ function CatalogoContent() {
 
                 {/* SELETOR DE VARIANTES */}
                 {p.variants && p.variants.length > 0 && (
-                  <div style={{ padding: '2px 12px 6px' }}>
-                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  <div style={{ padding: '4px 16px 8px' }}>
+                    <span style={{ fontSize: 10, fontWeight: 800, color: '#9a8e78', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: 6 }}>
+                      Escolha o tamanho:
+                    </span>
+                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                       {p.variants.map((v) => {
                         const ativo = variante?.id === v.id || variante?.size === v.size;
                         const semEstoque = v.stock <= 0;
@@ -303,11 +306,11 @@ function CatalogoContent() {
                             }}
                             title={semEstoque ? 'Tamanho esgotado' : `Selecionar ${v.size}`}
                             style={{
-                              minHeight: 28,
-                              padding: '3px 8px',
+                              minHeight: 36,
+                              padding: '6px 11px',
                               borderRadius: 6,
-                              fontSize: 11,
-                              fontWeight: 700,
+                              fontSize: 12,
+                              fontWeight: 800,
                               cursor: semEstoque ? 'not-allowed' : 'pointer',
                               border: ativo ? '1.5px solid #15803d' : '1px solid #e5e0d3',
                               background: ativo ? '#15803d' : semEstoque ? '#f3f4f6' : '#faf8f5',
@@ -324,13 +327,13 @@ function CatalogoContent() {
                   </div>
                 )}
 
-                <div style={{ padding: '8px 12px 12px', borderTop: '1px solid #f3f0e8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <div style={{ padding: '12px 16px 16px', borderTop: '1px solid #f8f6f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <span style={{ fontSize: 10, color: '#6b7280', display: 'block' }}>
-                      {variante?.size || 'À vista'}
+                    <span style={{ fontSize: 10, color: '#9a8e78', display: 'block' }}>
+                      {variante?.size ? `Embalagem ${variante.size}` : 'À vista'}
                     </span>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                      <span style={{ fontSize: 17, fontWeight: 800, color: '#132e13' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+                      <span style={{ fontSize: 20, fontWeight: 800, color: '#132e13' }}>
                         R$ {(variante?.price || p.preco || 0).toFixed(2).replace('.', ',')}
                       </span>
                       {desconto > 0 && variante && (
@@ -348,13 +351,13 @@ function CatalogoContent() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
-                      minHeight: 34,
-                      padding: '6px 11px',
+                      minHeight: 44,
+                      padding: '8px 14px',
                       borderRadius: 8,
                       border: 'none',
                       cursor: emEstoque ? 'pointer' : 'not-allowed',
                       fontWeight: 800,
-                      fontSize: 12.5,
+                      fontSize: 13.5,
                       background: !emEstoque ? '#e5e7eb' : isAdded ? '#22c55e' : '#d4a843',
                       color: !emEstoque ? '#9ca3af' : isAdded ? '#ffffff' : '#132e13',
                       transition: 'all 0.2s',
@@ -388,7 +391,7 @@ export default function ProdutosPage() {
           Catálogo Oficial BIOFLOW®
         </h1>
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.8)', margin: 0 }}>
-          Nutrientes líquidos, substratos aerados e adubos orgânicos fracionados.
+          Preços diretos de fábrica (sem comissão de marketplace) • Frete grátis SP a partir de R$ 59,90.
         </p>
       </div>
 

@@ -69,7 +69,7 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
         className="hatch-subtle"
         style={{
           width: '100%',
-          height: isNutriente ? 125 : 112,
+          height: isNutriente ? 155 : 140,
           backgroundColor: '#efe8d6',
           display: 'flex',
           flexDirection: 'column',
@@ -92,7 +92,7 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
         style={{
           position: 'relative',
           width: '100%',
-          height: 125,
+          height: 155,
           backgroundColor: '#faf6ec',
           padding: '10px',
           overflow: 'hidden',
@@ -115,7 +115,7 @@ function ImagemProduto({ src, alt, categoria }: { src: string; alt: string; cate
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: 112, overflow: 'hidden', background: '#e7dfd0' }}>
+    <div style={{ position: 'relative', width: '100%', height: 140, overflow: 'hidden', background: '#e7dfd0' }}>
       <Image
         src={src}
         alt={alt}
@@ -393,13 +393,13 @@ function ProdutoCard({ p }: { p: Product }) {
           )}
         </Link>
 
-        <div style={{ padding: '10px 12px 4px' }}>
+        <div style={{ padding: '12px 14px 4px' }}>
           <h3
             style={{
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: 800,
               color: '#141812',
-              margin: '0 0 3px',
+              margin: '0 0 5px',
               lineHeight: 1.25,
               letterSpacing: '-0.01em',
             }}
@@ -414,9 +414,9 @@ function ProdutoCard({ p }: { p: Product }) {
           </h3>
           <p
             style={{
-              fontSize: 12,
+              fontSize: 13,
               color: '#44403c',
-              lineHeight: 1.4,
+              lineHeight: 1.45,
               fontWeight: 400,
               margin: '0 0 4px',
               ...(expandido
@@ -442,35 +442,35 @@ function ProdutoCard({ p }: { p: Product }) {
               background: 'none',
               border: 'none',
               padding: 0,
-              fontSize: 10,
-              fontWeight: 700,
-              color: '#44403c',
+              fontSize: 10.5,
+              fontWeight: 900,
+              color: '#166534',
               cursor: 'pointer',
-              marginBottom: 6,
+              marginBottom: 8,
               display: 'inline-block',
               textDecoration: 'underline',
             }}
           >
-            {expandido ? 'Menos' : 'Detalhes'}
+            {expandido ? '▲ Ver menos' : '▼ Ler descrição completa'}
           </button>
           <Link
             href={`/produto/${p.id}`}
             onClick={(e) => e.stopPropagation()}
             style={{
-              fontSize: 10,
-              fontWeight: 700,
+              fontSize: 10.5,
+              fontWeight: 900,
               color: '#141812',
               marginLeft: 10,
               textDecoration: 'underline',
             }}
           >
-            Ver produto →
+            Ver página →
           </Link>
         </div>
       </div>
 
       {p.variants && p.variants.length > 1 && (
-        <div style={{ padding: '0 12px 6px' }}>
+        <div style={{ padding: '0 14px 8px' }}>
           <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
             {p.variants.map((v) => {
               const ativo = selectedVariant?.size === v.size;
@@ -491,10 +491,10 @@ function ProdutoCard({ p }: { p: Product }) {
                     } catch {}
                   }}
                   style={{
-                    minHeight: 28,
-                    padding: '3px 8px',
+                    minHeight: 34,
+                    padding: '5px 10px',
                     borderRadius: 6,
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: 700,
                     cursor: semEstoque ? 'not-allowed' : 'pointer',
                     border: '1.5px solid #141812',
@@ -513,23 +513,23 @@ function ProdutoCard({ p }: { p: Product }) {
         </div>
       )}
 
-      <div style={{ padding: '6px 12px 10px' }}>
+      <div style={{ padding: '8px 14px 14px' }}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            paddingTop: 8,
+            paddingTop: 10,
             borderTop: '1.5px dashed #141812',
             justifyContent: 'space-between',
-            gap: 6,
+            gap: 8,
           }}
         >
           <div>
-            <span style={{ fontSize: 9.5, color: '#57534e', display: 'block', fontWeight: 700, textTransform: 'uppercase' }}>
-              {selectedVariant?.size || 'À vista'}
+            <span style={{ fontSize: 9.5, color: '#57534e', display: 'block', fontWeight: 800, textTransform: 'uppercase' }}>
+              {selectedVariant?.size ? `Emb. ${selectedVariant.size}` : 'À vista'}
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 17, fontWeight: 800, color: '#141812' }}>
+              <span style={{ fontSize: 19, fontWeight: 800, color: '#141812' }}>
                 R$ {precoAtual.toFixed(2).replace('.', ',')}
               </span>
               {desconto > 0 && (
@@ -811,14 +811,14 @@ export default function HomePage() {
           display: flex;
           align-items: center;
           gap: 5px;
-          min-height: 34px;
-          padding: 6px 11px;
+          min-height: 40px;
+          padding: 8px 14px;
           border-radius: 8px;
           border: 1.5px solid #141812;
           box-shadow: 2px 2px 0 #141812;
           cursor: pointer;
           font-weight: 800;
-          font-size: 12px;
+          font-size: 13px;
           background: #f59e0b;
           color: #141812;
           transition: all 0.15s ease;
@@ -948,7 +948,7 @@ export default function HomePage() {
             maxWidth: 1120,
             margin: '0 auto',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
             gap: 28,
             alignItems: 'center',
           }}
@@ -1030,11 +1030,10 @@ export default function HomePage() {
               className="hatch-subtle"
               style={{
                 backgroundColor: '#fffdf7',
-                border: '2px solid #141812',
-                boxShadow: '3px 3px 0 #141812',
+                border: '1px solid rgba(20, 24, 18, 0.28)',
                 borderRadius: 10,
                 padding: '10px 14px',
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               {cultivoAtivo === 'solo' ? (
@@ -1048,11 +1047,11 @@ export default function HomePage() {
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
               <a
                 href="#nutrientes"
                 className="btn-ink-primary"
-                style={{ padding: '11px 22px', fontSize: 13.5, display: 'inline-flex', alignItems: 'center', gap: 7, textDecoration: 'none' }}
+                style={{ padding: '12px 22px', minHeight: 44, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 7, textDecoration: 'none' }}
               >
                 Ver Catálogo <ArrowRight size={15} />
               </a>
@@ -1184,7 +1183,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: 16 }}>
             <div className="compare-card-ink" style={{ background: '#fffdf7' }}>
               <div style={{ height: 6, background: '#ef4444', border: '1.5px solid #141812', borderRadius: 4, marginBottom: 12 }} />
               <div style={{ fontSize: 10.5, fontWeight: 900, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#991b1b', marginBottom: 4 }}>
@@ -1289,7 +1288,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 225px), 1fr))', gap: 16 }}>
             {nutrientes.map((p) => (
               <ProdutoCard key={p.id} p={p} />
             ))}
@@ -1305,7 +1304,7 @@ export default function HomePage() {
               boxShadow: '6px 6px 0 #141812',
               padding: '20px 24px',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               alignItems: 'center',
               gap: 20,
             }}
@@ -1426,7 +1425,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 225px), 1fr))', gap: 16 }}>
             {solos.concat(emendas).map((p) => (
               <ProdutoCard key={p.id} p={p} />
             ))}
@@ -1445,7 +1444,7 @@ export default function HomePage() {
                 </h2>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 225px), 1fr))', gap: 16 }}>
                 {minerais.map((p) => (
                   <ProdutoCard key={p.id} p={p} />
                 ))}
@@ -1511,7 +1510,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: 16 }}>
             {depoimentosMock.map((item, i) => (
               <PrintReview
                 key={i}
