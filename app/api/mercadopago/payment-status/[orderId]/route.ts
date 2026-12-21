@@ -19,10 +19,8 @@ export async function GET(
     const url = new URL(req.url);
     const queryPaymentId = url.searchParams.get('payment_id') || url.searchParams.get('collection_id');
 
-    const order = await prisma.order.findFirst({
-      where: {
-        OR: [{ id: orderId }, { orderNumber: orderId }],
-      },
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
     });
 
     if (!order) {
