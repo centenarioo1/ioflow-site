@@ -22,6 +22,7 @@ import {
   Globe,
   CheckCircle2,
   Filter,
+  Trash2,
 } from 'lucide-react';
 
 interface ProdutoMetrica {
