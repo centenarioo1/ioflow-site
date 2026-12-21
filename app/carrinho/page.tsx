@@ -106,6 +106,13 @@ export default function CarrinhoPage() {
 
   useEffect(() => {
     setIsMounted(true);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const st = params.get('status') || params.get('collection_status');
+      if (st === 'failure' || st === 'rejected') {
+        setErroCheckout('O pagamento com cartão não foi concluído. Seus itens continuam no carrinho — tente novamente ou escolha Pix.');
+      }
+    }
 
     let savedCpf = '';
     let savedTelefone = '';
@@ -661,7 +668,6 @@ export default function CarrinhoPage() {
           throw new Error(data.error || 'Erro ao iniciar pagamento com cartão.');
         }
 
-        clearCart();
         window.location.href = data.initPoint;
         return;
       }

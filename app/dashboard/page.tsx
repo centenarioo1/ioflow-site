@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useCartStore } from '@/store/useCartStore';
 import Link from 'next/link';
 import { 
   Loader2, Package, LogOut, ShoppingBag, CheckCircle2, Tag, CreditCard, 
@@ -65,6 +66,7 @@ const fmt = (v: number) => `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
 function DashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const clearCart = useCartStore((state) => state.clearCart);
 
   // Abas do Dashboard
   const [activeTab, setActiveTab] = useState<'pedidos' | 'afiliado' | 'dados' | 'enderecos' | 'trocas' | 'senha'>('pedidos');
@@ -200,7 +202,7 @@ function DashboardContent() {
     carregarDadosAfiliado();
   }, [router]);
 
-  const statusParam = searchParams.get('status');
+  const statusParam = searchParams.get('status') || searchParams.get('collection_status');
   const pedidoParam = searchParams.get('pedido') || searchParams.get('external_reference');
   const targetOrderForApproval =
     orders.length > 0
@@ -259,11 +261,22 @@ function DashboardContent() {
     if (!isTargetOrderApproved || !targetOrderForApproval) return;
     const targetOrder = targetOrderForApproval;
 
+    clearCart();
+
     const txId = String(targetOrder.orderNumber || targetOrder.id);
-    const storageKey = `bioflow_purchase_tracked_${txId}`;
+    const idKey = `bioflow_purchase_tracked_${targetOrder.id}`;
+    const txKey = `bioflow_purchase_tracked_${txId}`;
     try {
-      if (typeof window !== 'undefined' && localStorage.getItem(storageKey)) return;
-      if (typeof window !== 'undefined') localStorage.setItem(storageKey, '1');
+      if (
+        typeof window !== 'undefined' &&
+        (localStorage.getItem(idKey) || localStorage.getItem(txKey))
+      ) {
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(idKey, '1');
+        localStorage.setItem(txKey, '1');
+      }
     } catch {}
 
     const orderValue = Number(targetOrder.total || 0);
@@ -326,7 +339,7 @@ function DashboardContent() {
       transaction_id: txId,
       new_customer: isNewCustomer,
     });
-  }, [isTargetOrderApproved, targetOrderForApproval, email, orders]);
+  }, [isTargetOrderApproved, targetOrderForApproval, email, orders, clearCart]);
 
   // 2. Busca dados de Pix ativos
   useEffect(() => {

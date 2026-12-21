@@ -437,9 +437,9 @@ export async function POST(req: Request) {
       statement_descriptor: 'BIOFLOW',
       auto_return: 'approved',
       back_urls: {
-        success: `${siteUrl}/dashboard?status=approved`,
-        pending: `${siteUrl}/dashboard?status=pending`,
-        failure: `${siteUrl}/carrinho?status=failure`,
+        success: `${siteUrl}/dashboard?pedido=${orderId}&status=approved`,
+        pending: `${siteUrl}/dashboard?pedido=${orderId}&status=pending`,
+        failure: `${siteUrl}/carrinho?pedido=${orderId}&status=failure`,
       },
     };
 
