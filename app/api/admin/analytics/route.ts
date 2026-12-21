@@ -507,3 +507,40 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Erro interno ao carregar relatório.' }, { status: 500 });
   }
 }
+
+export async function DELETE(_req: NextRequest) {
+  try {
+    // 🔒 Trava Estrita de Acesso Admin
+    const authUser = await getUsuarioLogado();
+    if (!authUser) {
+      return NextResponse.json({ error: 'Não autorizado. Faça login primeiro.' }, { status: 401 });
+    }
+
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const isAdmin =
+      authUser.role === 'ADMIN' ||
+      (adminEmail && authUser.email?.toLowerCase() === adminEmail);
+
+    if (!isAdmin) {
+      return NextResponse.json({ error: 'Acesso negado. Rota restrita ao administrador.' }, { status: 403 });
+    }
+
+    const agora = new Date();
+    const inicioHojeBR = getStartOfTodayBR(agora);
+
+    const resultado = await prisma.analyticsEvent.deleteMany({
+      where: {
+        createdAt: { gte: inicioHojeBR },
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      removidos: resultado.count,
+      inicioHojeBR: formatDateTimeBR(inicioHojeBR),
+    });
+  } catch (error: any) {
+    console.error('❌ Erro ao zerar métricas do dia:', error);
+    return NextResponse.json({ error: 'Erro interno ao zerar métricas do dia.' }, { status: 500 });
+  }
+}

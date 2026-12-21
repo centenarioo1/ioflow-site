@@ -343,28 +343,62 @@ export default function AdminAnalyticsPage() {
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', background: 'white', border: '1px solid #e2e8f0', borderRadius: 12, padding: 4, boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-            {(['hoje', 'semana', 'mes'] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPeriodo(p)}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: 'none',
-                  background: periodo === p ? '#16a34a' : 'transparent',
-                  color: periodo === p ? 'white' : '#64748b',
-                  fontWeight: 800,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                }}
-              >
-                {p === 'hoje' ? '📅 Hoje' : p === 'semana' ? '🗓️ 7 Dias' : '📊 30 Dias'}
-              </button>
-            ))}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', background: 'white', border: '1px solid #e2e8f0', borderRadius: 12, padding: 4, boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+              {(['hoje', 'semana', 'mes'] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPeriodo(p)}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: periodo === p ? '#16a34a' : 'transparent',
+                    color: periodo === p ? 'white' : '#64748b',
+                    fontWeight: 800,
+                    fontSize: 13,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {p === 'hoje' ? '📅 Hoje' : p === 'semana' ? '🗓️ 7 Dias' : '📊 30 Dias'}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={zerarMetricasDia}
+              disabled={zerando || loading}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                background: zerando ? '#fca5a5' : '#fef2f2',
+                color: '#b91c1c',
+                border: '1px solid #fecaca',
+                borderRadius: 12,
+                padding: '10px 14px',
+                fontSize: 12.5,
+                fontWeight: 800,
+                cursor: zerando || loading ? 'not-allowed' : 'pointer',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+              }}
+              title="Apaga apenas eventos de navegação/cliques de hoje (00h BRT em diante). Pedidos reais são mantidos."
+            >
+              <Trash2 size={14} /> {zerando ? 'Zerando...' : 'Zerar Métricas do Dia'}
+            </button>
           </div>
         </div>
+
+        {avisoZerar && (
+          <div style={{ marginBottom: 18, padding: '12px 16px', borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', fontSize: 13, fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <span>{avisoZerar}</span>
+            <button type="button" onClick={() => setAvisoZerar('')} style={{ background: 'transparent', border: 'none', color: '#166534', fontWeight: 900, cursor: 'pointer', fontSize: 14 }}>
+              ✕
+            </button>
+          </div>
+        )}
 
         {/* CARDS DE RESUMO GERAL */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16, marginBottom: 24 }}>
