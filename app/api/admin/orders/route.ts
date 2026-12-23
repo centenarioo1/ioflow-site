@@ -52,6 +52,9 @@ function formatOrderForAdmin(o: any) {
     total: Number(o.total || 0),
     status: String(o.status || 'Pendente'),
     trackingCode: o.trackingCode || '',
+    melhorEnvioCartId: o.melhorEnvioCartId || '',
+    melhorEnvioProtocol: o.melhorEnvioProtocol || '',
+    melhorEnvioInvoiceKey: o.melhorEnvioInvoiceKey || '',
     endereco: {
       cep: o.shippingCep || '',
       rua: o.shippingStreet || '',

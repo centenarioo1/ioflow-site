@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Loader2, Package, RefreshCw, LogOut, ShieldCheck, Plus, ListOrdered, 
-  CheckCircle2, AlertCircle, Trash2, Edit, Layers, Tag, TrendingUp, Upload, Eye, EyeOff, Truck, Send, ExternalLink 
+  CheckCircle2, AlertCircle, Trash2, Edit, Layers, Tag, TrendingUp, Upload, Eye, EyeOff, Truck, Send, ExternalLink, FileText 
 } from 'lucide-react';
 
 interface AdminOrder {
@@ -21,6 +21,9 @@ interface AdminOrder {
   total: number;
   status: string;
   trackingCode?: string;
+  melhorEnvioCartId?: string;
+  melhorEnvioProtocol?: string;
+  melhorEnvioInvoiceKey?: string;
   endereco?: {
     cep: string;
     rua?: string;
@@ -87,6 +90,11 @@ export default function AdminPage() {
   const [trackingInputs, setTrackingInputs] = useState<Record<string, string>>({});
   const [salvandoTrackingId, setSalvandoTrackingId] = useState<string | null>(null);
   const [enviarEmailTracking, setEnviarEmailTracking] = useState<Record<string, boolean>>({});
+  const [nfeInputs, setNfeInputs] = useState<Record<string, string>>({});
+  const [serviceInputs, setServiceInputs] = useState<Record<string, string>>({});
+  const [enviandoMeId, setEnviandoMeId] = useState<string | null>(null);
+  const [confirmarReenvioMeId, setConfirmarReenvioMeId] = useState<string | null>(null);
+  const [meResultados, setMeResultados] = useState<Record<string, { cartId?: string; protocol?: string; cartUrl?: string; comNotaFiscal?: boolean }>>({});
 
   // Estado Produtos Existentes
   const [produtos, setProdutos] = useState<ProductItem[]>([]);
@@ -286,6 +294,73 @@ export default function AdminPage() {
       setErroOrders('Erro de conexão ao salvar código de rastreio.');
     } finally {
       setSalvandoTrackingId(null);
+    }
+  };
+
+  const enviarParaMelhorEnvio = async (order: AdminOrder, forcarReenvio = false) => {
+    const jaEnviado = Boolean(order.melhorEnvioCartId || meResultados[order.id]?.cartId);
+    if (jaEnviado && !forcarReenvio && confirmarReenvioMeId !== order.id) {
+      setConfirmarReenvioMeId(order.id);
+      return;
+    }
+
+    const chaveRaw = (nfeInputs[order.id] ?? order.melhorEnvioInvoiceKey ?? '').trim();
+    const chaveDigitos = chaveRaw.replace(/\D/g, '');
+    if (chaveRaw && chaveDigitos.length !== 44) {
+      setErroOrders(`A chave da NF-e do pedido ${order.orderNumber} deve ter 44 dígitos (digitado: ${chaveDigitos.length}).`);
+      return;
+    }
+
+    setEnviandoMeId(order.id);
+    setConfirmarReenvioMeId(null);
+    setErroOrders('');
+    setSucessoOrders('');
+
+    try {
+      const servicoSelecionado = serviceInputs[order.id];
+      const res = await fetch('/api/admin/melhor-envio/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: order.id,
+          invoiceKey: chaveDigitos || undefined,
+          serviceId: servicoSelecionado ? Number(servicoSelecionado) : undefined,
+          forcarReenvio: jaEnviado || forcarReenvio,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErroOrders(data.error || 'Erro ao enviar etiqueta para o Melhor Envio.');
+        return;
+      }
+
+      setMeResultados(prev => ({
+        ...prev,
+        [order.id]: {
+          cartId: data.cartId,
+          protocol: data.protocol,
+          cartUrl: data.cartUrl,
+          comNotaFiscal: data.comNotaFiscal,
+        },
+      }));
+
+      setOrders(prev => prev.map(o => o.id === order.id ? {
+        ...o,
+        melhorEnvioCartId: data.cartId || o.melhorEnvioCartId,
+        melhorEnvioProtocol: data.protocol || o.melhorEnvioProtocol,
+        melhorEnvioInvoiceKey: data.invoiceKey || o.melhorEnvioInvoiceKey,
+      } : o));
+
+      setSucessoOrders(
+        data.comNotaFiscal
+          ? `✅ Pedido ${order.orderNumber} enviado para o carrinho do Melhor Envio COM Nota Fiscal (NF-e)! Protocolo: ${data.protocol || data.cartId}.`
+          : `✅ Pedido ${order.orderNumber} enviado para o carrinho do Melhor Envio como Declaração de Conteúdo (DC-e). Protocolo: ${data.protocol || data.cartId}.`
+      );
+    } catch {
+      setErroOrders('Erro de conexão ao enviar pedido para o Melhor Envio.');
+    } finally {
+      setEnviandoMeId(null);
     }
   };
 
@@ -742,7 +817,106 @@ export default function AdminPage() {
                         </div>
                       )}
 
-                      <div style={{ marginTop: 12, padding: '12px 14px', background: '#f0fdf4', borderRadius: 10, border: '1px solid #bbf7d0', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                      {(() => {
+                        const cartIdSalvo = meResultados[order.id]?.cartId || order.melhorEnvioCartId;
+                        const protocolSalvo = meResultados[order.id]?.protocol || order.melhorEnvioProtocol;
+                        const cartUrlSalvo = meResultados[order.id]?.cartUrl || (cartIdSalvo ? 'https://melhorenvio.com.br/carrinho' : '');
+                        const confirmandoReenvio = confirmarReenvioMeId === order.id;
+
+                        return (
+                          <div style={{ marginTop: 12, padding: '12px 14px', background: '#eff6ff', borderRadius: 10, border: '1px solid #bfdbfe', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 800, color: '#1e3a8a' }}>
+                                <FileText size={15} /> Melhor Envio — Etiqueta e Nota Fiscal (NF-e)
+                                {cartIdSalvo && (
+                                  <span style={{ padding: '2px 8px', borderRadius: 999, background: '#dbeafe', color: '#1e40af', fontSize: 11, fontWeight: 800 }}>
+                                    Enviado · {protocolSalvo || cartIdSalvo}
+                                  </span>
+                                )}
+                              </span>
+                              <span style={{ fontSize: 11.5, color: '#1d4ed8' }}>
+                                Preencha a chave da NF-e antes de enviar ao carrinho (após pagar a etiqueta, o Melhor Envio não permite incluir NF-e).
+                              </span>
+                            </div>
+
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                              <input
+                                type="text"
+                                maxLength={54}
+                                placeholder="Chave de acesso da NF-e (44 dígitos — opcional; vazio = DC-e)"
+                                value={nfeInputs[order.id] ?? order.melhorEnvioInvoiceKey ?? ''}
+                                onChange={e => setNfeInputs(prev => ({ ...prev, [order.id]: e.target.value }))}
+                                style={{ flex: '1 1 280px', minWidth: 220, padding: '7px 10px', borderRadius: 8, border: '1px solid #93c5fd', fontSize: 12.5, background: 'white', color: '#111827' }}
+                              />
+
+                              <select
+                                value={serviceInputs[order.id] ?? ''}
+                                onChange={e => setServiceInputs(prev => ({ ...prev, [order.id]: e.target.value }))}
+                                style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #93c5fd', fontSize: 12, fontWeight: 600, background: 'white', color: '#1e3a8a' }}
+                              >
+                                <option value="">Serviço auto ({order.endereco?.servico || 'PAC'})</option>
+                                <option value="1">Correios PAC (ID 1)</option>
+                                <option value="2">Correios SEDEX (ID 2)</option>
+                                <option value="17">Correios Mini Envios (ID 17)</option>
+                                <option value="3">Jadlog .Package (ID 3)</option>
+                                <option value="4">Jadlog .Com (ID 4)</option>
+                                <option value="22">J&T Express (ID 22)</option>
+                                <option value="31">Loggi (ID 31)</option>
+                                <option value="15">Azul Cargo e-commerce (ID 15)</option>
+                                <option value="16">Azul Cargo Amanhã (ID 16)</option>
+                                <option value="12">LATAM Cargo Junto (ID 12)</option>
+                                <option value="9">Buslog Rodoviário (ID 9)</option>
+                              </select>
+
+                              <button
+                                type="button"
+                                disabled={enviandoMeId === order.id}
+                                onClick={() => enviarParaMelhorEnvio(order, confirmandoReenvio)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 6,
+                                  padding: '7px 12px',
+                                  borderRadius: 8,
+                                  border: 'none',
+                                  background: confirmandoReenvio ? '#b45309' : cartIdSalvo ? '#475569' : '#1d4ed8',
+                                  color: 'white',
+                                  fontSize: 12,
+                                  fontWeight: 800,
+                                  cursor: 'pointer',
+                                  opacity: enviandoMeId === order.id ? 0.7 : 1,
+                                }}
+                              >
+                                {enviandoMeId === order.id ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                                {confirmandoReenvio ? 'Confirmar Reenvio' : cartIdSalvo ? 'Já enviado (Reenviar?)' : 'Enviar para Melhor Envio'}
+                              </button>
+
+                              {confirmandoReenvio && (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmarReenvioMeId(null)}
+                                  style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #cbd5e1', background: 'white', color: '#475569', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                                >
+                                  Cancelar
+                                </button>
+                              )}
+
+                              {cartUrlSalvo && (
+                                <a
+                                  href={cartUrlSalvo}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 800, color: '#1e40af', textDecoration: 'underline' }}
+                                >
+                                  Abrir Carrinho Melhor Envio <ExternalLink size={12} />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      <div style={{ marginTop: 10, padding: '12px 14px', background: '#f0fdf4', borderRadius: 10, border: '1px solid #bbf7d0', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 280px' }}>
                           <Truck size={16} color="#15803d" />
                           <input

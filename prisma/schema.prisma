@@ -75,6 +75,9 @@ model Order {
   paymentMethod        String?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
+  melhorEnvioCartId     String?
+  melhorEnvioProtocol   String?
+  melhorEnvioInvoiceKey String?
 
   cupom Cupom? @relation(fields: [cupomId], references: [id])
   user  User?  @relation(fields: [userId], references: [id])
