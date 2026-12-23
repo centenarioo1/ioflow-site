@@ -543,3 +543,102 @@ export async function enviarEmailAdminNovoPedido(dados: DadosEmailAdmin) {
     return { ok: false, error: err.message };
   }
 }
+
+
+export interface DadosEmailPedidoEnviado {
+  emailCliente: string;
+  nomeCliente: string;
+  numeroPedido: string;
+  trackingCode: string;
+  transportadora?: string;
+  enderecoEntrega?: string;
+}
+
+/**
+ * 🟢 E-MAIL 7: Pedido Enviado com Código de Rastreio (Melhor Rastreio)
+ */
+export async function enviarEmailPedidoEnviado(dados: DadosEmailPedidoEnviado) {
+  try {
+    const resend = getResendClient();
+    if (!resend) return { ok: false, error: 'RESEND_API_KEY ausente' };
+
+    const { emailCliente, nomeCliente, numeroPedido, trackingCode, transportadora, enderecoEntrega } = dados;
+    const codigoLimpo = String(trackingCode || '').trim();
+    const linkRastreio = `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(codigoLimpo)}`;
+
+    const enderecoHtml = enderecoEntrega
+      ? `<p style="font-size: 13px; color: #6b7280; margin: 16px 0 0;"><strong>Endereço de Entrega:</strong><br />${enderecoEntrega}</p>`
+      : '';
+
+    const transportadoraHtml = transportadora
+      ? `<p style="font-size: 13px; color: #4b5563; margin: 6px 0 0;">Modalidade / Transportadora: <strong>${transportadora}</strong></p>`
+      : '';
+
+    const htmlTemplate = `
+      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f4ee; padding: 30px 10px; color: #1f2937;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e7e2d6; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+
+          <div style="background-color: #0d2410; padding: 26px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 1px;">
+              BIOFLOW<span style="color: #d4a843;">.</span>
+            </h1>
+            <p style="color: #4ade80; font-size: 13.5px; margin: 8px 0 0; font-weight: 700;">
+              Seu Pedido Está a Caminho! 🚚🌱
+            </p>
+          </div>
+
+          <div style="padding: 30px 24px;">
+            <h2 style="color: #0d2410; font-size: 18px; margin-top: 0;">Olá, ${nomeCliente}!</h2>
+            <p style="color: #4b5563; font-size: 14.5px; line-height: 1.6;">
+              Temos uma ótima notícia: o seu pedido <strong>#${numeroPedido}</strong> já foi despachado e está em trânsito!
+            </p>
+
+            <div style="background-color: #f0fdf4; border: 1.5px dashed #16a34a; border-radius: 12px; padding: 18px; text-align: center; margin: 22px 0;">
+              <p style="margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #15803d; text-transform: uppercase; letter-spacing: 0.5px;">
+                Código de Rastreio
+              </p>
+              <p style="margin: 0; font-size: 20px; font-weight: 900; color: #0d2410; letter-spacing: 1px;">
+                ${codigoLimpo}
+              </p>
+              ${transportadoraHtml}
+            </div>
+
+            <div style="text-align: center; margin: 24px 0;">
+              <a href="${linkRastreio}" style="background-color: #15803d; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 14px; display: inline-block;">
+                📦 Rastrear no Melhor Rastreio
+              </a>
+            </div>
+
+            <p style="color: #6b7280; font-size: 12.5px; line-height: 1.5; text-align: center;">
+              Caso o rastreio ainda não mostre movimentação imediata, aguarde algumas horas até a primeira atualização da transportadora no sistema.
+            </p>
+
+            ${enderecoHtml}
+
+            <div style="text-align: center; margin-top: 26px; padding-top: 18px; border-top: 1px solid #e7e2d6;">
+              <a href="https://biofloworganicos.com.br/dashboard" style="color: #15803d; font-weight: 700; font-size: 13px; text-decoration: none;">
+                Acessar Meus Pedidos na Bioflow →
+              </a>
+            </div>
+          </div>
+
+          <div style="background-color: #faf8f5; padding: 16px; text-align: center; border-top: 1px solid #e7e2d6; font-size: 11px; color: #9ca3af;">
+            <p style="margin: 0;">BIOFLOW Orgânicos — Nutrição Organomineral de Precisão</p>
+          </div>
+
+        </div>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: getRemetente(),
+      to: [emailCliente],
+      subject: `🚚 Pedido #${numeroPedido} Enviado! Código de Rastreio - Bioflow Orgânicos`,
+      html: htmlTemplate,
+    });
+
+    return { ok: true, data: response };
+  } catch (error: any) {
+    return { ok: false, error: error.message };
+  }
+}

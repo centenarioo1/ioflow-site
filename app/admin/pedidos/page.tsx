@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Loader2, Package, RefreshCw, LogOut, ShieldCheck, Plus, ListOrdered, 
-  CheckCircle2, AlertCircle, Trash2, Edit, Layers, Tag, TrendingUp, Upload, Eye, EyeOff 
+  CheckCircle2, AlertCircle, Trash2, Edit, Layers, Tag, TrendingUp, Upload, Eye, EyeOff, Truck, Send, ExternalLink 
 } from 'lucide-react';
 
 interface AdminOrder {
@@ -21,9 +21,18 @@ interface AdminOrder {
   total: number;
   status: string;
   trackingCode?: string;
-  endereco?: { cep: string };
+  endereco?: {
+    cep: string;
+    rua?: string;
+    numero?: string;
+    complemento?: string;
+    bairro?: string;
+    cidade?: string;
+    estado?: string;
+    servico?: string;
+  };
   createdAt: string;
-  cliente: { nome: string; email: string };
+  cliente: { nome: string; email: string; telefone?: string; cpf?: string };
 }
 
 interface ProductVariant {
@@ -73,7 +82,11 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [carregandoOrders, setCarregandoOrders] = useState(true);
   const [erroOrders, setErroOrders] = useState('');
+  const [sucessoOrders, setSucessoOrders] = useState('');
   const [salvandoOrderId, setSalvandoOrderId] = useState<string | null>(null);
+  const [trackingInputs, setTrackingInputs] = useState<Record<string, string>>({});
+  const [salvandoTrackingId, setSalvandoTrackingId] = useState<string | null>(null);
+  const [enviarEmailTracking, setEnviarEmailTracking] = useState<Record<string, boolean>>({});
 
   // Estado Produtos Existentes
   const [produtos, setProdutos] = useState<ProductItem[]>([]);
@@ -139,7 +152,13 @@ export default function AdminPage() {
         setErroOrders(data.error || 'Erro ao carregar pedidos.');
         return;
       }
-      setOrders(data.orders || []);
+      const lista: AdminOrder[] = data.orders || [];
+      setOrders(lista);
+      const mapTrack: Record<string, string> = {};
+      lista.forEach(o => {
+        mapTrack[o.id] = o.trackingCode || '';
+      });
+      setTrackingInputs(mapTrack);
     } catch {
       setErroOrders('Erro de conexão.');
     } finally {
@@ -208,6 +227,65 @@ export default function AdminPage() {
       setErroOrders('Erro de conexão ao atualizar status.');
     } finally {
       setSalvandoOrderId(null);
+    }
+  };
+
+  const salvarTrackingOrder = async (order: AdminOrder) => {
+    const codigo = (trackingInputs[order.id] || '').trim();
+    if (!codigo) {
+      setErroOrders('Digite o código de rastreio antes de salvar.');
+      return;
+    }
+
+    setSalvandoTrackingId(order.id);
+    setErroOrders('');
+    setSucessoOrders('');
+    const deveEnviarEmail = enviarEmailTracking[order.id] !== false;
+    const novoStatus =
+      order.status === 'Pendente' || order.status === 'Aprovado'
+        ? 'Enviado'
+        : order.status;
+
+    try {
+      const res = await fetch('/api/admin/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: order.id,
+          trackingCode: codigo,
+          status: novoStatus,
+          enviarEmail: deveEnviarEmail,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErroOrders(data.error || 'Erro ao salvar código de rastreio.');
+        return;
+      }
+
+      setOrders(prev =>
+        prev.map(o =>
+          o.id === order.id ? { ...o, trackingCode: codigo, status: novoStatus } : o
+        )
+      );
+
+      if (deveEnviarEmail) {
+        if (data.emailEnviado) {
+          setSucessoOrders(
+            `✅ Rastreio ${codigo} salvo no pedido ${order.orderNumber} e e-mail enviado para ${order.cliente.email}!`
+          );
+        } else {
+          setSucessoOrders(
+            `✅ Rastreio ${codigo} salvo no pedido ${order.orderNumber} (aviso no e-mail: ${data.emailErro || 'verifique RESEND_API_KEY'}).`
+          );
+        }
+      } else {
+        setSucessoOrders(`✅ Rastreio ${codigo} salvo no pedido ${order.orderNumber} (sem envio de e-mail).`);
+      }
+    } catch {
+      setErroOrders('Erro de conexão ao salvar código de rastreio.');
+    } finally {
+      setSalvandoTrackingId(null);
     }
   };
 
@@ -567,6 +645,12 @@ export default function AdminPage() {
               {orders.length} pedido{orders.length !== 1 ? 's' : ''} no total
             </p>
 
+            {sucessoOrders && (
+              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', borderRadius: 12, padding: '12px 16px', marginBottom: 14, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CheckCircle2 size={16} /> {sucessoOrders}
+              </div>
+            )}
+
             {erroOrders && (
               <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '10px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, marginBottom: 16 }}>
                 {erroOrders}
@@ -617,27 +701,103 @@ export default function AdminPage() {
                       </div>
 
                       <div style={{ background: '#f9fafb', borderRadius: 10, padding: '10px 14px', marginBottom: 12 }}>
-                        {order.items.map((it, idx) => (
-                          <div key={`${order.id}-item-${idx}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: '#374151', padding: '3px 0' }}>
-                            <span>
-                              {it.quantity}x {it.nome}{it.variacao ? ` (${it.variacao})` : ''}
-                            </span>
-                            <span style={{ fontWeight: 700 }}>{fmt(it.preco * it.quantity)}</span>
-                          </div>
-                        ))}
+                        {order.items.map((it, idx) => {
+                          const ehBrinde = Number(it.preco || 0) === 0 && (String(it.variacao || '').toUpperCase().includes('BRINDE') || String(it.nome || '').startsWith('+'));
+                          return (
+                            <div key={`${order.id}-item-${idx}`} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: ehBrinde ? '#15803d' : '#374151', fontWeight: ehBrinde ? 800 : 400, padding: '3px 0' }}>
+                              <span>
+                                {ehBrinde ? '🎁 ' : ''}{it.quantity}x {it.nome}{it.variacao ? ` (${it.variacao})` : ''}
+                              </span>
+                              <span style={{ fontWeight: 700 }}>{ehBrinde ? 'GRÁTIS' : fmt(it.preco * it.quantity)}</span>
+                            </div>
+                          );
+                        })}
                       </div>
 
                       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12.5, color: '#4b5563' }}>
                         <span>Subtotal: <strong>{fmt(order.subtotal)}</strong></span>
-                        {order.desconto > 0 && (
-                          <span style={{ color: '#15803d' }}>
-                            Cupom {order.cupom}: <strong>- {fmt(order.desconto)}</strong>
+                        {(order.cupom || order.desconto > 0) && (
+                          <span style={{ color: '#15803d', fontWeight: 700 }}>
+                            Cupom {order.cupom || 'Aplicado'}:{' '}
+                            <strong>{order.desconto > 0 ? `- ${fmt(order.desconto)}` : 'Brinde (+5L/KG)'}</strong>
                           </span>
                         )}
                         <span>Frete: <strong>{fmt(order.frete)}</strong></span>
                         <span style={{ color: '#111827', fontSize: 13.5 }}>
                           Total: <strong>{fmt(order.total)}</strong>
                         </span>
+                      </div>
+
+                      {(order.endereco?.rua || order.cliente.telefone || order.cliente.cpf) && (
+                        <div style={{ marginTop: 10, padding: '8px 12px', background: '#fafaf9', borderRadius: 8, border: '1px solid #e7e5e4', fontSize: 12, color: '#4b5563', lineHeight: 1.5 }}>
+                          {order.cliente.telefone && <span style={{ marginRight: 14 }}><strong>Tel:</strong> {order.cliente.telefone}</span>}
+                          {order.cliente.cpf && <span style={{ marginRight: 14 }}><strong>CPF:</strong> {order.cliente.cpf}</span>}
+                          {order.endereco?.servico && <span><strong>Frete:</strong> {order.endereco.servico}</span>}
+                          {order.endereco?.rua && (
+                            <div>
+                              <strong>Entrega:</strong> {order.endereco.rua}, {order.endereco.numero || 'S/N'}
+                              {order.endereco.complemento ? ` (${order.endereco.complemento})` : ''} — {order.endereco.bairro} · {order.endereco.cidade}/{order.endereco.estado} · CEP {order.endereco.cep}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div style={{ marginTop: 12, padding: '12px 14px', background: '#f0fdf4', borderRadius: 10, border: '1px solid #bbf7d0', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 280px' }}>
+                          <Truck size={16} color="#15803d" />
+                          <input
+                            type="text"
+                            placeholder="Código de rastreio (Melhor Envio / Transportadora)"
+                            value={trackingInputs[order.id] ?? order.trackingCode ?? ''}
+                            onChange={e => setTrackingInputs(prev => ({ ...prev, [order.id]: e.target.value }))}
+                            style={{ flex: 1, minWidth: 200, padding: '7px 10px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: 12.5, background: 'white', color: '#111827' }}
+                          />
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#166534', fontWeight: 600, cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={enviarEmailTracking[order.id] !== false}
+                              onChange={e => setEnviarEmailTracking(prev => ({ ...prev, [order.id]: e.target.checked }))}
+                            />
+                            Enviar e-mail ao cliente
+                          </label>
+
+                          <button
+                            type="button"
+                            disabled={salvandoTrackingId === order.id}
+                            onClick={() => salvarTrackingOrder(order)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              padding: '7px 12px',
+                              borderRadius: 8,
+                              border: 'none',
+                              background: '#15803d',
+                              color: 'white',
+                              fontSize: 12,
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                              opacity: salvandoTrackingId === order.id ? 0.7 : 1,
+                            }}
+                          >
+                            {salvandoTrackingId === order.id ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                            {order.trackingCode ? 'Atualizar Rastreio' : 'Salvar Rastreio'}
+                          </button>
+
+                          {order.trackingCode && (
+                            <a
+                              href={`https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(order.trackingCode)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, color: '#1e40af', textDecoration: 'none' }}
+                            >
+                              Melhor Rastreio <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
